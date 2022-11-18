@@ -1,0 +1,17 @@
+{
+    "name": "back",
+    "rootNamespace": "",
+    "references": [
+        "GUID:2aa4cf11862054aee8404aaf12fe25bc",
+        "GUID:f7bd25184583cf3449780639e12b527f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

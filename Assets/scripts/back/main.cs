@@ -1,0 +1,928 @@
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+using UnityEngine.Events;
+using System.Linq;
+using System.Collections;
+using sfx;
+
+namespace portalBan 
+{
+    public static class Main
+    {
+        public static Dictionary<int, PortalType> portals;
+
+        public static Dictionary<int, Tile>[,] grid;
+        public static List<(Dictionary<int, Tile>[,], List<Portal>, List<Movement>)> stack;
+        public static int stackPos;
+        public static UnderTile[,] underGrid; 
+
+        public static UnityEvent<bool> Render = new UnityEvent<bool>();
+        public static UnityEvent<Area> Enter = new UnityEvent<Area>();
+        public static UnityEvent RenderTime = new UnityEvent(), RenderUnder = new UnityEvent();
+        public static UnityEvent<Dictionary<int, Tile>[,]> RenderReset = new UnityEvent<Dictionary<int, Tile>[,]>();
+        public static Func<Vector2Int, Vector2Int, Vector2Int, Color, Action, Action> bullet; 
+
+        public static List<Action> cancelBullets;
+
+        public static UnityEvent Win = new UnityEvent();
+
+        public static List<Vector2Int> prevSatisfied;
+
+        public static List<Movement> moves;
+
+        public static int selectedPortal;
+        public static List<Portal> equiped;
+
+        public static bool playerGoalFlash, canWin;
+
+        public static List<(Vector2Int, Vector2Int)> DontShow;
+
+        public static Map map;
+        public static Area area;
+
+        /* SOLUTION FINDER
+
+         NEKO PFP
+
+         edge case : pusher gets pulled 
+         FINALE : have a set of secret rules for satisfaction, and reveal them at the end (all pushes need to be orthogonal to another (except if theyre alone), same for pull but diagonal, and maybe smthg for black and white)
+         maybe have the last puzzle somwhat accessible from the start, but stupidly hard + hidden rules
+         red herrings
+         lvl ideas : pipes (parallel worlds where walls and emptys are switched), parallels : entering a portal puts u in a second place, 2player stuff, looping, patrick's parabox,
+         normal soko w/ 1-ways, pull and the like 
+        */
+
+        public static class MoveResolver
+        {
+            private static BinaryTree<possibility> possibilities;
+            private static int[] current;
+            private static List<Movement> anims;
+            private static Dictionary<int, Tile>[,] grid;
+            private static Dictionary<(int, Movement), bool> outcomes;
+
+            private sealed class possibility 
+            {
+                #region dependency
+                public abstract class dependency
+                {
+                    public Movement move;
+                    public dependency next {get => Clone().Do(x => x.move = x.move.next);}
+                    public List<Wrapper<dependency>> conditions;
+                    public bool implied = false;
+
+                    public abstract bool isValid();
+                    public abstract dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f = null);
+                    public abstract bool isFinishedValid();
+
+                    public void putIn(List<List<Movement>> l, int depth) 
+                    {
+                        while (l.Count <= depth)
+                            l.Add(new List<Movement>());
+
+                        if (this is not orDependency)
+                            l[depth].Add(move);
+
+                        if (!implied)
+                            conditions.ForEach(w => w.content.putIn(l, depth + (this is orDependency? 0 : 1)));
+                    }
+
+                    public static dependency operator -(dependency d) =>
+                        d.Clone().Do(x => x.move = -x.move);
+                }
+
+                public sealed class andDependency : dependency
+                {
+                    public andDependency(Movement move, List<Wrapper<dependency>> conditions) =>
+                        (this.move, this.conditions) = (move, new List<Wrapper<dependency>>(conditions.Contains(null)? 
+                            throw new NullReferenceException("tried to put a null in andDependency constuctor") : conditions));
+                    public andDependency(Movement move) =>
+                        (this.move, this.conditions) = (move, new List<Wrapper<dependency>>());
+
+                    public override bool isValid() =>
+                        conditions.All(x => x is null? throw new NullReferenceException("conds == nul ? wtf") : x.content.isValid());
+
+                    public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f = null) => 
+                        new andDependency(move, conditions.Select(x => f is null ?
+                            new Wrapper<dependency>(x.content.Clone()) :
+                            f.Invoke(new Wrapper<dependency>(x.content.Clone(f)))).ToList());
+
+                    public override bool isFinishedValid() =>
+                        conditions.All(x => x.content.isFinishedValid());
+
+                    public override string ToString() 
+                    {
+                        string s = $"{move}  and:{{";
+
+                        foreach (Wrapper<dependency> condition in conditions)
+                            s += $"{condition.content}, ";
+
+                        if (conditions.Count > 0)
+                            s = s[..(s.Length - 2)];
+
+                        return s + $"}} {isValid()}";
+                    }
+                }
+
+                private sealed class orDependency : dependency
+                {
+                    public orDependency(List<Wrapper<dependency>> conditions) =>
+                        (this.move, this.conditions) = (Movement.zero, new List<Wrapper<dependency>>(conditions.Contains(null)? 
+                            throw new NullReferenceException("tried to put a null in orDependency constuctor") : conditions));
+                    public orDependency(Movement move, List<Wrapper<dependency>> conditions) =>
+                        (this.move, this.conditions) = (move, new List<Wrapper<dependency>>(conditions));
+
+                    public override bool isValid() =>
+                        conditions.Any(x => x.content.isValid());
+
+                    public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f = null) =>
+                        new orDependency(move, conditions.Select(x => f is null ?
+                            new Wrapper<dependency>(x.content.Clone()) :
+                            f.Invoke(new Wrapper<dependency>(x.content.Clone(f)))).ToList());
+
+                    public override bool isFinishedValid() =>
+                        conditions.Count == 0 || conditions.Any(x => x.content.isFinishedValid());
+
+                    public override string ToString() 
+                    {
+                        string s = $"{move}  or:{{";
+
+                        foreach (Wrapper<dependency> condition in conditions)
+                            s += $"{condition.content}, ";
+
+                        if (conditions.Count > 0)
+                            s = s[..(s.Length - 2)];
+
+                        return s + $"}} {isValid()}";
+                    }
+                }
+
+                private sealed class invalidMove : dependency
+                {
+                    public invalidMove() =>
+                        move = Movement.zero;
+
+                    public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f) => 
+                        this;
+
+                    public override bool isValid() =>
+                        false;
+
+                    public override bool isFinishedValid() =>
+                        false;
+
+                    public override string ToString() => 
+                        " ! ";
+                }
+                #endregion dependency
+
+                public Dictionary<int, Tile>[,] tempGrid;
+                public List<Wrapper<dependency>> moves;
+                public List<Wrapper<dependency>> rootMoves;
+
+                private List<Movement> anims;
+
+                #region utility
+                private void moveT(Movement m, bool anim = false) 
+                {
+                    setT(m.end.next.pos.V2(), getT(m.start.pos).rotate(m.rotation));
+
+                    Debug.Log($"{(anim? "anim" : "tempMove")} : {m}");
+                    removeT(m.start.pos);
+
+                    if (anim)
+                        anims.Add(m);
+                }
+                
+                private void setT(Vector2Int pos, Tile t) => 
+                    tempGrid[pos.x, pos.y].Add(tempGrid[pos.x, pos.y].FirstAvailableIndex(), t);
+
+                private void removeT(Vector3Int pos) =>
+                    tempGrid[pos.x, pos.y].Remove(pos.z);
+
+                private Dictionary<int, Tile> getTList(Vector2Int pos) => 
+                    new Dictionary<int, Tile>(tempGrid[pos.x, pos.y]);
+                private Tile getT(Vector3Int pos) => 
+                    tempGrid[pos.x, pos.y][pos.z];
+                    
+                private List<Movement> GetAll(Portal p) 
+                {
+                    List<Movement> l = new List<Movement>();
+
+                    for (int x = 0; x < tempGrid.GetLength(0); x++)
+                        for (int y = 0; y < tempGrid.GetLength(1); y ++)
+                            foreach (KeyValuePair<int, Tile> t in tempGrid[x, y].Where(T => T.Value.hasPortal(p)))
+                                foreach (Vector2Int v in t.Value.getDirOf(p))
+                                    l.Add(Movement.Simple((x, y, t.Key).v(), v));
+
+                    return l;
+                }
+
+                private void Enter(Wrapper<dependency> prev, Movement m, out Wrapper<dependency> d) 
+                {
+                    d = new(new andDependency(m));
+                    
+                    if (!getT(m.end.pos).faces[-m.end.dir].IsPushable)
+                        return;
+                    
+                    possibility other = new possibility(); // note : slide only covers 1 stacks
+                    other.tempGrid = this.tempGrid.clone();
+                    other.moves = new List<Wrapper<dependency>>();
+                    other.rootMoves = this.rootMoves.Select(x => 
+                        x == prev? 
+                            new Wrapper<dependency>(x.content.Clone()
+                                .Do(x => x.move = m.start & new Move(m.end.pos, (0, 0).v()))
+                                .Do(y => y.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(-m.end)))})) : 
+                            new Wrapper<dependency>(x.content.Clone(y => 
+                                y == prev? 
+                                    new Wrapper<dependency>(y.content.Clone()
+                                        .Do(x => x.move = m.start & new Move(m.end.pos, (0, 0).v()))
+                                        .Do(y => y.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(-m.end)))})) : 
+                                    new Wrapper<dependency>(y.content.Clone())
+                    ))).ToList();// this : m, other : slide (m.start, -m.end)
+                    IEnumerable<Wrapper<dependency>> f(Wrapper<dependency> x) 
+                    {
+                        if (x.content.conditions.Count == 0)
+                            return new List<Wrapper<dependency>>{x};
+
+                        return x.content.conditions.Select(x => f(x)).Aggregate((a, b) => a.Union(b));
+                    };
+
+                    other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => f(x)).Aggregate((a, b) => a.Union(b)).ToList();// moves are the valid() leaves of rootMoves
+                    ExpandTree(this, other); // slide
+                }
+                #endregion utility
+
+                private bool MoveTo(Wrapper<dependency> dep, out Wrapper<dependency> output) 
+                {
+                    Movement m = dep.content.move;
+                    output = new Wrapper<dependency>(dep.content); 
+
+                    if (!tempGrid.validId(m.end.next.pos.V2()))
+                        goto invalid;  
+
+                    Debug.Log($"MoveTo on {m}");
+                        
+                    if (m.end.dir == (0, 0).v()) 
+                    {
+                        if (getTList(m.end.pos.V2()).Count == 0) 
+                            return true;
+                        
+                        goto invalid;
+                    }
+                    Tile startTile = getT(m.start.pos);
+                        
+                    Dictionary<int, Tile> nextTiles = getTList(m.end.next.pos.V2());
+
+                    if (nextTiles.Count == 0 || startTile.faces[m.start.dir].IsEnterable)
+                        // pull
+                        goto pullThenTrue;
+
+                    Dictionary<int, Face> f = nextTiles.Select(x => new KeyValuePair<int, Face>(x.Key, x.Value.faces[-m.end.dir])).ToDictionary();
+
+                    if (f.All(f0 => f0.Value.IsPushable)) 
+                    {
+                        // push
+                        for (int i = 0; i < nextTiles.Count; i++)
+                            output.content.conditions.Add(new(new andDependency(Movement.Simple((m.end.next.pos.x, m.end.next.pos.y, i).v(), m.end.dir))));
+
+                        // pull
+                        goto pullThenTrue;
+                    }
+
+                    if (!f.All(f1 => f1.Value.IsEnterable))
+                        // blocked
+                        goto invalid;
+
+                    // pull
+                    goto pullThenTrue;
+
+                    invalid : 
+                        output.content.conditions.Add(new(new invalidMove()));
+
+                        Debug.Log($"MoveTo failed : {output}");
+
+                        return false;
+
+                    pullThenTrue :
+                        Debug.Log($"MoveTo worked : {output}");
+
+                        if (tempGrid.validId(m.start.prev.pos.V2()))
+                            foreach (int i in getTList(m.start.prev.pos.V2()).Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key)) {
+                                Wrapper<dependency> w = new (new andDependency(Movement.Simple((m.prev.start.pos.x, m.prev.start.pos.y, i).v(), m.start.prev.dir), new List<Wrapper<dependency>>{output}).Do(x => x.implied = true));
+                                rootMoves.Add(w);
+                            }
+
+                        return true;
+                }
+
+                private Wrapper<dependency> checkForPortal(Wrapper<dependency> dep) // doesn't properly work when multiple protal at once (i have no idea whta this comment refers to lol)
+                { 
+                    orDependency output = new orDependency(new List<Wrapper<dependency>>());
+
+                    Movement m = dep.content.move;
+
+                    Dictionary<int, Tile> nextTiles = getTList(m.end.next.pos.V2());
+                    Dictionary<int, Face> nextFaces = nextTiles.Select(x => new KeyValuePair<int, Face>(x.Key, x.Value.faces[-m.end.dir])).ToDictionary();
+
+                    Tile tile = getT(m.start.pos);
+                    Face face = tile.faces[m.start.dir];
+
+                    // remote enter / eat
+
+                    if (nextFaces.Values.Any(F => F.CurrentPortal.canBeSimpleEntered()) || face.CurrentPortal.canBeSimpleEntered())  // enter or eat
+                    {
+                        possibility other = new possibility();
+                        other.tempGrid = this.tempGrid.clone();
+                        other.moves = new List<Wrapper<dependency>>();
+                        other.rootMoves = this.rootMoves.Select(x => 
+                            x == dep? 
+                                new Wrapper<dependency>(x.content.Clone()
+                                    .Do(x => x.move = Movement.Simple(x.move.start))
+                                    .Do(y => y.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(y.move.start.next)))})) : 
+                                new Wrapper<dependency>(x.content.Clone(x => 
+                                    x == dep? 
+                                        new Wrapper<dependency>(x.content.Clone()
+                                            .Do(x => x.move = Movement.Simple(x.move.start))
+                                            .Do(y => y.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(y.move.start.next)))})) : 
+                                        new Wrapper<dependency>(x.content.Clone())
+                        ))).ToList(); // this : m, other : coupled m (Movement.Simple(m.start))
+                        IEnumerable<Wrapper<dependency>> fun(Wrapper<dependency> x) 
+                        {
+                            if (x.content.conditions.Count == 0)
+                                return new List<Wrapper<dependency>>{x};
+
+                            return x.content.conditions.Select(x => fun(x)).Aggregate((a, b) => a.Union(b));
+                        };
+                        other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => fun(x)).Aggregate((a, b) => a.Union(b)).ToList();// moves are the valid() leaves of rootMoves
+                        ExpandTree(this, other); // complete portal failure
+                    } 
+
+                    // hard enter / eat in the failure branch
+
+                    // enter
+                    foreach (Face F in nextFaces.Values) 
+                    {
+                        if (F.CurrentPortal.canBeSimpleEntered()) 
+                        {
+                            List<Wrapper<dependency>> D = new List<Wrapper<dependency>>();
+
+                            foreach (Movement M in GetAll(portals[F.CurrentPortal.type].Enter())) 
+                            {
+                                Enter(dep, m.start & M.end, out Wrapper<dependency> d);
+                                D.Add(d);
+                            }
+                                    
+                            if (D.Count != 0) 
+                                output.conditions = D;
+                        }
+                    }
+                    if (output.conditions.Count > 0) 
+                    {
+                        Debug.Log(dep.content + " to " + output);
+                        dep.content = output;
+                        return dep; // for now, cant eat and enter simultaneously
+                    }
+
+                    // eat
+                    // smh reset output for both enter and eat at once
+                    if (face.CurrentPortal.canBeSimpleEntered() && nextTiles.Count > 0) 
+                    {
+                        if (!nextTiles.Values.All(t3 => t3.faces[-m.end.dir].IsPushable || t3.faces[-m.end.dir].IsPullable)) 
+                            return dep;
+                        
+                        List<Wrapper<dependency>> D = new List<Wrapper<dependency>>();
+
+                        foreach (Movement M in GetAll(portals[face.CurrentPortal.type].Enter())) 
+                        {
+                            Enter(dep, -m.start.next & M.end, out Wrapper<dependency> d);
+                            D.Add(d);
+                        }
+                                
+                        output.conditions.AddRange(D);
+                    }
+                    if (output.conditions.Count > 0) 
+                    {
+                        Debug.Log(dep.content + " to " + output);
+                        Wrapper<dependency> w = new Wrapper<dependency>(output);
+                        dep.content.conditions.Add(w);
+                        return w;
+                    }
+
+                    return dep;
+                }
+
+                public bool Try() 
+                {
+                    anims = new List<Movement>();
+
+                    moves.ForEach(x => Debug.Log(x));
+
+                    moves = moves.Where(move => 
+                    {
+                        Wrapper<dependency> w;
+
+                        if ((w = moves.Find(x => x.content.move != move.content.move && x.content.move.start.pos.V2() == move.content.move.end.next.pos.V2())) is not null)
+                        {
+                            move.content.conditions.Add(w);
+
+                            return false;
+                        }
+
+                        return true;
+                    }).ToList();
+                    
+                    List<Wrapper<dependency>> newMoves = new List<Wrapper<dependency>>(moves);
+
+                    while (moves.Count > 0) 
+                    {
+                        // create the list
+                        IEnumerable<Wrapper<dependency>> unOr(Wrapper<dependency> w) =>
+                            w.content is orDependency? 
+                                w.content.conditions.SelectMany( unOr ) : 
+                                new Wrapper<dependency>[]{w};
+                                
+                        moves = newMoves.Select(d => checkForPortal(d)).ToList();
+                        while (!moves.SequenceEqual(newMoves)) // if stackOverflow => epsilon
+                        {
+                            newMoves = new(moves);
+                            moves = moves.Select(d => checkForPortal(d)).ToList();
+
+                            return false;
+                        }
+                        moves = moves.SelectMany( unOr ).ToList();
+
+                        newMoves.Clear();
+                        for (int i = 0; i < moves.Count; i++) 
+                        {
+                            if (MoveTo(moves[i], out Wrapper<dependency> M) && M.content.isValid())
+                                newMoves.AddRange((M.content is orDependency)? M.content.conditions.SelectMany(x => x.content.conditions) : M.content.conditions);    
+                        
+                            if (M.content is orDependency) 
+                            {
+                                moves.RemoveAt(i);
+                                moves.AddRange(M.content.conditions);
+                            } 
+                            else
+                                moves[i] = M;
+                        }
+                        
+                        // destroy invalid moves
+                        List<int> toRemove = new List<int>();
+                        for (int i = 0; i < moves.Count; i++) 
+                        {
+                            if (toRemove.Contains(i))
+                                continue;
+
+                            if (moves[i].content.isValid())
+                                for (int j = 0; j < moves.Count; j++) 
+                                {
+                                    if (i == j || toRemove.Contains(j))
+                                        continue;
+
+                                    if (moves[i].content.move.end.next.pos == moves[j].content.move.end.next.pos && moves[i].content.move.end.pos != moves[j].content.move.end.pos) 
+                                    {
+                                        toRemove.Add(j);
+                                        moves[i].content.conditions.Add(new(new invalidMove()));
+                                        toRemove = toRemove.AppendSingle(i).ToList();
+                                        moves[j].content.conditions.Add(new(new invalidMove()));
+                                    }
+                                }
+                            else
+                                toRemove.Add(i);
+                        }
+                        foreach (int i in toRemove)
+                            moves.RemoveAt(i);
+
+                        // destroy invalid newMoves
+                        toRemove.Clear();
+                        for (int i = 0; i < newMoves.Count; i++) 
+                        {
+                            if (toRemove.Contains(i))
+                                continue;
+
+                            if (newMoves[i].content.isValid())
+                                for (int j = 0; j < newMoves.Count; j++) 
+                                {
+                                    if (i == j || toRemove.Contains(j))
+                                        continue;
+
+                                    if (newMoves[i].content.move.end.next.pos == newMoves[j].content.move.end.next.pos && newMoves[i].content.move.end.pos != newMoves[j].content.move.end.pos) 
+                                    {
+                                        toRemove.Add(j);
+                                        toRemove = toRemove.AppendSingle(i).ToList();
+                                    }
+                                }
+                            else
+                                toRemove.Add(i);
+                        }
+                        foreach (int i in toRemove)
+                            newMoves.RemoveAt(i);
+
+                        // apply to the tempGrid
+                        foreach (Wrapper<dependency> move in moves)
+                            moveT(move.content.move);
+
+                        // cycle detection
+                        List<dependency> seen = new List<dependency>();
+                        List<List<dependency>> results = new List<List<dependency>>();
+                        void checkCycle(dependency D) 
+                        {
+                            if (seen.Contains(D)) 
+                            {
+                                results.Add(seen.SkipWhile(d => D == d).ToList());
+                                return;
+                            }
+
+                            if (D is invalidMove)
+                                return;
+
+                            seen.Add(D);
+                            
+                            foreach (Wrapper<dependency> d in D.conditions)
+                                checkCycle(d.content);
+
+                            seen.Remove(D);
+                        }
+
+                        foreach (Wrapper<dependency> d in rootMoves)
+                            checkCycle(d.content);
+
+                        foreach (Wrapper<dependency> d in moves.Where(x => results.Any(X => X.Contains(x.content)))) // d.content.move = epsilon / infinity
+                            moves.Remove(d); // infinite shenanigans !!!!!!!! (if cycle is caught here it means its an omega, as epsilon triggers a stackOverflow in moveTo / enter) en fait non lol
+
+                        if (moves.Count > 0)
+                            moves.ForEach(x => Debug.Log(x));
+                    }
+
+                    tempGrid = grid.clone();
+                    
+                    List<List<Movement>> Out = new List<List<Movement>>();
+                    foreach (Wrapper<dependency> w in rootMoves.Where(x => x.content.isFinishedValid()))
+                        w.content.putIn(Out, 0);
+
+                    Out.Reverse();
+
+                    Debug.Log("endOfTry");
+
+                    foreach (Movement move in Out.SelectMany(x => x))
+                        moveT(move, true);
+
+                    grid = tempGrid;
+                    MoveResolver.anims = anims;
+
+                    return Out.Count > 0;
+                }
+            }
+
+            private static void ExpandTree(possibility a, possibility b) 
+            {
+                possibilities[current].Add(a, b);
+                current = current.Append(0).ToArray();
+            }
+
+            public static bool Try(List<Movement> m, out List<Movement> Anims, ref Dictionary<int, Tile>[,] newGrid) 
+            {
+                Anims = null;
+
+                List<Wrapper<possibility.dependency>> M = m.Select(x => new Wrapper<possibility.dependency>(new possibility.andDependency(x))).ToList();
+                possibilities = new BinaryTree<possibility>(new possibility
+                {
+                    tempGrid = newGrid.clone(),
+                    moves = new List<Wrapper<possibility.dependency>>(M),
+                    rootMoves = new List<Wrapper<possibility.dependency>>(M)
+                });
+
+                current = new int[0];
+
+                Dictionary<int, Tile>[,] nGrid = newGrid.clone();
+
+                bool Do() 
+                {
+                    grid = nGrid;
+                    anims = new List<Movement>();
+
+                    Debug.Log("current before : " + current.Select(x => x.ToString()).DefaultIfEmpty("").Aggregate((a, b) => a + b));
+
+                    if (possibilities[current].content.Try())
+                        return true;
+
+                    Debug.Log("current after : " + current.Select(x => x.ToString()).DefaultIfEmpty("").Aggregate((a, b) => a + b));
+                    int[][] ids = possibilities.GetLeavesIdEnumerable().Select(x => x.ToArray()).ToArray();
+                    Debug.Log(ids.Select(x => x.Select(y => y.ToString()).DefaultIfEmpty("").Aggregate((a, b) => a + b)).DefaultIfEmpty("").Aggregate((a, b) => a + ", " + b));
+
+                    if (!current.SequenceEqual(ids.Last()) && current.Length < 20) 
+                    {
+                        current = ids[ids.FindIndex(x => x.SequenceEqual(current)) + 1];
+                        return Do();
+                    }
+
+                    return false;
+                }
+                
+                bool b = Do();
+
+                possibilities = null;
+
+                Anims = anims;
+                newGrid = grid;
+
+                return b;
+            }
+        }
+
+    #region timeline
+        public static void pushStack() 
+        {
+            stackPos ++;
+
+            if (stackPos < stack.Count)
+                stack.RemoveRange(stackPos, stack.Count - stackPos);
+
+            stack.Add((grid.clone(), new List<Portal>(equiped), new List<Movement>(moves)));
+        }
+
+        public static void undo() 
+        {
+            stackPos --;
+
+            if (stackPos < 0) 
+            {
+                stackPos = 0;
+                return;
+            }
+
+            grid = stack[stackPos].Item1.clone();
+            equiped = new List<Portal>(stack[stackPos].Item2);
+            moves = new List<Movement>(stack[stackPos + 1].Item3.Select(m => new Movement(-m.start.next, -m.end.next)));
+
+            RenderTime.Invoke();
+
+            SoundManager.play("undo");
+        }
+
+        public static void redo() 
+        {
+            if (stackPos >= stack.Count - 1)
+                return;
+
+            stackPos ++;
+           
+            grid = stack[stackPos].Item1.clone();
+            equiped = new List<Portal>(stack[stackPos].Item2);
+            moves = new List<Movement>(stack[stackPos].Item3);
+
+            RenderTime.Invoke();
+
+            SoundManager.play("redo");
+        }
+
+        public static void reset()
+        {
+            Dictionary<int, Tile>[,] g = grid.clone();
+
+            grid = map.currentFloor.Value.level.GetObjs(area);
+            underGrid = map.currentFloor.Value.level.GetUnder(area);
+            equiped = new List<Portal>();
+
+            pushStack();
+
+            RenderReset.Invoke(g);
+            RenderUnder.Invoke();
+
+            SoundManager.play("reset");
+        }
+    #endregion timeline
+
+    #region input
+        public static bool OnPlayerShoot(Vector2Int dir, Portal portal)
+        {
+            bool b = false, cond = true;
+
+            cancelBullets.ForEach(x => x());
+
+            foreach (Vector3Int v in GetPlayers()) 
+            {
+                Vector2Int current = v.V2() + dir, basePos = current;
+                Dictionary<int, Tile> target = getT(current);
+                Dictionary<int, Tile> portals;
+
+                SoundManager.play("shoot");
+
+
+                while (cond) {
+                    if (target.Count != 0 && (portals = target.Where(T => T.Value.faces[-dir].CurrentPortal.type != 0).ToDictionary()).Count != 0) 
+                    {
+                        Portal p = new Portal(portals[0].faces[-dir].CurrentPortal.type);
+                        Movement m = GetAll(p)[0];
+                        current = m.start.pos.V2();
+                        dir = getT(m.start.pos).getDirOf(p)[0];
+                    }
+
+                    current += dir;
+                    target = getT(current);
+
+                    cond = target.Count == 0 || target.All(T => T.Value.faces[-dir].IsEnterable);
+                }
+
+                int i = 0;
+                foreach (Tile t in target.Values) 
+                {
+                    if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.type == 0) 
+                    {
+                        Dictionary<Vector2Int, Face> dict = new Dictionary<Vector2Int, Face>();
+                        foreach (Vector2Int Dir in meta.Directions) 
+                        {
+                            if (Dir == -dir)
+                                dict.Add(Dir, new Face(t.faces[Dir].ToString().Replace("(0)", $"({portal.type})")));
+                            else 
+                                dict.Add(Dir, t.faces[Dir]);
+                        }
+
+                        b = true;
+
+                        setT((current.x, current.y, i).v(), new Tile(t.isPlayer, dict));
+
+                        SoundManager.play("portalOpen");
+                    } 
+                    
+                    i ++;
+                }
+
+                DontShow.Add((current, -dir));
+
+                cancelBullets.Add(bullet(basePos * 4 + (2, 2).v() + dir * 2, dir, current * 4 + (2, 2).v() - dir * 2, Main.portals[portal.type].color, () => 
+                {
+                    DontShow.Remove((current, -dir));
+                    Render.Invoke(false);
+                }));
+            }
+
+            if (b) 
+            {
+                pushStack();
+
+                Render.Invoke(false);
+
+                return true;
+            }
+
+            return false;
+        }
+
+        public static void OnPlayerMove(Vector2Int dir) 
+        {
+            cancelBullets.ForEach(x => x());
+            cancelBullets.Clear();
+
+            Dictionary<int, Tile>[,] newGrid = grid.clone();
+
+            if (!MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid))
+                return;
+
+            grid = newGrid;
+            moves = anims;
+
+            UnderTile u;
+            bool c = false;
+            foreach (Vector3Int v in GetPlayers()) 
+            {
+                u = getU(v.V2());
+                if (u.StartingPortal.type != 0) 
+                {
+                    equiped.Add(u.StartingPortal);
+                    u.StartingPortal = new Portal(0);
+                    setU(v.V2(), u);
+                    c = true;
+
+                    SoundManager.play("pickup");
+                }
+            }
+            
+            pushStack();
+            
+            if (c)
+                RenderUnder.Invoke();
+
+            Render.Invoke(true);
+
+            canWin = winning();
+        }
+
+        public static void OnEnter() 
+        {
+            int id = GetPlayers().Select(x => getU(x.V2()).lvlId).Where(x => x > 0).DefaultIfEmpty(0).First();
+
+            Debug.Log(map.currentFloor);
+
+            if (id > 0)
+                Enter.Invoke(map.currentFloor.Value.areas[id]);// if player is underTile lvlId, enter gamesetupper.subAreas[underTile.lvlId], otherwise,
+            else
+                OnTryWin();
+        }
+
+        public static void OnTryWin() 
+        {
+            if (canWin)
+                Win.Invoke();
+        }
+    #endregion input
+
+    #region utility
+        public static Dictionary<int, Tile> getT(Vector2Int pos) => 
+            new Dictionary<int, Tile>(grid[pos.x, pos.y]);
+        public static Dictionary<int, Tile> getTRef(Vector2Int pos) => 
+            grid[pos.x, pos.y];
+        public static Tile getT(Vector3Int pos) => 
+            grid[pos.x, pos.y][pos.z];
+
+        public static UnderTile getU(Vector2Int pos) => 
+            underGrid[pos.x, pos.y];
+
+        public static void setT(Vector2Int pos, Dictionary<int, Tile> t) => 
+            grid[pos.x, pos.y] = new Dictionary<int, Tile>(t);
+        public static void setT(Vector2Int pos, Tile t) => 
+            grid[pos.x, pos.y].Add(grid[pos.x, pos.y].FirstAvailableIndex(), t);
+        public static void setT(Vector3Int pos, Tile t) => 
+            grid[pos.x, pos.y][pos.z] = t;
+
+        public static void setU(Vector2Int pos, UnderTile u) => 
+            underGrid[pos.x, pos.y] = u;
+
+        public static void moveT(Movement m) 
+        {
+            setT(m.end.next.pos.V2(), getT(m.start.pos));
+            removeT(m.start.pos);
+
+            moves.Add(m);
+        }
+
+        private static void removeT(Vector3Int pos) =>
+            grid[pos.x, pos.y].Remove(pos.z);
+
+        public static List<Movement> GetAll(Portal p) 
+        {
+            List<Movement> l = new List<Movement>();
+
+            for (int x = 0; x < grid.GetLength(0); x++)
+                for (int y = 0; y < grid.GetLength(1); y ++)
+                    foreach (KeyValuePair<int, Tile> t in grid[x, y].Where(T => T.Value.hasPortal(p)))
+                        foreach (Vector2Int v in t.Value.getDirOf(p))
+                            l.Add(Movement.Simple((x, y, t.Key).v(), v));
+
+            return l;
+        }
+
+        public static List<Vector3Int> GetPlayers() 
+        {
+            List<Vector3Int> l = new List<Vector3Int>();
+
+            for (int x = 0; x < grid.GetLength(0); x ++)
+                for (int y = 0; y < grid.GetLength(1); y ++)
+                    foreach (int i in grid[x, y].Where(t => t.Value.isPlayer).Select(x => x.Key))
+                        l.Add((x, y, i).v());
+
+            return l;
+        }
+
+        public static bool winning() 
+        {
+            bool b = true;
+            playerGoalFlash = true;
+
+            List<Vector2Int> satisfied = new List<Vector2Int>();
+
+            for (int x = 0; x < grid.GetLength(0); x++)
+                for (int y = 0; y < grid.GetLength(1); y ++)
+                    if (underGrid[x, y].IsGoal || underGrid[x, y].IsPlayerGoal) 
+                    {
+                        if (!underGrid[x, y].isSatisfied(grid[x, y].Values.ToList())) 
+                        {
+                            b = false;
+
+                            if (underGrid[x, y].IsGoal)
+                                playerGoalFlash = false;
+                        } 
+                        else
+                            satisfied.Add((x, y).v());
+                    }
+            
+            if (!b) 
+            {
+                bool onlyPlayer = satisfied.All(v => underGrid[v.x, v.y].isSatisfied(getT(v).Select(x => x.Value).ToList())? underGrid[v.x, v.y].IsPlayerGoal : true);
+                foreach (Vector2Int v in satisfied.Except(prevSatisfied)) 
+                {
+                    if (!onlyPlayer)
+                        SoundManager.play("goal");
+                    else
+                        SoundManager.play("playerGoalIfOnlySatisfied");
+                }
+            }
+                        
+            prevSatisfied = new List<Vector2Int>(satisfied);
+
+            return b;
+        }
+    #endregion utility
+    }
+}

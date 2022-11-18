@@ -1,0 +1,21 @@
+{
+    "name": "lvl",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1a38f7c64b1484950bf7ffa7d9333ffc",
+        "GUID:de20fd2fb316b4d4bab8dfc3133068b7",
+        "GUID:2aa4cf11862054aee8404aaf12fe25bc",
+        "GUID:75469ad4d38634e559750d17036d5f7c",
+        "GUID:3fb4e5a4f41094054b2435a6508fa592",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

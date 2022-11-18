@@ -1,0 +1,202 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using portalBan;
+using UnityEngine.UI;
+using System.Linq;
+using UnityEngine.SceneManagement;
+
+public sealed class controller : MonoBehaviour
+{
+    private static MainControls controls;
+
+    public float baseUndoSpeed, baseRedoSpeed, baseMoveSpeed, basePickSpeed;
+    private float undoSpeed, redoSpeed, moveSpeed, pickSpeed, undoPos, redoPos, movePos, pickPos;
+
+    public Transform select, winTxt;
+
+    public static GameObject portalSelectPrefab;
+
+    private Portal[] prevEquiped;
+
+    public void Awake() 
+    {
+        portalSelectPrefab = Resources.Load<GameObject>("prefabs/portal");
+        controls = new MainControls();
+
+        controls.Enable();
+
+        controls.keyboard.reset.performed += ctx => 
+            reset();
+
+        controls.keyboard.undo.performed += ctx => 
+            undo();
+
+        controls.keyboard.redo.performed += ctx => 
+            redo();
+
+        controls.keyboard.back.performed += ctx => 
+        {
+            if (levels.instance.temp.HasValue) // more like if we're at the root area
+                SceneManager.LoadScene("level editor");
+            else 
+                gameSetuper.Back(); // go back to prev area
+        };
+
+        controls.keyboard.enter.performed += ctx => 
+            Main.OnEnter();
+
+        controls.keyboard.shoot.performed += ctx => 
+            shoot(Vector2Int.RoundToInt(ctx.ReadValue<Vector2>()));
+
+        prevEquiped = new Portal[]{};
+    }
+
+    private void FixedUpdate() 
+    {
+        undoPos ++;
+        redoPos ++;
+        movePos ++;
+        pickPos ++;
+    }
+
+    public static void Enable() =>
+        controls.Enable();
+
+    public static void Disable() =>
+        controls.Disable();
+
+    private void Update() 
+    {
+        bool undoing = controls.keyboard.undo.ReadValue<float>() != 0;
+        if (undoing)
+            undo();
+        else 
+            undoSpeed = baseUndoSpeed;
+
+        if (controls.keyboard.redo.ReadValue<float>() != 0 && !undoing)
+        {
+            redo();
+            undoing = true;
+        }
+        else
+            redoSpeed = baseRedoSpeed;
+
+        if (controls.keyboard.movement.ReadValue<Vector2>() != (0, 0f).v() && !undoing)
+            move(Vector2Int.RoundToInt(controls.keyboard.movement.ReadValue<Vector2>()));
+        else
+            moveSpeed = baseMoveSpeed;
+
+        if (controls.keyboard.pickPortal.ReadValue<float>() != 0 && !undoing) 
+            pickPortal(-Mathf.RoundToInt(controls.keyboard.pickPortal.ReadValue<float>()));
+        else
+            pickSpeed = basePickSpeed;
+
+        if (!Main.equiped.SequenceEqual(prevEquiped)) 
+        {
+            select.localPosition = (Main.selectedPortal * 100, -100, 0).v();
+            select.parent.gameObject.SetActive(Main.equiped.Count != 0);
+            foreach(Transform m in select.parent.GetComponentsInChildren<Transform>())
+                if (m.name != "select" && m.name != "selectportal")
+                    Destroy(m.gameObject);
+
+            Image img;
+            for (int i = 0; i < Main.equiped.Count; i++) 
+            {
+                img = Instantiate(portalSelectPrefab, (0, 0, 0f).v(), Quaternion.identity, select.parent).GetComponent<Image>();// tween the portals menu in
+                img.transform.localPosition = (i * 100, 0, 0).v();
+                img.color = Main.portals[Main.equiped[i].type].color;
+            }
+
+            prevEquiped = Main.equiped.ToArray();
+        }
+    }
+
+    private void pickPortal(int dir) 
+    { 
+        if (pickPos < pickSpeed)
+            return;
+
+        pickPos = 0;
+        pickSpeed --;
+        pickSpeed = Mathf.Max(pickSpeed, 5);
+
+        Main.selectedPortal += dir;
+        if (Main.equiped.Count != 0)
+        {
+            Main.selectedPortal %= Main.equiped.Count;
+            while (Main.selectedPortal < 0)
+                Main.selectedPortal += Main.equiped.Count;
+        }
+
+        print(Main.selectedPortal);
+    }
+
+    private void move(Vector2Int dir) 
+    { 
+        if (movePos < moveSpeed)
+            return;
+
+        movePos = 0;
+        moveSpeed --;
+        moveSpeed = Mathf.Max(moveSpeed, 5);
+
+        if (dir.x * dir.y != 0) // figure out a way to make it sothat the most recent button has priority
+            dir.y = 0;
+
+        Main.OnPlayerMove(dir);
+
+        winTxt.gameObject.SetActive(Main.canWin);
+    }
+
+    private void shoot(Vector2Int dir)
+    {
+        if (dir.x * dir.y != 0)
+            dir.y = 0;
+
+        if (Main.equiped.Count == 0) 
+            return;
+
+        if (Main.OnPlayerShoot(dir, Main.equiped[Main.selectedPortal]))
+            Main.equiped.RemoveAt(Main.selectedPortal);
+
+        if (Main.equiped.Count != 0)
+            Main.selectedPortal %= Main.equiped.Count;
+    }
+
+    private void reset()
+    {
+        Main.reset();
+
+        winTxt.gameObject.SetActive(Main.canWin);
+    }
+
+    private void undo() 
+    {
+        if (undoPos < undoSpeed)
+            return;
+
+        undoPos = 0;
+        undoSpeed --;
+        undoSpeed = Mathf.Max(undoSpeed, 4);
+
+        Main.undo();
+
+        winTxt.gameObject.SetActive(Main.canWin);
+    }
+
+    private void redo() 
+    {
+        if (redoPos < redoSpeed)
+            return;
+
+        redoPos = 0;
+        redoSpeed --;
+        redoSpeed = Mathf.Max(redoSpeed, 3);
+        
+        Main.redo();
+
+        winTxt.gameObject.SetActive(Main.canWin);
+    }
+}

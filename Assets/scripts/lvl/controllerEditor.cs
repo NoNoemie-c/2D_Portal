@@ -1,0 +1,529 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using portalBan;
+using UnityEngine.SceneManagement;
+using System.Linq;
+using System;
+using TMPro;
+
+namespace lvl {
+    public sealed class controllerEditor : MonoBehaviour
+    {
+        private Leveleditor controls;
+        private Leveleditorselect selectControls;
+        public float zoomSpeed, moveSpeed = .0023f;
+        
+        private Vector2 mousePos;
+
+        private static Face next;
+        private static bool nextIsPlayer;
+        private static UnderTile nextUnder;
+        public static bool placeTile = true;
+
+        public static bool willPlaceLevel, Selecting, Selected;
+
+        private static Vector2Int selectA, selectB;
+
+        [SerializeField] private LineRenderer prevAreaLine; 
+        [SerializeField] private Transform prevAreaEntryParent;
+        [SerializeField] private Transform nextAreaParentTransform, currentAreaParentTransform; 
+        private static GameObject AreaLinePrefab, CurrentAreaLinePrefab, AreaEntryPrefab, portalButtonPrefab;
+
+        [SerializeField] private Toggle pushable, pullable, portalable, player, goal, playerGoal, enterable;
+        private Dictionary<int, Toggle> portalButtons;
+        [SerializeField] private Transform canvas;
+        [SerializeField] private TMP_InputField text;
+        [SerializeField] private Transform background;
+        [SerializeField] private SpriteRenderer selectRect;
+
+        public static (UnderTile under, Dictionary<int, Tile> tiles)[,] copy;
+        
+        private void Awake() 
+        {
+            controls = new Leveleditor();
+
+            controls.Enable();
+
+            controls.keyboardmouse.Do(x => {
+                x.zoom.performed += ctx =>
+                    zoomCamera(ctx.ReadValue<float>());
+
+                x.moveCam.started += ctx =>
+                    mousePos = Coords.MousePos;
+
+                x.tileOrFace.performed += ctx =>
+                    PlaceTile(!placeTile);
+
+                x.delete.performed += ctx =>
+                    lvlEditor.RemoveTile(Coords.LevelMousePos);
+
+                x.select.started += ctx =>
+                {
+                    if (Selected)
+                        Deselect();
+
+                    StartSelect(Coords.LevelMousePos);
+                };
+            });
+
+            selectControls.keyboardmouse.Do(x => {
+                x.zoom.performed += ctx =>
+                    zoomCamera(ctx.ReadValue<float>());
+
+                x.moveCam.started += ctx =>
+                    mousePos = Coords.MousePos;
+
+                x.delete.performed += ctx =>
+                    lvlEditor.RemoveTile(Coords.LevelMousePos);
+
+                x.select.started += ctx =>
+                {
+                    if (Selected)
+                        Deselect();
+
+                    StartSelect(Coords.LevelMousePos);
+                };
+
+                x.move.performed += ctx =>
+                    Move();
+
+                x.copy.performed += ctx =>
+                    Copy();
+
+                x.paste.performed += ctx =>
+                    Paste();
+            });
+
+            levels.instance = Resources.Load<levels>("levels");
+            AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLinePrefab");
+            CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLinePrefab");
+            AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntryPrefab");
+            portalButtonPrefab = Resources.Load<GameObject>("prefabs/portalButton");
+
+            lvlEditor.OnDrawAreas.AddListener(DrawAreas);
+
+            background.Do(x => 
+            {
+                x.localScale = (20 * 4, 20 * 4, 1).v();
+                x.localPosition = (20 * 2, 20 * 2, -1).v();
+            });
+
+            nextIsEnterable(false);
+        }
+
+        private void Update() 
+        {
+            if (controls.keyboardmouse.enabled)
+            {
+                if (controls.keyboardmouse.moveCam.ReadValue<float>() > 0)
+                    moveCamera();
+
+                if (controls.keyboardmouse.place.ReadValue<float>() > 0)
+                    place();
+            }
+
+            if (Selecting)
+            {
+                if (controls.keyboardmouse.select.WasReleasedThisFrame())
+                    EndSelect(Coords.LevelMousePos);
+                else
+                {
+                    Vector2Int m = Vector2Int.Min(selectA, Coords.LevelMousePos), M = Vector2Int.Max(selectA, Coords.LevelMousePos);
+
+                    selectRect.enabled = true;
+                    selectRect.transform.position = Coords.LevelToWorld(m + M) / 2 + (1, 1, 0).v();
+                    selectRect.transform.localScale = Coords.LevelToWorld(M - m) + (3, 3, 0).v();
+                }
+            }
+            else if (!Selected)
+                selectRect.enabled = false;
+        }
+
+        private void Setup(Floor floor, Area area)
+        {
+            text.text = "";
+
+            nextIsEnterable(false);
+
+            willPlaceLevel = false;
+
+            next = Face.New;
+            next.IsPortalable = false;
+            next.IsEnterable = true;
+            enterable.isOn = false;
+            nextUnder = new UnderTile(new Portal(0));
+
+            portalButtons = new Dictionary<int, Toggle>();
+
+            int count = 0;
+            foreach (int i in Main.portals.Keys) 
+            {
+                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas).GetComponentInChildren<Toggle>();
+
+                t.graphic.color = Main.portals[i].color;
+                t.transform.parent.GetComponentInChildren<TextMeshProUGUI>().text = $"{i} ";
+                t.transform.parent.localPosition = (594, 271 - 100 * count, 0).v();
+                t.onValueChanged.AddListener(b => nextPortalType(b? i : 0));
+
+                portalButtons.Add(i, t);
+
+                count ++;
+            }
+        }
+        
+        public void DrawAreas(Nullable<(Area, Vector2Int[])> Prev, (Area, Vector2Int[])[] current, (Area, Vector2Int[])[] next)
+        {
+            Vector3[] corners(Area area) =>
+                new Vector2Int[]
+                {
+                    area.Min,
+                    (area.Min.x, area.Max.y).v(),
+                    area.Max,
+                    (area.Max.x, area.Min.y).v()
+                }
+                .Select(x => Coords.LevelToWorld(x)).ToArray();
+
+            if (Prev.HasValue)
+            {
+                (Area, Vector2Int[]) prev = Prev.Value;
+
+                prevAreaEntryParent.transform.DestroyChildren();
+                foreach (Vector2Int v in prev.Item2)
+                {
+                    SpriteRenderer s = Instantiate(AreaEntryPrefab, Coords.LevelToWorld(v), Quaternion.identity, prevAreaEntryParent).GetComponent<SpriteRenderer>();
+                    s.color = new Color(s.color.r, s.color.g, s.color.b, .75f);
+                }
+
+                prevAreaLine.SetPositions(corners(prev.Item1));
+            }
+
+            currentAreaParentTransform.DestroyChildren();
+            foreach ((Area, Vector2Int[]) subArea in current)
+            {
+                GameObject area = Instantiate(CurrentAreaLinePrefab, (0, 0, 0).v(), Quaternion.identity, currentAreaParentTransform);
+
+                Transform entriesParent = area.transform.GetChild(0);
+                entriesParent.DestroyChildren();
+                foreach (Vector2Int v in subArea.Item2)
+                {
+                    SpriteRenderer s = Instantiate(AreaEntryPrefab, Coords.LevelToWorld(v), Quaternion.identity, entriesParent).GetComponent<SpriteRenderer>();
+                    s.color = new Color(s.color.r, s.color.g, s.color.b, 1);
+                }
+                
+                SpriteButton currentAreaMin = area.transform.GetChild(1).GetComponent<SpriteButton>();
+                currentAreaMin.transform.position = Coords.LevelToWorld(subArea.Item1.Min) - (1, 1, 0).v();
+                currentAreaMin.LeftClickEnd.AddListener(x => SetAreaMin());
+                currentAreaMin.LeftClickStart.AddListener(controls.Disable);
+                currentAreaMin.LeftClickEnd.AddListener(x => controls.Enable());
+
+                SpriteButton currentAreaMax = area.transform.GetChild(2).GetComponent<SpriteButton>();
+                currentAreaMax.transform.position = Coords.LevelToWorld(subArea.Item1.Max) + (1, 1, 0).v();
+                currentAreaMax.LeftClickEnd.AddListener(x => SetAreaMax());
+                currentAreaMax.LeftClickStart.AddListener(controls.Disable);
+                currentAreaMax.LeftClickEnd.AddListener(x => controls.Enable());
+
+                area.GetComponent<LineRenderer>().SetPositions(corners(subArea.Item1));
+            }
+
+            nextAreaParentTransform.DestroyChildren();
+            foreach ((Area, Vector2Int[]) subArea in next)
+            {
+                GameObject area = Instantiate(AreaLinePrefab, (0, 0, 0).v(), Quaternion.identity, nextAreaParentTransform.transform.parent);
+
+                Transform entriesParent = area.transform.GetChild(0);
+                entriesParent.DestroyChildren();
+                foreach (Vector2Int v in subArea.Item2)
+                {
+                    SpriteRenderer s = Instantiate(AreaEntryPrefab, Coords.LevelToWorld(v), Quaternion.identity, entriesParent).GetComponent<SpriteRenderer>();
+                    s.color = new Color(s.color.r, s.color.g, s.color.b, .5f);
+                }
+
+                area.GetComponent<LineRenderer>().SetPositions(corners(subArea.Item1));
+            }
+        }
+
+        #region buttons
+        private void moveCamera() 
+        {
+            Vector3 v = Coords.MousePos - mousePos.V3();
+            Camera.main.transform.position -= v;
+
+            resizeLvl();
+        }
+
+        private void zoomCamera(float f) 
+        {
+            Camera.main.orthographicSize += zoomSpeed * f;
+
+            resizeLvl();
+        }
+
+        public void resizeLvl() 
+        {
+            /*
+            Vector2Int min = Vector2Int.FloorToInt(Camera.main.transform.position.V2() - (Camera.main.orthographicSize, Camera.main.orthographicSize * Camera.main.aspect).v() / 2),
+                       max = Vector2Int.FloorToInt(Camera.main.transform.position.V2() + (Camera.main.orthographicSize, Camera.main.orthographicSize * Camera.main.aspect).v() / 2);
+
+            print(min + " " + max);
+
+            loader.resize(ref lvlEditor.grid, ref lvlEditor.underGrid, min.x, min.y, max.x, max.y);
+
+            renderManager.Setup(lvlEditor.grid.Length, lvlEditor.grid[0].Length, renderManager.TileRendererEditorPrefab);
+
+            renderManager.Render(lvlEditor.grid, lvlEditor.underGrid);
+            
+            background.Do(x => 
+            {
+                x.localScale = (grid.GetLength(0) * 4, grid.GetLength(1) * 4, 1).v();
+                x.localPosition = (grid.GetLength(0) * 2, grid.GetLength(1) * 2, -1).v();
+            });
+            */
+        }
+
+        public void Save() 
+        {
+            level lvl = new level(Main.map.Root.name, Main.map.ToString());
+
+            levels.instance.temp = null;
+            
+            if (levels.instance.Levels.Exists(S => S.name == lvl.name))
+                levels.instance.Levels.RemoveAt(levels.instance.Levels.FindIndex(S => S.name == lvl.name));
+            levels.instance.Levels.Add(lvl);
+        }
+
+        public void Play() 
+        {
+            levels.instance.temp = new level(Main.map.Root.name, loader.save());
+            
+            SceneManager.LoadScene("game");
+        }
+
+        public void SetAreaMin() =>
+            lvlEditor.SetAreaMin(Coords.WorldToLevel(Coords.MousePos));
+
+        public void SetAreaMax() =>
+            lvlEditor.SetAreaMax(Coords.WorldToLevel(Coords.MousePos));
+
+        private void place() 
+        {
+            Vector2 mousePos = Coords.WorldToLevelFloat(Coords.MousePos);
+            Vector2Int pos = Vector2Int.RoundToInt(mousePos);
+
+            if (!lvlEditor.grid.validId(pos))
+                return;
+
+            int areaId = lvlEditor.underGrid[pos.x, pos.y].lvlId;
+            if (areaId > 0 && !willPlaceLevel) 
+            { 
+                lvlEditor.CurrentAreaId = areaId;
+
+                lvlEditor.recursion.Add((lvlEditor.CurrentArea = Main.map.currentFloor.Value.areas[areaId], new[]{pos}));
+            
+                lvlEditor.This.Open(Main.map.Next());
+            }
+            else 
+            {
+                if (willPlaceLevel)
+                {
+                    lvlEditor.This.PlaceLevel(pos);
+                }
+                else 
+                {
+                    if (placeTile)
+                    {
+                        if (next.IsEnterable)
+                        {
+                            lvlEditor.PlaceUnderTile(pos, nextUnder);
+                        }
+                        else
+                        {
+                            lvlEditor.PlaceTile(pos, new Tile(next, nextIsPlayer));
+                        }
+                    }
+                    else 
+                    {
+                        lvlEditor.PlaceFace(pos, meta.nearestOrthogonal(mousePos - pos), next, nextIsPlayer);
+                    }
+                }
+            }
+
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+        }
+
+        public void nextIsPushable(bool b) =>
+            next.IsPushable = b;
+
+        public void nextIsPullable(bool b) =>
+            next.IsPullable = b;
+
+        public void nextIsPortalable(bool b) =>
+            next.IsPortalable = b;
+
+        public void NextIsPlayer(bool b) =>
+            nextIsPlayer = b;
+
+        public void nextUnderIsGoal(bool b) =>
+            nextUnder.IsGoal = b;
+
+        public void nextUnderIsPlayerGoal(bool b) =>
+            nextUnder.IsPlayerGoal = b;
+
+        public void Name(string name)
+        {
+            lvlEditor.CurrentArea.name = name;
+    
+            lvlEditor.UpdateMap();
+        }
+
+        public void nextIsEnterable(bool b) 
+        {
+            next.IsEnterable = !b;
+
+            player.interactable = pushable.interactable = pullable.interactable = portalable.interactable = b;
+            goal.interactable = playerGoal.interactable = !b;
+            willPlaceLevel = false;
+
+            if (!b)
+                player.isOn = pushable.isOn = pullable.isOn = portalable.isOn = false;
+            else
+                goal.isOn = playerGoal.isOn = willPlaceLevel = false;
+        }
+
+        public void nextPortalType(int t) 
+        {
+            nextUnder.StartingPortal.type = next.CurrentPortal.type = t;
+
+            foreach (int T in portalButtons.Keys)
+                portalButtons[T].isOn = t == T;
+
+            // enable / disable omega + infinity
+        }
+
+        public void NewLevel() =>
+            willPlaceLevel = !willPlaceLevel;
+
+        public void BackLevel()
+        {
+            if (lvlEditor.recursion.Count == 0)
+                return;
+
+            lvlEditor.CurrentArea = Area.New;
+            lvlEditor.CurrentAreaId = 0;
+
+            lvlEditor.recursion.RemoveAt(lvlEditor.recursion.Count - 1);
+
+            lvlEditor.This.Open(Main.map.Prev());
+        }
+
+        public void NextLevel()
+        {
+            lvlEditor.CurrentAreaId = 0;
+            lvlEditor.recursion.Add((lvlEditor.CurrentArea = Area.New, new Vector2Int[]{}));
+            lvlEditor.This.Open(Main.map.Next());
+        }
+        
+        public void nextPortalOmega(int o) =>
+            nextUnder.StartingPortal.omegaLevel = next.CurrentPortal.omegaLevel = o;
+
+        public void nextPortalInfinity(int i) =>
+            nextUnder.StartingPortal.infinityLevel = next.CurrentPortal.infinityLevel = i;
+        
+        public void PlaceTile(bool b) 
+        {
+            placeTile = b;
+
+            foreach (TileRendererEditor t in GetComponentsInChildren<TileRendererEditor>())
+                t.UpdateButtons(b);
+        }
+
+        public void EndSelect(Vector2Int v)
+        {
+            selectControls.Enable();
+            controls.Disable();
+            
+            Selecting = false;
+            Selected = true;
+
+            selectB = v;
+            (selectA, selectB) = (Vector2Int.Min(selectA, selectB), Vector2Int.Max(selectA, selectB));
+        }
+
+        public void StartSelect(Vector2Int v)
+        {
+            Selecting = true;
+            selectA = v;
+        }
+
+        public void Deselect()
+        {
+            controls.Enable();
+            selectControls.Disable();
+
+            selectA = selectB = (-1, -1).v();
+            Selected = false;
+        }
+
+        public void Move()
+        {
+            if (!Selected)
+                return;
+
+            Vector2Int pos = Coords.LevelMousePos, delta = selectB - selectA, posMax = pos + delta;
+
+            for (int x = pos.x; x <= posMax.x; x ++)
+                for (int y = pos.y; y <= posMax.y; y ++)
+                {
+                    Vector2Int selectPos = posMax - (x, y).v() + selectA;
+                    lvlEditor.PlaceUnderTile((x, y).v(),  lvlEditor.underGrid[selectPos.x, selectPos.y]);
+                    foreach (var t in lvlEditor.grid[selectPos.x, selectPos.y].Values)
+                        lvlEditor.PlaceTile((x, y).v(), t);
+                }
+
+            DeleteSelected();
+        }
+
+        public void DeleteSelected()
+        {
+            if (!Selected)
+                return;
+
+            for (int x = selectA.x; x <= selectB.x; x ++)
+                for (int y = selectA.y; y <= selectB.y; y ++)
+                    lvlEditor.RemoveTile((x, y).v());
+        }
+
+        public void Delete()
+        {    
+            lvlEditor.RemoveTile(Coords.LevelMousePos);
+        }
+
+        public void Copy()
+        {
+            if (!Selected)
+                return;
+
+            for (int x = selectA.x; x <= selectB.x; x ++)
+                for (int y = selectA.y; y <= selectB.y; y ++)
+                    copy[x - selectA.x, y - selectA.y] = (lvlEditor.underGrid[x, y], new (lvlEditor.grid[x, y]));
+
+            copy = lvlEditor.underGrid.Select((a, i, j) => (a, new Dictionary<int, Tile>(lvlEditor.grid[i, j])));
+        }
+
+        public void Paste()
+        {
+            if (!Selected || copy is null || selectB.x - selectA.x != copy.GetLength(0) || selectB.y - selectA.y != copy.GetLength(1))
+                return;
+
+            foreach (Vector2Int v in copy.GetAllIndices())
+            {
+                lvlEditor.PlaceUnderTile(selectA + v,  copy[v.x, v.y].under);
+                foreach (var t in copy[v.x, v.y].tiles.Values)
+                    lvlEditor.PlaceTile(selectA + v, t);
+            }
+        }
+        #endregion buttons
+    }
+}

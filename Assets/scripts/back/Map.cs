@@ -1,0 +1,138 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using System.Text;
+using System;
+using System.Linq;
+
+namespace portalBan
+{
+    public class Map
+    {
+        private List<string> _floors;
+
+        public Area Root;
+
+        public int currentId = -1;
+
+        public Floor? currentFloor { get; private set; }
+        public Floor? underFloor { get; private set; }
+
+        public int FloorCount => _floors.Count;
+
+        public Map(string s)
+        {
+            if (s is null || s == "")
+                throw new ArgumentNullException("s was empty lol wat");
+
+            string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+            Root = new Area(S[0][1..(S[0].Length-1)]);
+            _floors = S.Skip(1).Select(x => x[1..(x.Length - 1)]).ToList();
+        }
+        public Map()
+        {
+            _floors = new List<string>();
+            Root = new Area("", (0, 0).v(), (19, 19).v(), 0, new());
+        }
+
+        private Floor setCurrent(Floor current, Floor? under)
+        {
+            currentFloor = current;
+            underFloor = under;
+
+            return current;
+        }
+
+        public Floor Next() 
+        {   
+            currentId += (currentId == _floors.Count - 1)? -1 : 1;
+
+            return setCurrent(new Floor(_floors[currentId]), currentFloor);
+        }
+
+        public Floor Prev() 
+        {   
+            currentId += (currentId == 0)? 0 : -1;
+
+            return setCurrent(new Floor(_floors[currentId]), currentId == 0? null : new Floor(_floors[currentId - 1]));
+        }
+
+        public Floor Add(Floor floor) 
+        {
+            _floors.Add(floor.ToString());
+
+            return floor;
+        }
+        public Floor Add(Level level, Dictionary<int, Area> areas) 
+        {
+            Floor floor = new Floor(level, areas);
+
+            _floors.Add(floor.ToString());
+
+            return floor;
+        }
+        public Floor Add(string floor) 
+        {
+            _floors.Add(floor);
+
+            return new Floor(floor);
+        }
+
+        public Floor Get(int i) => 
+            new Floor(_floors[i]);
+
+        public void Update(string s) 
+        {
+            _floors[currentId] = s;
+
+            currentFloor = new Floor(s);
+        }
+        public void Update(Floor f) 
+        {
+            _floors[currentId] = f.ToString();
+
+            currentFloor = f;
+        }
+
+        public void UpdateArea(int i, string s) 
+        {
+            if (currentId == 0)
+                Root = new Area(s);
+            else
+            {   
+                underFloor = new Floor(_floors[currentId - 1]).Do(x => x.areas[i] = new Area(s));
+                _floors[currentId - 1] = underFloor.ToString();
+            }
+        }
+        public void UpdateArea(int i, Area a) 
+        {
+            if (currentId == 0)
+                Root = a;
+            else
+            {   
+                underFloor = new Floor(_floors[currentId - 1]).Do(x => x.areas[i] = a);
+                _floors[currentId - 1] = underFloor.ToString();
+            }
+        }
+
+        public void Remove() => 
+            _floors.RemoveAt(currentId);
+
+        public override string ToString()
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append("{");
+            sb.Append(Root);
+            sb.Append("}");
+
+            foreach (string floor in _floors) {
+                sb.Append(";{");
+                sb.Append(floor);
+                sb.Append("}");
+            }
+            
+            return sb.ToString();
+        }
+    }
+}

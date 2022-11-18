@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using System.Text;
+using System;
+using System.Linq;
+using UnityEngine;
+
+namespace portalBan
+{
+    public struct Floor
+    {
+        public Level level;
+        public Dictionary<int, Area> areas;
+
+        public static Floor New => 
+            new Floor(Level.New, new Dictionary<int, Area>());
+
+        public Floor(Level level, Dictionary<int, Area> areas)
+        {
+            if (areas is null)
+                throw new ArgumentNullException("tried to make a floor with null areas dict");
+
+            this.areas = areas;
+            this.level = level;
+        }
+        public Floor(string s)
+        {
+            try
+            {
+                string[] str = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+                level = new Level(str[0].Skip(1).SkipLast(1).Aggregate());
+
+                areas = new Dictionary<int, Area>();
+                foreach (string S in str.Skip(1))
+                    areas.Add(areas.FirstAvailableIndex(0), new Area(S.Skip(1).SkipLast(1).Aggregate()));
+            } 
+            catch (Exception e)
+            {
+                throw new Exception($"{e}\n ocurred during parsing (to Floor) of {s}");
+            }
+        }
+
+        public override string ToString()
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append("{");
+            sb.Append(level);
+            sb.Append("}");
+            foreach (Area area in areas.Values)
+            {
+                sb.Append(";{");
+                sb.Append(area);
+                sb.Append("}");
+            }
+
+            return sb.ToString();
+        }
+
+        public static bool operator ==(Floor a, Floor b) =>
+            a.ToString() == b.ToString();
+
+        public static bool operator !=(Floor a, Floor b) =>
+            a.ToString() != b.ToString();
+    }
+}

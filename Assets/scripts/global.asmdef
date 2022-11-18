@@ -1,0 +1,17 @@
+{
+    "name": "global",
+    "rootNamespace": "",
+    "references": [
+        "GUID:caccfbdb442cdc64fa722b4c5585521f",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
