@@ -55,10 +55,7 @@ namespace lvl {
                     mousePos = Coords.MousePos;
 
                 x.tileOrFace.performed += ctx =>
-                    PlaceTile(!placeTile);
-
-                x.delete.performed += ctx =>
-                    lvlEditor.RemoveTile(Coords.LevelMousePos);
+                    PlaceTile(!placeTile);    
 
                 x.select.started += ctx =>
                 {
@@ -76,7 +73,7 @@ namespace lvl {
                 x.moveCam.started += ctx =>
                     mousePos = Coords.MousePos;
 
-                x.delete.performed += ctx =>
+                x.delete.started += ctx =>
                     lvlEditor.RemoveTile(Coords.LevelMousePos);
 
                 x.select.started += ctx =>
@@ -87,13 +84,16 @@ namespace lvl {
                     StartSelect(Coords.LevelMousePos);
                 };
 
+                x.place.started += ctx =>
+                    PlaceSelect();
+
                 x.move.performed += ctx =>
                     Move();
 
-                x.copy.performed += ctx =>
+                x.copy.started += ctx =>
                     Copy();
 
-                x.paste.performed += ctx =>
+                x.paste.started += ctx =>
                     Paste();
             });
 
@@ -123,6 +123,9 @@ namespace lvl {
 
                 if (controls.keyboardmouse.place.ReadValue<float>() > 0)
                     place();
+
+                if (controls.keyboardmouse.delete.ReadValue<float>() > 0)
+                    lvlEditor.RemoveTile(Coords.LevelMousePos);
             }
 
             if (Selecting)
@@ -498,6 +501,30 @@ namespace lvl {
         public void Delete()
         {    
             lvlEditor.RemoveTile(Coords.LevelMousePos);
+        }
+
+        public void PlaceSelect()
+        {
+            Vector2 mousePos = Coords.WorldToLevelFloat(Coords.MousePos);
+            Vector2Int pos = Vector2Int.RoundToInt(mousePos);
+
+            if (!new BoundsInt(selectA.V3(), (selectB-selectA).V3()).Contains(pos.V3()))
+                return;
+
+            if (!lvlEditor.grid.validId(pos))
+                return;
+
+            if (next.IsEnterable)
+                for (int x = selectA.x; x <= selectB.x; x ++)
+                    for (int y = selectA.y; y <= selectB.y; y ++)
+                        lvlEditor.PlaceUnderTile((x, y).v(), nextUnder);
+            
+            else
+                for (int x = selectA.x; x <= selectB.x; x ++)
+                    for (int y = selectA.y; y <= selectB.y; y ++)
+                        lvlEditor.PlaceTile((x, y).v(), new Tile(next, nextIsPlayer));
+                
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
 
         public void Copy()
