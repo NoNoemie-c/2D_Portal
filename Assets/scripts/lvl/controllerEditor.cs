@@ -546,7 +546,7 @@ namespace lvl {
 
             foreach (Vector2Int v in copy.GetAllIndices())
             {
-                lvlEditor.PlaceUnderTile(selectA + v,  copy[v.x, v.y].under);
+                lvlEditor.PlaceUnderTile(selectA + v, copy[v.x, v.y].under);
                 foreach (var t in copy[v.x, v.y].tiles.Values)
                     lvlEditor.PlaceTile(selectA + v, t);
             }
