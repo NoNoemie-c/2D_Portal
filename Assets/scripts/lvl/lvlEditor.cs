@@ -71,7 +71,7 @@ namespace lvl
 
             DrawAreas();
 
-            OnEnter.Invoke(floor);
+            OnEnter.Invoke(floor); 
         }
 
         private static void DrawAreas() 

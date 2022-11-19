@@ -26,7 +26,7 @@ namespace portalBan
         {
             try
             {
-                string[] str = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+                string[] str = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
                 level = new Level(str[0].Skip(1).SkipLast(1).Aggregate());
 
                 areas = new Dictionary<int, Area>();
@@ -57,9 +57,9 @@ namespace portalBan
         }
 
         public static bool operator ==(Floor a, Floor b) =>
-            a.ToString() == b.ToString();
+            a.level == b.level && a.areas.SequenceEqual(b.areas);
 
         public static bool operator !=(Floor a, Floor b) =>
-            a.ToString() != b.ToString();
+            a.level != b.level || !a.areas.SequenceEqual(b.areas);
     }
 }

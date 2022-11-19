@@ -44,6 +44,7 @@ namespace lvl {
         private void Awake() 
         {
             controls = new Leveleditor();
+            selectControls = new Leveleditorselect();
 
             controls.Enable();
 
@@ -58,12 +59,7 @@ namespace lvl {
                     PlaceTile(!placeTile);    
 
                 x.select.started += ctx =>
-                {
-                    if (Selected)
-                        Deselect();
-
                     StartSelect(Coords.LevelMousePos);
-                };
             });
 
             selectControls.keyboardmouse.Do(x => {
@@ -74,12 +70,11 @@ namespace lvl {
                     mousePos = Coords.MousePos;
 
                 x.delete.started += ctx =>
-                    lvlEditor.RemoveTile(Coords.LevelMousePos);
+                    DeleteSelected();
 
                 x.select.started += ctx =>
                 {
-                    if (Selected)
-                        Deselect();
+                    Deselect();
 
                     StartSelect(Coords.LevelMousePos);
                 };
@@ -104,6 +99,7 @@ namespace lvl {
             portalButtonPrefab = Resources.Load<GameObject>("prefabs/portalButton");
 
             lvlEditor.OnDrawAreas.AddListener(DrawAreas);
+            lvlEditor.OnEnter.AddListener(Setup);
 
             background.Do(x => 
             {
@@ -125,7 +121,8 @@ namespace lvl {
                     place();
 
                 if (controls.keyboardmouse.delete.ReadValue<float>() > 0)
-                    lvlEditor.RemoveTile(Coords.LevelMousePos);
+                    if (lvlEditor.grid[Coords.LevelMousePos.x, Coords.LevelMousePos.y].Count > 0)
+                        lvlEditor.RemoveTile(Coords.LevelMousePos);
             }
 
             if (Selecting)
@@ -137,17 +134,20 @@ namespace lvl {
                     Vector2Int m = Vector2Int.Min(selectA, Coords.LevelMousePos), M = Vector2Int.Max(selectA, Coords.LevelMousePos);
 
                     selectRect.enabled = true;
-                    selectRect.transform.position = Coords.LevelToWorld(m + M) / 2 + (1, 1, 0).v();
-                    selectRect.transform.localScale = Coords.LevelToWorld(M - m) + (3, 3, 0).v();
+                    selectRect.transform.Do(x => 
+                    {
+                        x.position = Coords.LevelToWorld(m + M) / 2 + (1, 1, 0).v();
+                        x.localScale = Coords.LevelToWorld(M - m) + (3, 3, 0).v();
+                    });
                 }
             }
             else if (!Selected)
                 selectRect.enabled = false;
         }
 
-        private void Setup(Floor floor, Area area)
+        private void Setup(Floor floor)
         {
-            text.text = "";
+            text.text = lvlEditor.CurrentArea.name;
 
             nextIsEnterable(false);
 
@@ -157,7 +157,7 @@ namespace lvl {
             next.IsPortalable = false;
             next.IsEnterable = true;
             enterable.isOn = false;
-            nextUnder = new UnderTile(new Portal(0));
+            nextUnder = UnderTile.New;
 
             portalButtons = new Dictionary<int, Toggle>();
 
@@ -187,64 +187,64 @@ namespace lvl {
                     area.Max,
                     (area.Max.x, area.Min.y).v()
                 }
-                .Select(x => Coords.LevelToWorld(x)).ToArray();
+                .Select(Coords.LevelToWorld).ToArray();
 
             if (Prev.HasValue)
             {
-                (Area, Vector2Int[]) prev = Prev.Value;
+                (Area area, Vector2Int[] entries) prev = Prev.Value;
 
                 prevAreaEntryParent.transform.DestroyChildren();
-                foreach (Vector2Int v in prev.Item2)
+                foreach (Vector2Int v in prev.entries)
                 {
                     SpriteRenderer s = Instantiate(AreaEntryPrefab, Coords.LevelToWorld(v), Quaternion.identity, prevAreaEntryParent).GetComponent<SpriteRenderer>();
                     s.color = new Color(s.color.r, s.color.g, s.color.b, .75f);
                 }
 
-                prevAreaLine.SetPositions(corners(prev.Item1));
+                prevAreaLine.SetPositions(corners(prev.area));
             }
 
             currentAreaParentTransform.DestroyChildren();
-            foreach ((Area, Vector2Int[]) subArea in current)
+            foreach ((Area area, Vector2Int[] entries) subArea in current)
             {
                 GameObject area = Instantiate(CurrentAreaLinePrefab, (0, 0, 0).v(), Quaternion.identity, currentAreaParentTransform);
 
                 Transform entriesParent = area.transform.GetChild(0);
                 entriesParent.DestroyChildren();
-                foreach (Vector2Int v in subArea.Item2)
+                foreach (Vector2Int v in subArea.entries)
                 {
                     SpriteRenderer s = Instantiate(AreaEntryPrefab, Coords.LevelToWorld(v), Quaternion.identity, entriesParent).GetComponent<SpriteRenderer>();
                     s.color = new Color(s.color.r, s.color.g, s.color.b, 1);
                 }
                 
                 SpriteButton currentAreaMin = area.transform.GetChild(1).GetComponent<SpriteButton>();
-                currentAreaMin.transform.position = Coords.LevelToWorld(subArea.Item1.Min) - (1, 1, 0).v();
+                currentAreaMin.transform.position = Coords.LevelToWorld(subArea.area.Min) - (1, 1, 0).v();
                 currentAreaMin.LeftClickEnd.AddListener(x => SetAreaMin());
                 currentAreaMin.LeftClickStart.AddListener(controls.Disable);
                 currentAreaMin.LeftClickEnd.AddListener(x => controls.Enable());
 
                 SpriteButton currentAreaMax = area.transform.GetChild(2).GetComponent<SpriteButton>();
-                currentAreaMax.transform.position = Coords.LevelToWorld(subArea.Item1.Max) + (1, 1, 0).v();
+                currentAreaMax.transform.position = Coords.LevelToWorld(subArea.area.Max) + (1, 1, 0).v();
                 currentAreaMax.LeftClickEnd.AddListener(x => SetAreaMax());
                 currentAreaMax.LeftClickStart.AddListener(controls.Disable);
                 currentAreaMax.LeftClickEnd.AddListener(x => controls.Enable());
 
-                area.GetComponent<LineRenderer>().SetPositions(corners(subArea.Item1));
+                area.GetComponent<LineRenderer>().SetPositions(corners(subArea.area));
             }
 
             nextAreaParentTransform.DestroyChildren();
-            foreach ((Area, Vector2Int[]) subArea in next)
+            foreach ((Area area, Vector2Int[] entries) subArea in next)
             {
                 GameObject area = Instantiate(AreaLinePrefab, (0, 0, 0).v(), Quaternion.identity, nextAreaParentTransform.transform.parent);
 
                 Transform entriesParent = area.transform.GetChild(0);
                 entriesParent.DestroyChildren();
-                foreach (Vector2Int v in subArea.Item2)
+                foreach (Vector2Int v in subArea.entries)
                 {
                     SpriteRenderer s = Instantiate(AreaEntryPrefab, Coords.LevelToWorld(v), Quaternion.identity, entriesParent).GetComponent<SpriteRenderer>();
                     s.color = new Color(s.color.r, s.color.g, s.color.b, .5f);
                 }
 
-                area.GetComponent<LineRenderer>().SetPositions(corners(subArea.Item1));
+                area.GetComponent<LineRenderer>().SetPositions(corners(subArea.area));
             }
         }
 
@@ -339,16 +339,20 @@ namespace lvl {
                     {
                         if (next.IsEnterable)
                         {
-                            lvlEditor.PlaceUnderTile(pos, nextUnder);
+                            if (lvlEditor.underGrid[pos.x, pos.y] != nextUnder)
+                                lvlEditor.PlaceUnderTile(pos, nextUnder);
                         }
                         else
                         {
-                            lvlEditor.PlaceTile(pos, new Tile(next, nextIsPlayer));
+                            if (lvlEditor.grid[pos.x, pos.y].Count == 0 || lvlEditor.grid[pos.x, pos.y][0] != new Tile(next))
+                                lvlEditor.PlaceTile(pos, new Tile(next, nextIsPlayer));
                         }
                     }
                     else 
-                    {
-                        lvlEditor.PlaceFace(pos, meta.nearestOrthogonal(mousePos - pos), next, nextIsPlayer);
+                    {   
+                        Vector2Int dir = meta.nearestOrthogonal(mousePos - pos);
+                        if (lvlEditor.grid[pos.x, pos.y].Count == 0 || lvlEditor.grid[pos.x, pos.y][0].faces[dir] != next)
+                            lvlEditor.PlaceFace(pos, dir, next, nextIsPlayer);
                     }
                 }
             }

@@ -24,7 +24,7 @@ namespace portalBan
             if (s is null || s == "")
                 throw new ArgumentNullException("s was empty lol wat");
 
-            string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+            string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
             name = S[0][1..(S[0].Length-1)];
 
             string[] sub = S[1].Split(",");

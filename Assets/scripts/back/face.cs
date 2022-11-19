@@ -10,7 +10,15 @@ namespace portalBan
         public bool IsPushable, IsPullable, IsPortalable, IsEnterable;
         public Portal CurrentPortal;
 
-        public static Face New {get => new Face("0010(0)"); }
+        public static Face New { get => 
+            new Face {
+                IsPushable = false,
+                IsPullable = false,
+                IsEnterable = false,
+                IsPortalable = false,
+                CurrentPortal = new Portal(0)
+            }; 
+        }
 
         public Face(string s) 
         {
@@ -36,5 +44,11 @@ namespace portalBan
 
             return sb.ToString();
         }
+
+        public static bool operator ==(Face a, Face b) =>
+            a.IsEnterable == b.IsEnterable && a.IsPullable == b.IsPullable && a.IsPortalable == b.IsPortalable && a.IsPushable == b.IsPushable && a.CurrentPortal == b.CurrentPortal;
+
+        public static bool operator !=(Face a, Face b) =>
+            a.IsEnterable != b.IsEnterable || a.IsPullable != b.IsPullable || a.IsPortalable != b.IsPortalable || a.IsPushable != b.IsPushable || a.CurrentPortal != b.CurrentPortal;
     }
 }
