@@ -511,7 +511,7 @@ namespace lvl {
             if (!new BoundsInt(selectA.V3(), (selectB-selectA).V3()).Contains(pos.V3()))
                 return;
 
-            if (!lvlEditor.grid.validId(pos))
+            if (!lvlEditor.grid.validId(pos)) 
                 return;
 
             if (next.IsEnterable)
