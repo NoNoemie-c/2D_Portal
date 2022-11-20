@@ -35,10 +35,8 @@ namespace portalBan
 
             levels.instance = Resources.Load<levels>("levels");
 
-            Main.Win.AddListener(win);
-
             recursion = new List<(Area, Vector2Int)>();
-
+            Main.Win.AddListener(win);
             Main.Render.AddListener(b => renderManager.Render(Main.grid, Main.underGrid, 1, b));
             Main.RenderTime.AddListener(() => renderManager.Render(Main.grid, Main.underGrid, -1));
             Main.RenderReset.AddListener(t => renderManager.RenderReset(Main.grid, t, Main.underGrid));
@@ -50,18 +48,12 @@ namespace portalBan
                 Next(Main.map.Next(), a);
             });
 
-            if (sample is not null && sample != "")
-            {
-                Main.map = new Map(sample);
-            }
-            else if (levels.instance.temp.HasValue)
-            {
-                Main.map = new Map(levels.instance.temp.Value.lvl);
-            }
-            else
-            {
-                Main.map = new Map(levels.instance.overworld);
-            }
+            Main.map = 
+                sample is not null && sample != ""?
+                    new Map(sample) :
+                    levels.instance.temp is not null?
+                        new Map(levels.instance.temp.Value.lvl) :
+                        new Map(levels.instance.overworld);
             
             Next(Main.map.Next(), Main.map.Root);
         }
@@ -96,7 +88,7 @@ namespace portalBan
             foreach (Transform t in Tuto.GetChildren())
                 t.gameObject.SetActive(false);
                 
-            Tuto.Find($"level {area.name}")?.gameObject.SetActive(true);
+            Tuto.Find(area.name)?.gameObject.SetActive(true);
 
             Text.text = area.name;
             fadeTitle();

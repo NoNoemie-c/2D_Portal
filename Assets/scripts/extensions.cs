@@ -7,6 +7,7 @@ using System.Linq;
 using UnityEngine.SceneManagement;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using System.Text;
 
 public static class meta
 {
@@ -18,27 +19,18 @@ public static class meta
 
     public static Vector3 V3(this Vector2 v) => 
         new Vector3(v.x, v.y, 0);
-
-    public static Vector2 V2(this Vector3 v) => 
-        new Vector2(v.x, v.y); 
-
-    public static Vector2 V2(this Vector2Int v) => 
-        new Vector2(v.x, v.y);
-
     public static Vector3Int V3(this Vector2Int v) => 
         new Vector3Int(v.x, v.y, 0);
 
+    public static Vector2 V2(this Vector3 v) => 
+        new Vector2(v.x, v.y); 
+    public static Vector2 V2(this Vector2Int v) => 
+        new Vector2(v.x, v.y);
     public static Vector2Int V2(this Vector3Int v) => 
         new Vector2Int(v.x, v.y);
 
     public static TOutput Map<TInput, TOutput>(this TInput input, Func<TInput, TOutput> map) => 
         map(input);
-
-    public static TOutput AvoidNull<TInput, TOutput>(this TInput input, Func<TInput, TOutput> map) => 
-        !EqualityComparer<TInput>.Default.Equals(input, default)? map(input) : default;
-
-    public static Func<TKey, (bool, TValue)> SafeThis<TKey, TValue>(this IDictionary<TKey, TValue> dict) => 
-        key => dict.ContainsKey(key)? (true, dict[key]) : (false, default);
 
     public static Dictionary<TValue, TKey> Invert<TKey, TValue>(this IDictionary<TKey, TValue> dict) =>
         dict.Select(x => new KeyValuePair<TValue, TKey>(x.Value, x.Key)).ToDictionary();
@@ -256,28 +248,17 @@ public static class meta
             list[i].gameObject.SetActive(!b);
     }
 
-    public static int[] IndexesOf(this string s, char c) 
-    {
-        List<int> result = new List<int>();
-
-        for (int i = 0; i < s.Length; i ++)
-            if (s[i] == c)
-                result.Add(i);
-
-        return result.ToArray();
-    }
+    public static IEnumerable<int> IndexesOf(this string s, char c) =>
+        s.Select((x, i) => i).Where(i => s[i] == c);
 
     public static int FindIndex<T>(this IEnumerable<T> t, Predicate<T> predicate) => 
         t.Select((x, i) => predicate(x)? i : -1).Where(x => x != -1).DefaultIfEmpty(-1).First();
 
-    public static string[] Split(this string s, char split, params (char, char)[] ignoreBetween) 
+    public static IEnumerable<string> Split(this string s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
     {
-        string fill = "";
-        Dictionary<int, int> nest = new Dictionary<int, int>();
+        /*string fill = "";
+        Dictionary<int, int> nest = ignoreBetween.Select((x, i) => new KeyValuePair<int, int>(i, 0)).ToDictionary();
         List<string> result = new List<string>();
-
-        for (int i = 0; i < ignoreBetween.Length; i++) 
-            nest.Add(i, 0);
 
         for (int i = 0; i < s.Length; i ++) 
         {
@@ -295,45 +276,9 @@ public static class meta
 
             if (s[i] == split && nest.All(x => x.Value == 0)) 
             {
-                result.Add(fill);
-                fill = "";
-            } 
-            else
-                fill += s[i];
-        }
-
-        if (fill != "")
-            result.Add(fill);
-
-        return result.ToArray();
-    }
-
-    public static string[] Split(this string s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
-    {
-        string fill = "";
-        Dictionary<int, int> nest = new Dictionary<int, int>();
-        List<string> result = new List<string>();
-
-        for (int i = 0; i < ignoreBetween.Length; i++) 
-            nest.Add(i, 0);
-
-        for (int i = 0; i < s.Length; i ++) 
-        {
-            for (int j = 0; j < ignoreBetween.Length; j++) 
-            {
-                if (s[i] == ignoreBetween[j].Item1)
-                    nest[j] ++;
-                else if (s[i] == ignoreBetween[j].Item2) 
-                {
-                    nest[j] --;
-                    if (nest[j] < 0)
-                        nest[j] = 0;
-                }
-            }
-
-            if (s[i] == split && nest.All(x => x.Value == 0)) 
-            {
-                result.Add(fill);
+                if (fill != "" || options == StringSplitOptions.None)
+                    result.Add(fill);
+                    
                 fill = "";
             } 
             else
@@ -343,15 +288,45 @@ public static class meta
         if (fill != "" || options == StringSplitOptions.None)
             result.Add(fill);
 
-        return result.ToArray();
+        return result.ToArray();*/
+
+        StringBuilder fill = new StringBuilder();
+        int currentVal = 0;
+
+        for (int i = 0; i < s.Length; i++) 
+        {
+            char c = s[i];
+            
+            for (int j = 0; j < ignoreBetween.Length; j++) 
+            {
+                if (c == ignoreBetween[j].Item1)
+                    currentVal ++;
+                else if (c == ignoreBetween[j].Item2) 
+                {
+                    currentVal --;
+                    if (currentVal < 0)
+                        currentVal = 0;
+                }
+            }
+
+            if (c == split && currentVal == 0) 
+            {
+                if (fill.Length != 0 || options == StringSplitOptions.None)
+                    yield return fill.ToString();
+                    
+                fill.Clear();
+            } 
+            else
+                fill.Append(c);
+        }
+
+        if (fill.Length != 0 || options == StringSplitOptions.None)
+            yield return fill.ToString();
     }
 
     public static int IndexOf(this string s, char of, params (char, char)[] ignoreBetween) 
     {
-        Dictionary<int, int> nest = new Dictionary<int, int>();
-
-        for (int i = 0; i < ignoreBetween.Length; i++) 
-            nest.Add(i, 0);
+        /*Dictionary<int, int> nest = ignoreBetween.Select((x, i) => new KeyValuePair<int, int>(i, 0)).ToDictionary();
 
         for (int i = 0; i < s.Length; i ++) 
         {
@@ -371,43 +346,34 @@ public static class meta
                 return i;
         }
 
-        return -1;
-    }
+        return -1;*/
 
-    public static int LastIndexOf(this string s, char of, params (char, char)[] ignoreBetween) 
-    {
-        Dictionary<int, int> nest = new Dictionary<int, int>();
-        for (int i = 0; i < ignoreBetween.Length; i++) 
-            nest.Add(i, 0);
-
-        int result = -1;
-
-        for (int i = 0; i < s.Length; i ++) {
+        int currentVal = 0;
+        for (int i = 0; i < s.Length; i ++) 
+        {
+            char c = s[i];
             for (int j = 0; j < ignoreBetween.Length; j++) 
             {
-                if (s[i] == ignoreBetween[j].Item1)
-                    nest[j] ++;
-                else if (s[i] == ignoreBetween[j].Item2) 
+                if (c == ignoreBetween[j].Item1)
+                    currentVal ++;   
+                else if (c == ignoreBetween[j].Item2) 
                 {
-                    nest[j] --;
-                    if (nest[j] < 0)
-                        nest[j] = 0;
+                    currentVal --;
+                    if (currentVal < 0)
+                        currentVal = 0;
                 }
             }
 
-            if (s[i] == of && nest.All(x => x.Value == 0))
-                result = i;
+            if (c == of && currentVal == 0)
+                return i;
         }
 
-        return result;
+        return -1;
     }
 
     public static bool Contains(this string s, char contain, params (char, char)[] ignoreBetween) 
     {
-        Dictionary<int, int> nest = new Dictionary<int, int>();
-
-        for (int i = 0; i < ignoreBetween.Length; i++) 
-            nest.Add(i, 0);
+        /*Dictionary<int, int> nest = ignoreBetween.Select((x, i) => new KeyValuePair<int, int>(i, 0)).ToDictionary();
 
         for (int i = 0; i < s.Length; i ++) {
             for (int j = 0; j < ignoreBetween.Length; j++) 
@@ -423,6 +389,26 @@ public static class meta
             }
 
             if (s[i] == contain && nest.All(x => x.Value == 0))
+                return true;
+        }*/
+
+        int currentVal = 0;
+        for (int i = 0; i < s.Length; i ++) 
+        {
+            char c = s[i];
+            for (int j = 0; j < ignoreBetween.Length; j++) 
+            {
+                if (c == ignoreBetween[j].Item1)
+                    currentVal ++;   
+                else if (c == ignoreBetween[j].Item2) 
+                {
+                    currentVal --;
+                    if (currentVal < 0)
+                        currentVal = 0;
+                }
+            }
+
+            if (c == contain && currentVal == 0)
                 return true;
         }
 
@@ -493,7 +479,7 @@ public static class meta
     }
 }
 
-public class BinaryTree<T> 
+public sealed class BinaryTree<T> 
 {
     private BinaryTree<T> branch0, branch1;
     public T content { get; }
@@ -541,11 +527,11 @@ public class BinaryTree<T>
         branch0 is null && branch1 is null? new int[][]{path.ToArray()} : 
         branch0.GetLeavesIdEnumerable(path.Append(0)).Union(branch1?.GetLeavesIdEnumerable(path.Append(1)));
     public IEnumerable<IEnumerable<int>> GetLeavesIdEnumerable() =>
-        GetLeavesIdEnumerable(new int[0]);
+        GetLeavesIdEnumerable(new int[]{});
 }
 
 [System.Serializable]
-public class Wrapper<T> 
+public sealed class Wrapper<T> 
 {
     public T content;
 

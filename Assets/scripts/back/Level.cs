@@ -26,7 +26,7 @@ namespace portalBan
             if (s is null || s == "")
                 throw new ArgumentNullException("s was empty lol wat");
 
-            string[] Objs = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+            string[] Objs = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
             int w = int.Parse(Objs[0]), h = int.Parse(Objs[1]);
             objs = new Dictionary<int, Tile>[w, h];
             under = new UnderTile[w, h];
@@ -98,5 +98,15 @@ namespace portalBan
 
             return result;
         }
+
+        public static bool operator ==(Level a, Level b) =>
+            a.objs.GetLength(0) == b.objs.GetLength(0) && a.objs.GetLength(1) == b.objs.GetLength(1) &&
+                a.under.GetAllIndices().All(v => a.under[v.x, v.y] == b.under[v.x, v.y]) &&
+                a.objs.GetAllIndices().All(v => a.objs[v.x, v.y].SequenceEqual(b.objs[v.x, v.y]));
+
+        public static bool operator !=(Level a, Level b) =>
+            a.objs.GetLength(0) != b.objs.GetLength(0) || a.objs.GetLength(1) != b.objs.GetLength(1) ||
+                a.under.GetAllIndices().Any(v => a.under[v.x, v.y] != b.under[v.x, v.y]) ||
+                a.objs.GetAllIndices().Any(v => !a.objs[v.x, v.y].SequenceEqual(b.objs[v.x, v.y]));
     }
 }

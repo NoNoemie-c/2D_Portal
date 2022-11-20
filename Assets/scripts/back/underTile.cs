@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Text;
 using System;
+using System.Linq;
 
 namespace portalBan 
 {
@@ -11,6 +12,9 @@ namespace portalBan
         public bool IsGoal, IsPlayerGoal;
         public Portal StartingPortal;
         public int lvlId;
+
+        public static UnderTile New => 
+            new UnderTile(new Portal(0));
     
         public UnderTile(string s) 
         {
@@ -29,17 +33,16 @@ namespace portalBan
             StartingPortal == p;
 
         public Vector2Int getDirOf(Portal p) =>
-            StartingPortal == p? (0, 0).v() : throw new InvalidOperationException($"tried to get dir of {p} but didn't check hasPortal()");
+            StartingPortal == p? 
+                (0, 0).v() :
+                throw new InvalidOperationException($"tried to get dir of {p} but didn't check hasPortal()");
 
-        public bool isSatisfied(List<Tile> t) 
-        {
-            if (IsGoal)
-                return t.Count != 0 && t.Exists(p => !p.isPlayer);
-            if (IsPlayerGoal)
-                return t.Count != 0 && t.Exists(p => p.isPlayer);
-            
-            return true;
-        }
+        public bool isSatisfied(List<Tile> t) =>
+            IsGoal?
+                t.Any(p => !p.isPlayer) :
+                IsPlayerGoal?
+                    t.Any(p => p.isPlayer) :
+                    true;
 
         public override string ToString() 
         {
@@ -61,5 +64,11 @@ namespace portalBan
 
             return sb.ToString();
         }
+
+        public static bool operator ==(UnderTile a, UnderTile b) => 
+            a.IsGoal == b.IsGoal && a.IsPlayerGoal == b.IsPlayerGoal && a.lvlId == b.lvlId && a.StartingPortal == b.StartingPortal;
+
+        public static bool operator !=(UnderTile a, UnderTile b) =>
+            a.IsGoal != b.IsGoal || a.IsPlayerGoal != b.IsPlayerGoal || a.lvlId != b.lvlId || a.StartingPortal != b.StartingPortal;
     }
 }
