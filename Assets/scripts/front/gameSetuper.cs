@@ -93,7 +93,7 @@ namespace portalBan
             Text.text = area.name;
             fadeTitle();
 
-            renderManager.Setup(Main.grid, Main.underGrid, renderManager.TileRendererPrefab);
+            renderManager.Setup(Main.grid, Main.underGrid, renderManager.TileRendererGamePrefab);
 
             Main.Render.Invoke(false);
 

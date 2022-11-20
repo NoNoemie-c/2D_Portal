@@ -540,7 +540,7 @@ namespace lvl {
                 for (int y = selectA.y; y <= selectB.y; y ++)
                     copy[x - selectA.x, y - selectA.y] = (lvlEditor.underGrid[x, y], new (lvlEditor.grid[x, y]));
 
-            copy = lvlEditor.underGrid.Select((a, i, j) => (a, new Dictionary<int, Tile>(lvlEditor.grid[i, j])));
+            copy = lvlEditor.underGrid.ToIEnumerableId().Select(x => (x.x, new Dictionary<int, Tile>(lvlEditor.grid[x.i.x, x.i.y]))).ToArray2D(lvlEditor.grid.GetLength(0));
         }
 
         public void Paste()
