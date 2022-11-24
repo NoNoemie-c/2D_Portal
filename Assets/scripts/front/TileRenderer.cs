@@ -14,10 +14,10 @@ public class TileRenderer : MonoBehaviour
 
     [NonSerialized] public bool cancel;
 
-    private struct TileRendererObjects 
+    private readonly struct TileRendererObjects 
     {
-        public SpriteRenderer portalable, pushable, pullable, portal;
-        public ParticleSystem portalPS;
+        public readonly SpriteRenderer portalable, pushable, pullable, portal;
+        public readonly ParticleSystem portalPS;
 
         public TileRendererObjects(SpriteRenderer portalable, SpriteRenderer pushable, SpriteRenderer pullable, SpriteRenderer portal, ParticleSystem portalPS) =>
             (this.portalable, this.pushable, this.pullable, this.portal, this.portalPS) = (portalable, pushable, pullable, portal, portalPS);
@@ -43,65 +43,6 @@ public class TileRenderer : MonoBehaviour
             throw new ArgumentNullException("Invalid t");
 
         getObjs((0, 0).v(), transform.Find("all"));
-    }
-
-    public async void Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16) 
-    {
-        Vector2 dir = -m.end.dir, scale = (1 + .5f * (inflation * Mathf.Abs(dir.x) - .5f), 1 + .5f * (inflation * Mathf.Abs(dir.y) - .5f)).v();
-        Vector3 Pos = m.end.pos * 4 + (2, 2, 0).v(), Next = m.end.next.pos * 4 + (2, 2, 0).v();
-
-        foreach (Renderer s in GetComponentsInChildren<Renderer>())
-            s.sortingLayerName = layer;
-
-        for (int i = 1; i < detail / 2 + 1; i ++) 
-        {
-            transform.Do(x => 
-            {
-                x.localScale = Vector2.Lerp((1, 1).v(), scale, i / (detail / 2f));
-                x.position = Vector3.Lerp(Pos, Next, i / (float) detail);
-            });
-
-            await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
-        }
-        for (int i = 1; i < detail / 2 + 1; i ++) 
-        {
-            transform.Do(x => 
-            {
-                x.localScale = Vector2.Lerp(scale, (1, 1).v(), i / (detail / 2f));
-                x.position = Vector3.Lerp(Pos, Next, .5f + i / (float) detail);
-            });
-
-            await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
-        }
-
-        foreach (Renderer s in GetComponentsInChildren<Renderer>())
-            s.sortingLayerName = "default";
-    }
-
-    public async Task Fade(int time, int detail = 20) 
-    { 
-        SpriteRenderer[] spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
-        LineRenderer[] lineRenderers = GetComponentsInChildren<LineRenderer>();
-
-        cancel = false;
-
-        for (int i = detail - 1; i >= 0; i--) 
-        {
-            foreach (SpriteRenderer r in spriteRenderers)
-                r.color = new Color(r.color.r, r.color.g, r.color.b, i / (float) detail);
-            foreach (LineRenderer r in lineRenderers)
-                r.startColor = r.endColor = new Color(r.startColor.r, r.startColor.g, r.startColor.b, i / (float) detail);
-
-            if (cancel)
-                break;
-
-            await Mathf.RoundToInt(time / (float)detail).Milliseconds();
-        }
-
-        foreach (SpriteRenderer r in spriteRenderers)
-            r.color = new Color(r.color.r, r.color.g, r.color.b, 1);
-        foreach (LineRenderer r in lineRenderers)
-            r.startColor = r.endColor = new Color(r.startColor.r, r.startColor.g, r.startColor.b, 1);
     }
 
     public async void Render(Dictionary<int, Tile> t, UnderTile u, Vector2Int pos) 

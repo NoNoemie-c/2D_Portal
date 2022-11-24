@@ -16,8 +16,8 @@ namespace portalBan
         {
             get => 
                 new Level( 
-                    new Dictionary<int, Tile>[20, 20].Select(a => new Dictionary<int, Tile>()), 
-                    new UnderTile[20, 20].Select(a => new UnderTile(new Portal(0)))
+                    Enumerable.Range(0, 20 * 20).Select(a => new Dictionary<int, Tile>()).ToArray2D(20), 
+                    Enumerable.Range(0, 20 * 20).Select(a => new UnderTile(new Portal(0))).ToArray2D(20)
                 );
         }
     

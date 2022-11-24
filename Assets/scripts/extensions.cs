@@ -35,42 +35,74 @@ public static class meta
     public static Dictionary<TValue, TKey> Invert<TKey, TValue>(this IDictionary<TKey, TValue> dict) =>
         dict.Select(x => new KeyValuePair<TValue, TKey>(x.Value, x.Key)).ToDictionary();
 
-    public static TOutput[,] Select<TInput, TOutput>(this TInput[,] a, Func<TInput, int, int, TOutput> f) 
+    public static IEnumerable<T> ToIEnumerable<T>(this T[,] a) 
     {
-        int w = a.GetLength(0), h = a.GetLength(1);
-        TOutput[,] output = new TOutput[w, h];
-
-        for (int x = 0; x < w; x++)
-            for (int y = 0; y < h; y++)
-                output[x, y] = f(a[x, y], x, y);
-
-        return output;
+        for (int x = 0; x < a.GetLength(0); x++)
+            for (int y = 0; y < a.GetLength(1); y++)
+                yield return a[x, y];
     }
-    public static TOutput[,] Select<TInput, TOutput>(this TInput[,] a, Func<TInput, TOutput> f) 
+    public static IEnumerable<(Vector2Int i, T x)> ToIEnumerableId<T>(this T[,] a) 
     {
-        int w = a.GetLength(0), h = a.GetLength(1);
-        TOutput[,] output = new TOutput[w, h];
+        for (int x = 0; x < a.GetLength(0); x++)
+            for (int y = 0; y < a.GetLength(1); y++)
+                yield return ((x, y).v(), a[x, y]);
+    }
 
-        for (int x = 0; x < w; x++)
-            for (int y = 0; y < h; y++)
-                output[x, y] = f(a[x, y]);
+    public static T[,] ToArray2D<T>(this IEnumerable<T> L, int w)
+    {
+        T[] l = L.ToArray();
+        int count = l.Length;
 
-        return output;
+        if (count % w != 0)
+            throw new InvalidOperationException($"could not put a {count} IEnumerable into a width {w} array");
+
+        T[,] result = new T[w, count / w];
+
+        for (int i = 0; i < w; i++)
+        {
+            int j = 0;
+
+            foreach (T x in L.Take(w))
+            {
+                result[i, j] = x;
+                j ++;
+            }
+                
+            l = l[(i * w)..(i * w + w)];
+        }
+
+        return result;
+    }
+    public static TResult[,] ToArray2D<T, TResult>(this IEnumerable<T> L, int w, Func<T, TResult> resultSelector)
+    {
+        T[] l = L.ToArray();
+        int count = l.Length;
+
+        if (count % w != 0)
+            throw new InvalidOperationException($"could not put a {count} IEnumerable into a width {w} array");
+
+        TResult[,] result = new TResult[w, count / w];
+
+        for (int i = 0; i < w; i++)
+        {
+            int j = 0;
+
+            foreach (T x in L.Take(w))
+            {
+                result[i, j] = resultSelector(x);
+                j ++;
+            }
+                
+            l = l[(i * w)..(i * w + w)];
+        }
+
+        return result;
     }
 
     public static IEnumerable<T> Foreach<T>(this IEnumerable<T> a, Action<T> f) => // technically the worst thing ever (bc it's against the Funky paradigm)
         a.Select(x => x.Do(f)).ToArray(); 
     public static IEnumerable<T> Foreach<T>(this IEnumerable<T> a, Action<T, int> f) =>
         a.Select((x, i) => x.Do(y => f(y, i))).ToArray();
-
-    public static TInput[,] Foreach<TInput>(this TInput[,] a, Action<TInput, int, int> f) 
-    {
-        for (int x = 0; x < a.GetLength(0); x++)
-            for (int y = 0; y < a.GetLength(1); y++)
-                f(a[x, y], x, y);
-
-        return a;
-    }
 
     public static T Do<T>(this T obj, Action<T> action) 
     {
@@ -84,16 +116,6 @@ public static class meta
     public static IEnumerable<T> AppendSingle<T>(this IEnumerable<T> list, T add) =>
         list.Contains(add)? list : list.Append(add);
 
-    public static List<T>[,] clone<T> (this List<T>[,] list) 
-    {
-        List<T>[,] clone = new List<T>[list.GetLength(0), list.GetLength(1)];
-
-        for (int i = 0; i < list.GetLength(0); i++)
-            for (int j = 0; j < list.GetLength(1); j++)
-                clone[i, j] = new List<T>(list[i, j]);
-
-        return clone;
-    }
     public static Dictionary<TKey, TValue>[,] clone<TKey, TValue> (this Dictionary<TKey, TValue>[,] list) 
     {
         if (list is null)
@@ -149,24 +171,27 @@ public static class meta
 
     public static string ToBase(this Color c, int Base, bool ignoreAlpha = false) 
     {
-        string s = "";                     
+        StringBuilder sb = new StringBuilder();  
 
-        s += alphanumeric[(int)Mathf.Floor((c.r * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.r * 255) % Base];
+        string s(int lol) =>
+            alphanumeric[lol % Base];
 
-        s += alphanumeric[(int)Mathf.Floor((c.g * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.g * 255) % Base];
-        
-        s += alphanumeric[(int)Mathf.Floor((c.b * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.b * 255) % Base];
+        void col(float x)
+        {
+            sb.Append(s(Mathf.FloorToInt(x / 16)));
+            sb.Append(s((int) x));
+        }
+
+        col(c.r * 255);
+        col(c.g * 255);
+        col(c.b * 255);
         
         if (ignoreAlpha)
-            return s + "ff";
+            sb.Append("ff");
+        else
+            col(c.a * 255);
 
-        s += alphanumeric[(int)Mathf.Floor((c.a * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.a * 255) % Base];
-
-        return s;
+        return sb.ToString();
     }
 
     public static Vector2Int v(this (int, int) t) => new Vector2Int(t.Item1, t.Item2);
@@ -256,40 +281,6 @@ public static class meta
 
     public static IEnumerable<string> Split(this string s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
     {
-        /*string fill = "";
-        Dictionary<int, int> nest = ignoreBetween.Select((x, i) => new KeyValuePair<int, int>(i, 0)).ToDictionary();
-        List<string> result = new List<string>();
-
-        for (int i = 0; i < s.Length; i ++) 
-        {
-            for (int j = 0; j < ignoreBetween.Length; j++) 
-            {
-                if (s[i] == ignoreBetween[j].Item1)
-                    nest[j] ++;
-                else if (s[i] == ignoreBetween[j].Item2) 
-                {
-                    nest[j] --;
-                    if (nest[j] < 0)
-                        nest[j] = 0;
-                }
-            }
-
-            if (s[i] == split && nest.All(x => x.Value == 0)) 
-            {
-                if (fill != "" || options == StringSplitOptions.None)
-                    result.Add(fill);
-                    
-                fill = "";
-            } 
-            else
-                fill += s[i];
-        }
-
-        if (fill != "" || options == StringSplitOptions.None)
-            result.Add(fill);
-
-        return result.ToArray();*/
-
         StringBuilder fill = new StringBuilder();
         int currentVal = 0;
 
@@ -326,28 +317,6 @@ public static class meta
 
     public static int IndexOf(this string s, char of, params (char, char)[] ignoreBetween) 
     {
-        /*Dictionary<int, int> nest = ignoreBetween.Select((x, i) => new KeyValuePair<int, int>(i, 0)).ToDictionary();
-
-        for (int i = 0; i < s.Length; i ++) 
-        {
-            for (int j = 0; j < ignoreBetween.Length; j++) 
-            {
-                if (s[i] == ignoreBetween[j].Item1)
-                    nest[j] ++;   
-                else if (s[i] == ignoreBetween[j].Item2) 
-                {
-                    nest[j] --;
-                    if (nest[j] < 0)
-                        nest[j] = 0;
-                }
-            }
-
-            if (s[i] == of && nest.All(x => x.Value == 0))
-                return i;
-        }
-
-        return -1;*/
-
         int currentVal = 0;
         for (int i = 0; i < s.Length; i ++) 
         {
@@ -373,25 +342,6 @@ public static class meta
 
     public static bool Contains(this string s, char contain, params (char, char)[] ignoreBetween) 
     {
-        /*Dictionary<int, int> nest = ignoreBetween.Select((x, i) => new KeyValuePair<int, int>(i, 0)).ToDictionary();
-
-        for (int i = 0; i < s.Length; i ++) {
-            for (int j = 0; j < ignoreBetween.Length; j++) 
-            {
-                if (s[i] == ignoreBetween[j].Item1)
-                    nest[j] ++;
-                else if (s[i] == ignoreBetween[j].Item2) 
-                {
-                    nest[j] --;
-                    if (nest[j] < 0)
-                        nest[j] = 0;
-                }
-            }
-
-            if (s[i] == contain && nest.All(x => x.Value == 0))
-                return true;
-        }*/
-
         int currentVal = 0;
         for (int i = 0; i < s.Length; i ++) 
         {
@@ -503,6 +453,21 @@ public sealed class BinaryTree<T>
             ) : this;
     }
 
+    public BinaryTree<T> this[params bool[] id] 
+    {
+        get =>
+            id.Length > 0? (
+                id[0]? branch0[id[1..]] : branch1[id[1..]]
+            ) : this;
+    }
+    public BinaryTree<T> this[IEnumerable<bool> id] 
+    {
+        get =>
+            id.Count() > 0? (
+                id.First()? branch0[id.Skip(1)] : branch1[id.Skip(1)]
+            ) : this;
+    }
+
     public BinaryTree<T> Add(BinaryTree<T> l, BinaryTree<T> r) 
     {
         (branch0, branch1) = (l, r);
@@ -523,11 +488,11 @@ public sealed class BinaryTree<T>
         branch0 is null && branch1 is null? 
         new T[]{content} : branch0?.GetLeavesEnumerable().Union(branch1?.GetLeavesEnumerable());
 
-    public IEnumerable<IEnumerable<int>> GetLeavesIdEnumerable(IEnumerable<int> path) =>
-        branch0 is null && branch1 is null? new int[][]{path.ToArray()} : 
-        branch0.GetLeavesIdEnumerable(path.Append(0)).Union(branch1?.GetLeavesIdEnumerable(path.Append(1)));
-    public IEnumerable<IEnumerable<int>> GetLeavesIdEnumerable() =>
-        GetLeavesIdEnumerable(new int[]{});
+    public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable(IEnumerable<bool> path) =>
+        branch0 is null && branch1 is null? new bool[][]{path.ToArray()} : 
+        branch0.GetLeavesIdEnumerable(path.Append(false)).Union(branch1?.GetLeavesIdEnumerable(path.Append(true)));
+    public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable() =>
+        GetLeavesIdEnumerable(new bool[]{});
 }
 
 [System.Serializable]
