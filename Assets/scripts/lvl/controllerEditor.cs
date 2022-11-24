@@ -9,12 +9,13 @@ using System.Linq;
 using System;
 using TMPro;
 
-namespace lvl {
+namespace lvl 
+{
     public sealed class controllerEditor : MonoBehaviour
     {
         private Leveleditor controls;
         private Leveleditorselect selectControls;
-        public float zoomSpeed, moveSpeed = .0023f;
+        [SerializeField] private float zoomSpeed;
         
         private Vector2 mousePos;
 
@@ -44,50 +45,35 @@ namespace lvl {
         private void Awake() 
         {
             controls = new Leveleditor();
-            selectControls = new Leveleditorselect();
-
             controls.Enable();
-
             controls.keyboardmouse.Do(x => {
                 x.zoom.performed += ctx =>
                     zoomCamera(ctx.ReadValue<float>());
-
                 x.moveCam.started += ctx =>
                     mousePos = Coords.MousePos;
-
                 x.tileOrFace.performed += ctx =>
                     PlaceTile(!placeTile);    
-
                 x.select.started += ctx =>
                     StartSelect(Coords.LevelMousePos);
             });
 
-            selectControls.keyboardmouse.Do(x => {
+            selectControls = new Leveleditorselect();
+            selectControls.keyboardmouse.Do(x =>  {
                 x.zoom.performed += ctx =>
                     zoomCamera(ctx.ReadValue<float>());
-
                 x.moveCam.started += ctx =>
                     mousePos = Coords.MousePos;
-
                 x.delete.started += ctx =>
                     DeleteSelected();
-
-                x.select.started += ctx =>
-                {
+                x.select.started += ctx => {
                     Deselect();
-
-                    StartSelect(Coords.LevelMousePos);
-                };
-
+                    StartSelect(Coords.LevelMousePos); };
                 x.place.started += ctx =>
                     PlaceSelect();
-
                 x.move.performed += ctx =>
                     Move();
-
                 x.copy.started += ctx =>
                     Copy();
-
                 x.paste.started += ctx =>
                     Paste();
             });
@@ -522,7 +508,6 @@ namespace lvl {
                 for (int x = selectA.x; x <= selectB.x; x ++)
                     for (int y = selectA.y; y <= selectB.y; y ++)
                         lvlEditor.PlaceUnderTile((x, y).v(), nextUnder);
-            
             else
                 for (int x = selectA.x; x <= selectB.x; x ++)
                     for (int y = selectA.y; y <= selectB.y; y ++)

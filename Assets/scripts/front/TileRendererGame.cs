@@ -6,7 +6,7 @@ using System.Collections;
 using System.Threading.Tasks;
 using System.Linq;
 
-public class TileRendererGame : TileRenderer
+public sealed class TileRendererGame : TileRenderer
 {
     public async void Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16) 
     {

@@ -48,9 +48,10 @@ public static class meta
                 yield return ((x, y).v(), a[x, y]);
     }
 
-    public static T[,] ToArray2D<T>(this IEnumerable<T> l, int w)
+    public static T[,] ToArray2D<T>(this IEnumerable<T> L, int w)
     {
-        int count = l.Count();
+        T[] l = L.ToArray();
+        int count = l.Length;
 
         if (count % w != 0)
             throw new InvalidOperationException($"could not put a {count} IEnumerable into a width {w} array");
@@ -59,23 +60,23 @@ public static class meta
 
         for (int i = 0; i < w; i++)
         {
-            IEnumerable<T> e = l.Take(i * w);
             int j = 0;
 
-            foreach (T x in e)
+            foreach (T x in L.Take(w))
             {
                 result[i, j] = x;
                 j ++;
             }
                 
-            l = l.Skip(i * w);
+            l = l[(i * w)..(i * w + w)];
         }
 
         return result;
     }
-    public static TResult[,] ToArray2D<T, TResult>(this IEnumerable<T> l, int w, Func<T, TResult> resultSelector)
+    public static TResult[,] ToArray2D<T, TResult>(this IEnumerable<T> L, int w, Func<T, TResult> resultSelector)
     {
-        int count = l.Count();
+        T[] l = L.ToArray();
+        int count = l.Length;
 
         if (count % w != 0)
             throw new InvalidOperationException($"could not put a {count} IEnumerable into a width {w} array");
@@ -84,16 +85,15 @@ public static class meta
 
         for (int i = 0; i < w; i++)
         {
-            IEnumerable<T> e = l.Take(i * w);
             int j = 0;
 
-            foreach (T x in e)
+            foreach (T x in L.Take(w))
             {
                 result[i, j] = resultSelector(x);
                 j ++;
             }
                 
-            l = l.Skip(i * w);
+            l = l[(i * w)..(i * w + w)];
         }
 
         return result;
@@ -116,16 +116,6 @@ public static class meta
     public static IEnumerable<T> AppendSingle<T>(this IEnumerable<T> list, T add) =>
         list.Contains(add)? list : list.Append(add);
 
-    public static List<T>[,] clone<T> (this List<T>[,] list) 
-    {
-        List<T>[,] clone = new List<T>[list.GetLength(0), list.GetLength(1)];
-
-        for (int i = 0; i < list.GetLength(0); i++)
-            for (int j = 0; j < list.GetLength(1); j++)
-                clone[i, j] = new List<T>(list[i, j]);
-
-        return clone;
-    }
     public static Dictionary<TKey, TValue>[,] clone<TKey, TValue> (this Dictionary<TKey, TValue>[,] list) 
     {
         if (list is null)
@@ -181,24 +171,27 @@ public static class meta
 
     public static string ToBase(this Color c, int Base, bool ignoreAlpha = false) 
     {
-        string s = "";                     
+        StringBuilder sb = new StringBuilder();  
 
-        s += alphanumeric[(int)Mathf.Floor((c.r * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.r * 255) % Base];
+        string s(int lol) =>
+            alphanumeric[lol % Base];
 
-        s += alphanumeric[(int)Mathf.Floor((c.g * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.g * 255) % Base];
-        
-        s += alphanumeric[(int)Mathf.Floor((c.b * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.b * 255) % Base];
+        void col(float x)
+        {
+            sb.Append(s(Mathf.FloorToInt(x / 16)));
+            sb.Append(s((int) x));
+        }
+
+        col(c.r * 255);
+        col(c.g * 255);
+        col(c.b * 255);
         
         if (ignoreAlpha)
-            return s + "ff";
+            sb.Append("ff");
+        else
+            col(c.a * 255);
 
-        s += alphanumeric[(int)Mathf.Floor((c.a * 255) / 16) % Base];
-        s += alphanumeric[(int)(c.a * 255) % Base];
-
-        return s;
+        return sb.ToString();
     }
 
     public static Vector2Int v(this (int, int) t) => new Vector2Int(t.Item1, t.Item2);
@@ -460,6 +453,21 @@ public sealed class BinaryTree<T>
             ) : this;
     }
 
+    public BinaryTree<T> this[params bool[] id] 
+    {
+        get =>
+            id.Length > 0? (
+                id[0]? branch0[id[1..]] : branch1[id[1..]]
+            ) : this;
+    }
+    public BinaryTree<T> this[IEnumerable<bool> id] 
+    {
+        get =>
+            id.Count() > 0? (
+                id.First()? branch0[id.Skip(1)] : branch1[id.Skip(1)]
+            ) : this;
+    }
+
     public BinaryTree<T> Add(BinaryTree<T> l, BinaryTree<T> r) 
     {
         (branch0, branch1) = (l, r);
@@ -480,11 +488,11 @@ public sealed class BinaryTree<T>
         branch0 is null && branch1 is null? 
         new T[]{content} : branch0?.GetLeavesEnumerable().Union(branch1?.GetLeavesEnumerable());
 
-    public IEnumerable<IEnumerable<int>> GetLeavesIdEnumerable(IEnumerable<int> path) =>
-        branch0 is null && branch1 is null? new int[][]{path.ToArray()} : 
-        branch0.GetLeavesIdEnumerable(path.Append(0)).Union(branch1?.GetLeavesIdEnumerable(path.Append(1)));
-    public IEnumerable<IEnumerable<int>> GetLeavesIdEnumerable() =>
-        GetLeavesIdEnumerable(new int[]{});
+    public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable(IEnumerable<bool> path) =>
+        branch0 is null && branch1 is null? new bool[][]{path.ToArray()} : 
+        branch0.GetLeavesIdEnumerable(path.Append(false)).Union(branch1?.GetLeavesIdEnumerable(path.Append(true)));
+    public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable() =>
+        GetLeavesIdEnumerable(new bool[]{});
 }
 
 [System.Serializable]
