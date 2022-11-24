@@ -31,5 +31,5 @@ public sealed class levels : ScriptableObject, ISerializationCallbackReceiver
 
         Story = new List<level>(newLevels);
         */
-    }
+    } 
 }
