@@ -84,8 +84,8 @@ namespace lvl
             AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntryPrefab");
             portalButtonPrefab = Resources.Load<GameObject>("prefabs/portalButton");
 
-            lvlEditor.OnDrawAreas.AddListener(DrawAreas);
-            lvlEditor.OnEnter.AddListener(Setup);
+            lvlEditor.OnDrawAreas += DrawAreas;
+            lvlEditor.OnEnter += Setup;
 
             background.Do(x => 
             {

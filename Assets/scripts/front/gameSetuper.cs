@@ -36,17 +36,17 @@ namespace portalBan
             levels.instance = Resources.Load<levels>("levels");
 
             recursion = new List<(Area, Vector2Int)>();
-            Main.Win.AddListener(win);
-            Main.Render.AddListener(b => renderManager.Render(Main.grid, Main.underGrid, 1, b));
-            Main.RenderTime.AddListener(() => renderManager.Render(Main.grid, Main.underGrid, -1));
-            Main.RenderReset.AddListener(t => renderManager.RenderReset(Main.grid, t, Main.underGrid));
-            Main.RenderUnder.AddListener(() => renderManager.RenderUnder(Main.grid, Main.underGrid));
+            Main.Win += win;
+            Main.Render += b => renderManager.Render(Main.grid, Main.underGrid, 1, b);
+            Main.RenderTime += () => renderManager.Render(Main.grid, Main.underGrid, -1);
+            Main.RenderReset += t => renderManager.RenderReset(Main.grid, t, Main.underGrid);
+            Main.RenderUnder += () => renderManager.RenderUnder(Main.grid, Main.underGrid);
             Main.bullet = renderManager.Shoot;
-            Main.Enter.AddListener(a => 
+            Main.Enter += a => 
             {
                 Main.map.Update(new Floor(new Level(Main.grid, Main.underGrid), new(Main.map.currentFloor.Value.areas)).ToString()); 
                 Next(Main.map.Next(), a);
-            });
+            };
 
             Main.map = 
                 sample is not null && sample != ""?

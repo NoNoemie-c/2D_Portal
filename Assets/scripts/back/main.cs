@@ -1,7 +1,6 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
-using UnityEngine.Events;
 using System.Linq;
 using System.Collections;
 using sfx;
@@ -17,15 +16,15 @@ namespace portalBan
         public static int stackPos;
         public static UnderTile[,] underGrid; 
 
-        public static UnityEvent<bool> Render = new UnityEvent<bool>();
-        public static UnityEvent<Area> Enter = new UnityEvent<Area>();
-        public static UnityEvent RenderTime = new UnityEvent(), RenderUnder = new UnityEvent();
-        public static UnityEvent<Dictionary<int, Tile>[,]> RenderReset = new UnityEvent<Dictionary<int, Tile>[,]>();
+        public static Action<bool> Render;
+        public static Action<Area> Enter;
+        public static Action RenderTime, RenderUnder;
+        public static Action<Dictionary<int, Tile>[,]> RenderReset;
         public static Func<Vector2Int, Vector2Int, Vector2Int, Color, Action, Action> bullet; 
 
         public static List<Action> cancelBullets;
 
-        public static UnityEvent Win = new UnityEvent();
+        public static Action Win;
 
         public static List<Vector2Int> prevSatisfied;
 

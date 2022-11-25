@@ -6,7 +6,6 @@ using portalBan;
 using System.Text;
 using System;
 using System.Linq;
-using UnityEngine.Events;
 
 namespace lvl
 {
@@ -21,8 +20,8 @@ namespace lvl
         public static Area CurrentArea;
         public static int CurrentAreaId;
 
-        public static UnityEvent<(Area, Vector2Int[])?, (Area, Vector2Int[])[], (Area, Vector2Int[])[]> OnDrawAreas = new();
-        public static UnityEvent<Floor> OnEnter = new ();
+        public static Action<(Area, Vector2Int[])?, (Area, Vector2Int[])[], (Area, Vector2Int[])[]> OnDrawAreas;
+        public static Action<Floor> OnEnter;
 
         public static List<(Area, Vector2Int[])> recursion;
 
