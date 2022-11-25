@@ -207,17 +207,13 @@ namespace portalBan
                 private Tile getT(Vector3Int pos) => 
                     tempGrid[pos.x, pos.y][pos.z];
                     
-                private List<Movement> GetAll(Portal p) 
+                private IEnumerable<Movement> GetAll(Portal p) 
                 {
-                    List<Movement> l = new List<Movement>();
-
                     for (int x = 0; x < tempGrid.GetLength(0); x++)
                         for (int y = 0; y < tempGrid.GetLength(1); y ++)
                             foreach (KeyValuePair<int, Tile> t in tempGrid[x, y].Where(T => T.Value.hasPortal(p)))
                                 foreach (Vector2Int v in t.Value.getDirOf(p))
-                                    l.Add(Movement.Simple((x, y, t.Key).v(), v));
-
-                    return l;
+                                    yield return Movement.Simple((x, y, t.Key).v(), v);
                 }
 
                 private void Enter(Wrapper<dependency> prev, Movement m, out Wrapper<dependency> d) 
@@ -252,7 +248,6 @@ namespace portalBan
                         return x.content.conditions.Select(x => f(x)).Aggregate((a, b) => a.Union(b));
                     };
                     other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => f(x)).Aggregate((a, b) => a.Union(b)).ToList();// moves are the valid() leaves of rootMoves
-
                     other.validator = next;
 
                     ExpandTree(this, other); // slide
@@ -613,12 +608,12 @@ namespace portalBan
                     grid = nGrid;
                     anims = new List<Movement>();
 
-                    Debug.Log("current before : " + current.Select(x => x.ToString()).DefaultIfEmpty("").Aggregate((a, b) => a + b));
+                    Debug.Log("current before : " + current.Select(x => x? "1" : "0").DefaultIfEmpty("").Aggregate());
 
                     if (possibilities[current].content.Try())
                         return true;
 
-                    Debug.Log("current after : " + current.Select(x => x.ToString()).DefaultIfEmpty("").Aggregate((a, b) => a + b));
+                    Debug.Log("current after : " + current.Select(x => x? "1" : "0").DefaultIfEmpty("").Aggregate());
                     bool[][] ids = possibilities.GetLeavesIdEnumerable().Select(x => x.ToArray()).ToArray();
                     Debug.Log(ids.Select(x => x.Select(y => y.ToString()).DefaultIfEmpty("").Aggregate((a, b) => a + b)).DefaultIfEmpty("").Aggregate((a, b) => a + ", " + b));
 

@@ -365,8 +365,15 @@ public static class meta
         return false;
     }
 
-    public static string Aggregate(this IEnumerable<string> s) => 
-        s.Aggregate((a, b) => a + b);
+    public static string Aggregate(this IEnumerable<string> s) {
+        StringBuilder sb = new StringBuilder();
+        
+        foreach (string S in s)
+            sb.Append(s);
+
+        return sb.ToString();
+    }
+        
     public static string Aggregate(this IEnumerable<char> s) => 
         s.Select(x => x.ToString()).Aggregate();
 
