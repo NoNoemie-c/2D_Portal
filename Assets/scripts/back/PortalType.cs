@@ -38,10 +38,8 @@ namespace portalBan
         public Portal RemoteEnter() =>
             new Portal(remoteEnter);
 
-        public override string ToString() 
+        public void Compile(StringBuilder sb)  
         {
-            StringBuilder sb = new StringBuilder();
-
             sb.Append("(");
             sb.Append(id);
             sb.Append(")(");
@@ -53,8 +51,6 @@ namespace portalBan
             sb.Append(")(");
             sb.Append(remoteEnter);
             sb.Append(")");
-
-            return sb.ToString();
         }
     }
 }

@@ -30,19 +30,15 @@ namespace portalBan
             CurrentPortal = new Portal(s.SubstringI(5, -1));
         }
 
-        public override string ToString() 
+        public void Compile(StringBuilder sb)  
         {
-            StringBuilder sb = new StringBuilder();
-
-            sb.Append(IsPushable? 1 : 0);
-            sb.Append(IsPullable? 1 : 0);
-            sb.Append(IsPortalable? 1 : 0);
-            sb.Append(IsEnterable? 1 : 0);
+            sb.Append(IsPushable? "1" : "0");
+            sb.Append(IsPullable? "1" : "0");
+            sb.Append(IsPortalable? "1" : "0");
+            sb.Append(IsEnterable? "1" : "0");
             sb.Append("(");
-            sb.Append(CurrentPortal);
+            CurrentPortal.Compile(sb);
             sb.Append(")");
-
-            return sb.ToString();
         }
 
         public static bool operator ==(Face a, Face b) =>

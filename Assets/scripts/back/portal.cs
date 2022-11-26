@@ -61,15 +61,7 @@ namespace portalBan
         public static bool operator !=(Portal a, Portal b) => 
             a.type != b.type || a.omegaLevel != b.omegaLevel || a.infinityLevel != b.infinityLevel;
 
-        public override bool Equals(object obj) =>
-            base.Equals(obj);
-
-        public override int GetHashCode() =>
-            base.GetHashCode();
-
-        public override string ToString() {
-            StringBuilder sb = new StringBuilder();
-
+        public void Compile(StringBuilder sb)  {
             sb.Append(type);
             
             if (infinityLevel > 0)
@@ -83,8 +75,6 @@ namespace portalBan
                 sb.Append("o");
                 sb.Append(omegaLevel);
             }
-
-            return sb.ToString();
         }
     }
 }

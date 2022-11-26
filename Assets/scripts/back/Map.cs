@@ -126,12 +126,12 @@ namespace portalBan
         public void Remove() => 
             _floors.RemoveAt(currentId);
 
-        public override string ToString()
+        public override string ToString() 
         {
             StringBuilder sb = new StringBuilder();
 
             sb.Append("{");
-            sb.Append(Root);
+            Root.Compile(sb);
             sb.Append("}");
 
             foreach (string floor in _floors) {
@@ -139,7 +139,7 @@ namespace portalBan
                 sb.Append(floor);
                 sb.Append("}");
             }
-            
+
             return sb.ToString();
         }
     }

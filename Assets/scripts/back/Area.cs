@@ -49,10 +49,8 @@ namespace portalBan
         public Area(string name, Vector2Int Min, Vector2Int Max, int total, Dictionary<int, PortalType> portals) =>
             (this.name, this.Min, this.Max, this.completed, this.total, this.portals) = (name, Min, Max, 0, total, new(portals));
 
-        public override string ToString() 
+        public void Compile(StringBuilder sb)  
         {
-            StringBuilder sb = new StringBuilder();
-
             sb.Append("{");
             sb.Append(name);
             sb.Append("};");
@@ -71,12 +69,10 @@ namespace portalBan
             sb.Append(";{");
             foreach (var p in portals.Values) 
             {
-                sb.Append(p);
+                p.Compile(sb);
                 sb.Append(",");
             }
             sb.Append("}");
-
-            return sb.ToString();
         }
 
         public static bool operator ==(Area l, Area r) =>

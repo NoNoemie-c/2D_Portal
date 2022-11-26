@@ -84,31 +84,23 @@ namespace portalBan
             return t;
         }
 
-        public override string ToString() 
+        public void Compile(StringBuilder sb)  
         {
             if (this == new Tile(false, null))
-                return "";
+                return;
 
-            StringBuilder sb = new StringBuilder();
-
-            sb.Append(isPlayer? 1 : 0);
+            sb.Append(isPlayer? "1" : "0");
 
             sb.Append("{");
             if (faces.Values.Distinct().Count() == 1)
-                sb.Append(faces.Values.First());
+                faces.Values.First().Compile(sb);
             else 
-            {
                 foreach (Face f in faces.Values) 
                 {
-                    sb.Append(f);
+                    f.Compile(sb);
                     sb.Append(",");
                 }
-                sb.Remove(sb.Length - 1, 1);
-            }
-
             sb.Append("}");
-
-            return sb.ToString();
         }
 
         public static bool operator ==(Tile left, Tile right) =>

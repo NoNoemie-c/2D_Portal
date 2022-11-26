@@ -39,17 +39,17 @@ namespace portalBan
             }
         }
 
-        public override string ToString()
+        public override string ToString() 
         {
             StringBuilder sb = new StringBuilder();
 
             sb.Append("{");
-            sb.Append(level);
+            level.Compile(sb);
             sb.Append("}");
             foreach (Area area in areas.Values)
             {
                 sb.Append(";{");
-                sb.Append(area);
+                area.Compile(sb);
                 sb.Append("}");
             }
 

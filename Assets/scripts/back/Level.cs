@@ -37,7 +37,7 @@ namespace portalBan
                 int x = Mathf.FloorToInt((float) i / objs.GetLength(1)), y = i % objs.GetLength(1);
 
                 objs[x, y] = new Dictionary<int, Tile>();
-                string[] tiles = Objs[i].Split(',', StringSplitOptions.None, ('{', '}')).ToArray();
+                string[] tiles = Objs[i].Split(',', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
                 
                 under[x, y] = new UnderTile(tiles[0]);
 
@@ -48,12 +48,10 @@ namespace portalBan
         public Level(Dictionary<int, Tile>[,] objs, UnderTile[,] under) =>
             (this.objs, this.under) = (objs.clone(), under);
 
-        public override string ToString() 
+        public void Compile(StringBuilder sb)  
         {
             if (objs == null)
-                return "";
-
-            StringBuilder sb = new StringBuilder();
+                return;
 
             sb.Append(objs.GetLength(0));
             sb.Append(";");
@@ -62,19 +60,15 @@ namespace portalBan
             for (int x = 0; x < objs.GetLength(0); x ++)
                 for (int y = 0; y < objs.GetLength(1); y ++) 
                 {
-                    sb.Append(under[x, y]);
+                    under[x, y].Compile(sb);
                     sb.Append(",");
                     foreach (KeyValuePair<int, Tile> pair in objs[x, y]) 
                     {
-                        sb.Append(pair.Value);
+                        pair.Value.Compile(sb);
                         sb.Append(",");
                     }
-                    sb.Remove(sb.Length - 1, 1);
                     sb.Append(";");
                 }
-            sb.Remove(sb.Length - 1, 1);
-
-            return sb.ToString();
         }
 
         public Dictionary<int, Tile>[,] GetObjs(Area area)

@@ -47,15 +47,13 @@ namespace portalBan
         public bool IsEmpty() =>
             !IsGoal && !IsPlayerGoal && lvlId < 1 && StartingPortal.type == 0;
 
-        public override string ToString() 
+        public void Compile(StringBuilder sb) 
         {
-            StringBuilder sb = new StringBuilder();
-
-            sb.Append(IsGoal? 1 : 0);
-            sb.Append(IsPlayerGoal? 1 : 0);
+            sb.Append(IsGoal? "1" : "0");
+            sb.Append(IsPlayerGoal? "1" : "0");
 
             sb.Append("(");
-            sb.Append(StartingPortal);
+            StartingPortal.Compile(sb);
             sb.Append(")");
 
             if (lvlId != 0)
@@ -64,8 +62,6 @@ namespace portalBan
                 sb.Append(lvlId);
                 sb.Append(")");
             }
-
-            return sb.ToString();
         }
 
         public static bool operator ==(UnderTile a, UnderTile b) => 
