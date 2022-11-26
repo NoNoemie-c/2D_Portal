@@ -1,0 +1,23 @@
+{
+    "name": "tests",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1a38f7c64b1484950bf7ffa7d9333ffc",
+        "GUID:de20fd2fb316b4d4bab8dfc3133068b7",
+        "GUID:2aa4cf11862054aee8404aaf12fe25bc",
+        "GUID:3fb4e5a4f41094054b2435a6508fa592",
+        "GUID:f7bd25184583cf3449780639e12b527f",
+        "GUID:560ef6852e7e642a4a57ac6c39b4cb5b",
+        "GUID:c0dd0d10738d4ad4a9de57c559d0ca1b",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
