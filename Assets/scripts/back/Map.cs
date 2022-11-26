@@ -26,7 +26,15 @@ namespace portalBan
                 throw new ArgumentNullException("s was empty lol wat");
 
             string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
-            Root = new Area(S[0][1..(S[0].Length-1)]);
+            try
+            {
+                Root = new Area(S[0][1..(S[0].Length-1)]);
+            } 
+            catch (Exception e)
+            {
+                throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
+            }
+           
             _floors = S.Skip(1).Select(x => x[1..(x.Length - 1)]).ToList();
         }
         public Map()

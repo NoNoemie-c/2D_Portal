@@ -60,8 +60,6 @@ namespace portalBan
 
         public static void Next(Floor floor, Area area, bool render = true) 
         {
-            print(area);
-
             Main.stack = new List<(Dictionary<int, Tile>[,], List<Portal>, List<Movement>)>();
 
             Main.portals = new(area.portals);
@@ -93,7 +91,7 @@ namespace portalBan
             Text.text = area.name;
             fadeTitle();
 
-            renderManager.Setup(Main.grid, Main.underGrid, renderManager.TileRendererGamePrefab);
+            renderManager.Setup(Main.grid, Main.underGrid, false);
 
             Main.Render.Invoke(false);
 

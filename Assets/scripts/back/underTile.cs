@@ -37,12 +37,15 @@ namespace portalBan
                 (0, 0).v() :
                 throw new InvalidOperationException($"tried to get dir of {p} but didn't check hasPortal()");
 
-        public bool isSatisfied(List<Tile> t) =>
+        public bool IsSatisfied(Tile[] t) =>
             IsGoal?
                 t.Any(p => !p.isPlayer) :
                 IsPlayerGoal?
                     t.Any(p => p.isPlayer) :
                     true;
+
+        public bool IsEmpty() =>
+            !IsGoal && !IsPlayerGoal && lvlId < 1 && StartingPortal.type == 0;
 
         public override string ToString() 
         {

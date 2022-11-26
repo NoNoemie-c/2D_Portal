@@ -40,7 +40,7 @@ namespace portalBan
             if (S[4].Length == 2)
                 return;
 
-            foreach (string str in S[4].Skip(1).SkipLast(1).Aggregate().Split(",", StringSplitOptions.RemoveEmptyEntries)) 
+            foreach (string str in S[4][1..(S[4].Length-1)].Split(",", StringSplitOptions.RemoveEmptyEntries)) 
             {
                 PortalType p = new PortalType(str);
                 portals.Add(p.id, p);

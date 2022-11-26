@@ -156,7 +156,7 @@ namespace portalBan
                     }
                 }
 
-                private sealed class invalidMove : dependency
+                public sealed class invalidMove : dependency
                 {
                     public invalidMove() =>
                         move = Movement.zero;
@@ -419,7 +419,7 @@ namespace portalBan
                 {
                     anims = new List<Movement>();
 
-                    moves.ForEach(x => Debug.Log(x));
+                    moves.PrintAll();
 
                     moves = moves.Where(move => 
                     {
@@ -555,7 +555,7 @@ namespace portalBan
                             moves.Remove(d); // infinite shenanigans !!!!!!!! (if cycle is caught here it means its an omega, as epsilon triggers a stackOverflow in moveTo / enter) en fait non lol
 
                         if (moves.Count > 0)
-                            moves.ForEach(x => Debug.Log(x));
+                            moves.PrintAll();
                     }
 
                     tempGrid = grid.clone();
@@ -901,7 +901,7 @@ namespace portalBan
                 for (int y = 0; y < grid.GetLength(1); y ++)
                     if (underGrid[x, y].IsGoal || underGrid[x, y].IsPlayerGoal) 
                     {
-                        if (!underGrid[x, y].isSatisfied(grid[x, y].Values.ToList())) 
+                        if (!underGrid[x, y].IsSatisfied(grid[x, y].Values.ToArray())) 
                         {
                             b = false;
 
@@ -914,8 +914,7 @@ namespace portalBan
             
             if (!b) 
             {
-                bool onlyPlayer = satisfied.All(v => underGrid[v.x, v.y].isSatisfied(getT(v).Select(x => x.Value).ToList())? underGrid[v.x, v.y].IsPlayerGoal : true);
-                foreach (Vector2Int v in satisfied.Except(prevSatisfied)) 
+                bool onlyPlayer = satisfied.All(v => underGrid[v.x, v.y].IsSatisfied(getT(v).Values.ToArray()));
                 {
                     if (!onlyPlayer)
                         SoundManager.play("goal");

@@ -138,7 +138,7 @@ public class TileRenderer : MonoBehaviour
             }
         }
 
-        edge.startColor = edge.endColor = (u.isSatisfied(T.Select(x => x.Value).ToList()) && (u.IsGoal || u.IsPlayerGoal))? new Color(1, 1, 0) : Color.black;
+        edge.startColor = edge.endColor = (u.IsSatisfied(T.Values.ToArray()) && (u.IsGoal || u.IsPlayerGoal))? new Color(1, 1, 0) : Color.black;
         edge.sortingOrder = (u.IsGoal || u.IsPlayerGoal)? 2 : 1;
     }
 

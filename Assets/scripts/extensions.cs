@@ -56,34 +56,37 @@ public static class meta
         if (count % w != 0)
             throw new InvalidOperationException($"could not put a {count} IEnumerable into a width {w} array");
 
+        int h = count / w;
+
         T[,] result = new T[w, count / w];
 
-        for (int i = 0; i < w; i++)
+        for (int i = 0; i <= h; i++)
         {
             int j = 0;
 
-            foreach (T x in L.Take(w))
+            foreach (T x in l.Take(w))
             {
                 result[i, j] = x;
                 j ++;
             }
                 
-            l = l[(i * w)..(i * w + w)];
+            l = l.Skip(w).ToArray();
         }
 
         return result;
     }
     public static TResult[,] ToArray2D<T, TResult>(this IEnumerable<T> L, int w, Func<T, TResult> resultSelector)
     {
-        T[] l = L.ToArray();
-        int count = l.Length;
+        int count = L.Count();
 
         if (count % w != 0)
             throw new InvalidOperationException($"could not put a {count} IEnumerable into a width {w} array");
 
+        int h = count / w;
+
         TResult[,] result = new TResult[w, count / w];
 
-        for (int i = 0; i < w; i++)
+        for (int i = 0; i <= h; i++)
         {
             int j = 0;
 
@@ -93,16 +96,39 @@ public static class meta
                 j ++;
             }
                 
-            l = l[(i * w)..(i * w + w)];
+            L = L.Skip(w);
         }
 
         return result;
     }
 
-    public static IEnumerable<T> Foreach<T>(this IEnumerable<T> a, Action<T> f) => // technically the worst thing ever (bc it's against the Funky paradigm)
-        a.Select(x => x.Do(f)).ToArray(); 
-    public static IEnumerable<T> Foreach<T>(this IEnumerable<T> a, Action<T, int> f) =>
-        a.Select((x, i) => x.Do(y => f(y, i))).ToArray();
+    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L) =>
+        L.Foreach(X => Debug.Log(X));
+
+    public static T Print<T>(this T L) =>
+        L.Do(X => Debug.Log(X));
+    public static T Print<T>(this T L, object content) =>
+        L.Do(X => Debug.Log(content));
+
+    public static IEnumerable<T> Foreach<T>(this IEnumerable<T> a, Action<T> f)  // technically the worst thing ever (bc it's against the Funky paradigm)
+    {
+        foreach (var e in a)
+            f(e);
+
+        return a;
+    }
+    public static IEnumerable<T> Foreach<T>(this IEnumerable<T> a, Action<T, int> f) 
+    {
+        int i = 0;
+
+        foreach (var e in a)
+        {
+            f(e, i);
+            i ++;
+        }
+
+        return a;
+    }
 
     public static T Do<T>(this T obj, Action<T> action) 
     {
@@ -365,22 +391,31 @@ public static class meta
         return false;
     }
 
-    public static string Aggregate(this IEnumerable<string> s) {
+    public static string Aggregate(this IEnumerable<string> s)
+    {
         StringBuilder sb = new StringBuilder();
         
         foreach (string S in s)
-            sb.Append(s);
+            sb.Append(S);
 
         return sb.ToString();
     }
         
-    public static string Aggregate(this IEnumerable<char> s) => 
-        s.Select(x => x.ToString()).Aggregate();
+    public static string Aggregate(this IEnumerable<char> s) 
+    {
+        StringBuilder sb = new StringBuilder();
+        
+        foreach (char c in s)
+            sb.Append(c);
+
+        return sb.ToString();
+    }
 
     public static Vector2Int nearestOrthogonal(Vector2 v) =>
         Vector2Int.RoundToInt((Mathf.Abs(v.x) > Mathf.Abs(v.y)? Mathf.Sign(v.x) : 0, Mathf.Abs(v.y) > Mathf.Abs(v.x)? Mathf.Sign(v.y) : 0).v());
 
-    public static int FirstAvailableIndex<TValue>(this IDictionary<int, TValue> dict, params int[] indices) {
+    public static int FirstAvailableIndex<TValue>(this IDictionary<int, TValue> dict, params int[] indices) 
+    {
         int i = 0;
 
         while (indices.Contains(i) || dict.ContainsKey(i))

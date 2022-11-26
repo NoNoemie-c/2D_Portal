@@ -63,7 +63,7 @@ namespace lvl
 
             recursion.Add((CurrentArea, new Vector2Int[]{}));
 
-            renderManager.Setup(grid, underGrid, renderManager.TileRendererEditorPrefab);
+            renderManager.Setup(grid, underGrid, true);
             renderManager.RenderEditor(grid, underGrid);
 
             Main.DontShow = new List<(Vector2Int, Vector2Int)>();

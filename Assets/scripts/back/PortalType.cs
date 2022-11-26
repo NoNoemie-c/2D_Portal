@@ -18,7 +18,6 @@ namespace portalBan
             this.color = color;
             this.id = id;
         }
-
         public PortalType(string s) 
         {
             string[] array = s.Replace(")", "").Split('(', StringSplitOptions.RemoveEmptyEntries);

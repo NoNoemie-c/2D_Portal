@@ -366,6 +366,8 @@ namespace lvl
 
         public void Name(string name)
         {
+            name = name.Replace("{", "").Replace("}", "");
+
             lvlEditor.CurrentArea.name = name;
     
             lvlEditor.UpdateMap();
