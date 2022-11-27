@@ -16,7 +16,7 @@ namespace portalBan
 
         public static Area New => 
             new Area("", (0, 0).v(), (19, 19).v(), 0, 
-                new Dictionary<int, PortalType>{{1, new PortalType(1, "FF6400FF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "325AFFFF".ToColor(), 1, 0, 0)}}
+                new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
             );
     
         public Area(string s) 
