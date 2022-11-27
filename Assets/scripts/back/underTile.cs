@@ -18,13 +18,21 @@ namespace portalBan
     
         public UnderTile(string s) 
         {
-            IsGoal = s[0].b();
-            IsPlayerGoal = s[1].b();
+            if (s is null || s == "")
+                throw new ArgumentNullException("s was null or empty string");
 
-            string[] S = s.Replace(")", "").Split('(');
+            if (s == "0")
+                this = New;
+            else 
+            {
+                IsGoal = s[0].b();
+                IsPlayerGoal = s[1].b();
 
-            StartingPortal = new Portal(S[1]);
-            lvlId = S.Length > 2? int.Parse(S[2]) : -1;
+                string[] S = s.Replace(")", "").Split('(');
+
+                StartingPortal = new Portal(S[1]);
+                lvlId = S.Length > 2? int.Parse(S[2]) : -1;
+            }
         }
         public UnderTile(Portal StartingPortal, bool IsGoal = false, bool IsPlayerGoal = false, int lvlId = -1) =>
             (this.IsGoal, this.StartingPortal, this.IsPlayerGoal, this.lvlId) = (IsGoal, StartingPortal, IsPlayerGoal, lvlId);
@@ -49,6 +57,12 @@ namespace portalBan
 
         public void Compile(StringBuilder sb) 
         {
+            if (IsEmpty())
+            {
+                sb.Append("0");
+                return;
+            }
+
             sb.Append(IsGoal? "1" : "0");
             sb.Append(IsPlayerGoal? "1" : "0");
 

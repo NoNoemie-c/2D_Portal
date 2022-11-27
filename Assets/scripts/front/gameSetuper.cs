@@ -63,7 +63,7 @@ namespace portalBan
         {
             Main.stack = new List<(Dictionary<int, Tile>[,], List<Portal>, List<Movement>)>();
 
-            Main.portals = new(area.portals);
+            Main.portals = new (area.portals);
             Main.grid = floor.level.GetObjs(area);
 
             Main.underGrid = floor.level.GetUnder(area);
@@ -72,7 +72,7 @@ namespace portalBan
             Main.equiped = new List<Portal>();
             Main.selectedPortal = 0;
 
-            Main.DontShow = new List<(Vector2Int, Vector2Int)>();
+            Main.DontShow = new List<(Vector2Int, Vector2Int)>(); 
             Main.cancelBullets = new List<Action>();
 
             Main.prevSatisfied = new List<Vector2Int>();
@@ -137,7 +137,7 @@ namespace portalBan
             }
         }
 
-        public static async void fadeTitle() 
+        public static async Task fadeTitle() 
         {
             for (int i = 50 - 1; i >= 0; i--) 
             {
