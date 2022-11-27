@@ -48,12 +48,13 @@ namespace portalBan
                 Next(Main.map.Next(), a);
             };
 
-            Main.map = 
+            Main.map = new Map(
                 sample is not null && sample != ""?
-                    new Map(sample) :
+                    sample :
                     levels.instance.temp is not null?
-                        new Map(levels.instance.temp.Value.lvl) :
-                        new Map(levels.instance.overworld);
+                        levels.instance.temp.Value.lvl :
+                        levels.instance.overworld
+            );
             
             Next(Main.map.Next(), Main.map.Root);
         }
@@ -116,7 +117,7 @@ namespace portalBan
                 
                 controller.Enable();
 
-                Task t = transition(-.02f);
+                transition(-.02f);
             }  
             else 
                 SceneManager.LoadScene("level editor");
@@ -150,7 +151,7 @@ namespace portalBan
             for (int i = 0; i < 50; i++) 
             {
                 Transition.color = new Color(Transition.color.r, Transition.color.g, Transition.color.b, Transition.color.a + speed);
-                await .02.Seconds();
+                await speed.Seconds();
             }
         }
     }

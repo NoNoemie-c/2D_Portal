@@ -429,6 +429,8 @@ public static class meta
 
     public static TimeSpan Seconds(this double i) => 
         TimeSpan.FromSeconds(i);
+    public static TimeSpan Seconds(this float i) => 
+        TimeSpan.FromSeconds(i);
     public static TimeSpan Seconds(this int i) => 
         TimeSpan.FromSeconds(i);
 

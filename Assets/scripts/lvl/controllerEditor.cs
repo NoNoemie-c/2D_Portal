@@ -87,11 +87,8 @@ namespace lvl
             lvlEditor.OnDrawAreas += DrawAreas;
             lvlEditor.OnEnter += Setup;
 
-            background.Do(x => 
-            {
-                x.localScale = (20 * 4, 20 * 4, 1).v();
-                x.localPosition = (20 * 2, 20 * 2, -1).v();
-            });
+            background.localScale = (20 * 4, 20 * 4, 1).v();
+            background.localPosition = (20 * 2, 20 * 2, -1).v();
 
             nextIsEnterable(false);
         }

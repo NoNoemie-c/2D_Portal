@@ -43,6 +43,7 @@ namespace portalBan
         /* SOLUTION FINDER
 
          NEKO PFP
+         14 mines
 
          edge case : pusher gets pulled 
          FINALE : have a set of secret rules for satisfaction, and reveal them at the end (all pushes need to be orthogonal to another (except if theyre alone), same for pull but diagonal, and maybe smthg for black and white)

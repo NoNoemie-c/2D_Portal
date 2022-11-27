@@ -11,10 +11,10 @@ public sealed class controller : MonoBehaviour
 {
     private static MainControls controls;
 
-    public float baseUndoSpeed, baseRedoSpeed, baseMoveSpeed, basePickSpeed;
+    [SerializeField] private float baseUndoSpeed, baseRedoSpeed, baseMoveSpeed, basePickSpeed;
     private float undoSpeed, redoSpeed, moveSpeed, pickSpeed, undoPos, redoPos, movePos, pickPos;
 
-    public Transform select, winTxt;
+    [SerializeField] private Transform select, winTxt;
 
     public static GameObject portalSelectPrefab;
 
@@ -23,33 +23,30 @@ public sealed class controller : MonoBehaviour
     public void Awake() 
     {
         portalSelectPrefab = Resources.Load<GameObject>("prefabs/portal");
+
         controls = new MainControls();
-
         controls.Enable();
-
-        controls.keyboard.reset.performed += ctx => 
-            reset();
-
-        controls.keyboard.undo.performed += ctx => 
-            undo();
-
-        controls.keyboard.redo.performed += ctx => 
-            redo();
-
-        controls.keyboard.back.performed += ctx => 
+        controls.keyboard.Do(x =>
         {
-            if (levels.instance.temp.HasValue) // more like if we're at the root area
-                SceneManager.LoadScene("level editor");
-            else 
-                gameSetuper.Back(); // go back to prev area
-        };
-
-        controls.keyboard.enter.performed += ctx => 
-            Main.OnEnter();
-
-        controls.keyboard.shoot.performed += ctx => 
-            shoot(Vector2Int.RoundToInt(ctx.ReadValue<Vector2>()));
-
+            x.reset.performed += ctx => 
+                reset();
+            x.undo.performed += ctx => 
+                undo();
+            x.redo.performed += ctx => 
+                redo();
+            x.back.performed += ctx => 
+            {
+                if (levels.instance.temp.HasValue) // more like if we're at the root area
+                    SceneManager.LoadScene("level editor");
+                else 
+                    gameSetuper.Back(); // go back to prev area
+            };
+            x.enter.performed += ctx => 
+                Main.OnEnter();
+            x.shoot.performed += ctx => 
+                shoot(Vector2Int.RoundToInt(ctx.ReadValue<Vector2>()));
+        });
+           
         prevEquiped = new Portal[]{};
     }
 

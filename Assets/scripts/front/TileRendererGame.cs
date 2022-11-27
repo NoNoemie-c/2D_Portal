@@ -8,31 +8,31 @@ using System.Linq;
 
 public sealed class TileRendererGame : TileRenderer
 {
-    public async void Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16) 
+    public async Task Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16) 
     {
         Vector2 dir = -m.end.dir, scale = (1 + .5f * (inflation * Mathf.Abs(dir.x) - .5f), 1 + .5f * (inflation * Mathf.Abs(dir.y) - .5f)).v();
         Vector3 Pos = m.end.pos * 4 + (2, 2, 0).v(), Next = m.end.next.pos * 4 + (2, 2, 0).v();
+
+        Transform transform = this.transform;
+
+        void squish(int i, bool start) 
+        {
+            transform.localScale = Vector2.Lerp((1, 1).v(), scale, i / (detail / 2f));
+            transform.position = Vector3.Lerp(Pos, Next, (start? 0 : .5f) + i / (float) detail);
+        }
 
         foreach (Renderer s in GetComponentsInChildren<Renderer>())
             s.sortingLayerName = layer;
 
         for (int i = 1; i < detail / 2 + 1; i ++) 
         {
-            transform.Do(x => 
-            {
-                x.localScale = Vector2.Lerp((1, 1).v(), scale, i / (detail / 2f));
-                x.position = Vector3.Lerp(Pos, Next, i / (float) detail);
-            });
+            squish(i, true);
 
             await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
         }
         for (int i = 1; i < detail / 2 + 1; i ++) 
         {
-            transform.Do(x => 
-            {
-                x.localScale = Vector2.Lerp(scale, (1, 1).v(), i / (detail / 2f));
-                x.position = Vector3.Lerp(Pos, Next, .5f + i / (float) detail);
-            });
+            squish(i, false);
 
             await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
         }
