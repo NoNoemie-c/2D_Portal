@@ -240,14 +240,14 @@ namespace portalBan
                                         .Do(y => y.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(-m.end)))})) : 
                                     new Wrapper<dependency>(y.content.Clone())
                     ))).ToList();// this : m, other : slide (m.start, -m.end)
-                    IEnumerable<Wrapper<dependency>> f(Wrapper<dependency> x) 
+                    IEnumerable<Wrapper<dependency>> getAllLeaves(Wrapper<dependency> x) 
                     {
                         if (x.content.conditions.Count == 0)
                             return new List<Wrapper<dependency>>{x};
 
-                        return x.content.conditions.Select(x => f(x)).Aggregate((a, b) => a.Union(b));
+                        return x.content.conditions.Select(x => getAllLeaves(x)).Aggregate((a, b) => a.Concat(b));
                     };
-                    other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => f(x)).Aggregate((a, b) => a.Union(b)).ToList();// moves are the valid() leaves of rootMoves
+                    other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => getAllLeaves(x)).Aggregate((a, b) => a.Concat(b)).ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
 
                     ExpandTree(this, other); // slide
@@ -349,14 +349,14 @@ namespace portalBan
                                             .Do(y => y.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(y.move.start.next)))})) : 
                                         new Wrapper<dependency>(x.content.Clone())
                         ))).ToList(); // this : m, other : coupled m (Movement.Simple(m.start))
-                        IEnumerable<Wrapper<dependency>> fun(Wrapper<dependency> x) 
+                        IEnumerable<Wrapper<dependency>> getAllLeaves(Wrapper<dependency> x) 
                         {
                             if (x.content.conditions.Count == 0)
                                 return new List<Wrapper<dependency>>{x};
 
-                            return x.content.conditions.Select(x => fun(x)).Aggregate((a, b) => a.Union(b));
+                            return x.content.conditions.Select(x => getAllLeaves(x)).Aggregate((a, b) => a.Concat(b));
                         };
-                        other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => fun(x)).Aggregate((a, b) => a.Union(b)).ToList();// moves are the valid() leaves of rootMoves
+                        other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => getAllLeaves(x)).Aggregate((a, b) => a.Concat(b)).ToList();// moves are the valid() leaves of rootMoves
                         other.validator = next;
 
                         ExpandTree(this, other); // complete portal failure

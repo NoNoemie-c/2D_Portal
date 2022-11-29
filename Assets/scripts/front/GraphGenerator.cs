@@ -39,8 +39,8 @@ namespace portalBan
         public static ((Vector2 A, Vector2 B), ArrowType)[] GenArrows(Dictionary<int, PortalType> p, Dictionary<int, Vector2> portalPoses, float arrowDist) 
         {
             Dictionary<int, (int end, ArrowType type)> links = 
-                p.Where(x => x.Value.simpleEnter != 0).Select(x => (x.Key, (x.Value.simpleEnter, ArrowType.Simple))).Union(
-                p.Where(x => x.Value.hardEnter != 0).Select(x => (x.Key, (x.Value.hardEnter, ArrowType.Hard)))).Union(
+                p.Where(x => x.Value.simpleEnter != 0).Select(x => (x.Key, (x.Value.simpleEnter, ArrowType.Simple))).Concat(
+                p.Where(x => x.Value.hardEnter != 0).Select(x => (x.Key, (x.Value.hardEnter, ArrowType.Hard)))).Concat(
                 p.Where(x => x.Value.remoteEnter != 0).Select(x => (x.Key, (x.Value.remoteEnter, ArrowType.Remote))))
                 .ToDictionary(x => x.Item1, x => x.Item2);
 

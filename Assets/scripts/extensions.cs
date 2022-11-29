@@ -530,11 +530,11 @@ public sealed class BinaryTree<T>
 
     public IEnumerable<T> GetLeavesEnumerable() =>
         branch0 is null && branch1 is null? 
-        new T[]{content} : branch0?.GetLeavesEnumerable().Union(branch1?.GetLeavesEnumerable());
+        new T[]{content} : branch0?.GetLeavesEnumerable().Concat(branch1?.GetLeavesEnumerable());
 
     public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable(IEnumerable<bool> path) =>
         branch0 is null && branch1 is null? new bool[][]{path.ToArray()} : 
-        branch0.GetLeavesIdEnumerable(path.Append(false)).Union(branch1?.GetLeavesIdEnumerable(path.Append(true)));
+        branch0.GetLeavesIdEnumerable(path.Append(false)).Concat(branch1?.GetLeavesIdEnumerable(path.Append(true)));
     public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable() =>
         GetLeavesIdEnumerable(new bool[]{});
 }
