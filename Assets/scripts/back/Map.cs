@@ -21,9 +21,9 @@ namespace portalBan
 
         public int FloorCount => _floors.Count;
 
-        public Map(string s)
+        public Map(string s) // string* => better perf
         {
-            if (s is null || s == "")
+            if (string.IsNullOrEmpty(s))
                 throw new ArgumentNullException("s was empty lol wat");
 
             string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();

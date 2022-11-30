@@ -21,7 +21,7 @@ namespace portalBan
     
         public Area(string s) 
         {
-            if (s is null || s == "")
+            if (string.IsNullOrEmpty(s))
                 throw new ArgumentNullException("s was empty lol wat");
 
             string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();

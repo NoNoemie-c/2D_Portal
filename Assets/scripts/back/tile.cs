@@ -14,7 +14,7 @@ namespace portalBan
     
         public Tile(string s) 
         {
-            if (s is null || s == "") 
+            if (string.IsNullOrEmpty(s)) 
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();

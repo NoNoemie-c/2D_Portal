@@ -30,7 +30,7 @@ namespace lvl
         {
             This = this;
 
-            if (sample is not null && sample != "") 
+            if (!string.IsNullOrEmpty(sample)) 
             {
                 Main.map = new Map(sample);
             } 
@@ -58,15 +58,13 @@ namespace lvl
         { 
             Main.portals = new(CurrentArea.portals);
             Main.area = CurrentArea;
-            Main.grid = (grid = floor.level.objs.clone()).clone();
-            Main.underGrid = underGrid = floor.level.under;
+            grid = floor.level.objs.clone();
+            underGrid = floor.level.under;
 
             recursion.Add((CurrentArea, new Vector2Int[]{}));
 
             renderManager.Setup(grid, underGrid, true);
             renderManager.RenderEditor(grid, underGrid);
-
-            Main.DontShow = new List<(Vector2Int, Vector2Int)>();
 
             DrawAreas();
 
@@ -80,23 +78,22 @@ namespace lvl
                     null : 
                     recursion[0],
                 Main.map.underFloor is null?
-                    new (Area, Vector2Int[])[]{(CurrentArea, new Vector2Int[]{})} :
+                    new []{(CurrentArea, new Vector2Int[]{})} :
                     Main.map.underFloor.Value.areas.Select(area => (area.Value, 
-                        Main.map.underFloor.Value.level.under.GetAllIndices().Where(x => Main.map.underFloor.Value.level.under[x.x, x.y].lvlId == area.Key).ToArray()
+                        Main.map.underFloor.Value.level.under.ToIEnumerableId().Where(x => x.x.lvlId == area.Key).Select(x => x.i).ToArray()
                     )).ToArray(),
                 Main.map.currentFloor.Value.areas.Select(area => (area.Value, 
-                    underGrid.GetAllIndices().Where(x => underGrid[x.x, x.y].lvlId == area.Key).ToArray()
+                    underGrid.ToIEnumerableId().Where(x => x.x.lvlId == area.Key).Select(x => x.i).ToArray()
                 )).ToArray()
             );
         }
 
         #region editor
-        public static void UpdateMap()
-        {
+        public static void UpdateFloor() =>
             Main.map.Update(new Floor(new Level(grid, underGrid), Main.map.currentFloor.Value.areas));
-
+            
+        public static void UpdateArea() =>
             Main.map.UpdateArea(CurrentAreaId, CurrentArea);
-        }
 
         public void PlaceLevel(Vector2Int pos)
         {
@@ -106,7 +103,7 @@ namespace lvl
             {
                 underGrid[pos.x, pos.y].lvlId = -1;
 
-                UpdateMap();
+                UpdateFloor();
             }
             else
             {
@@ -119,7 +116,7 @@ namespace lvl
                 
                 Main.map.Add(Floor.New);
 
-                UpdateMap();
+                UpdateFloor();
 
                 recursion.Add((CurrentArea, new[]{pos}));
 
@@ -131,7 +128,7 @@ namespace lvl
         {
             underGrid[pos.x, pos.y] = u;
 
-            UpdateMap();
+            UpdateFloor();
         }
 
         public static void PlaceFace(Vector2Int pos, Vector2Int dir, Face f, bool isPlayer) 
@@ -141,28 +138,28 @@ namespace lvl
 
             grid[pos.x, pos.y][0].faces[dir] = f;
                 
-            UpdateMap();
+            UpdateFloor();
         }
 
         public static void PlaceTile(Vector2Int pos, Tile t) 
         {
             grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, t}};
                 
-            UpdateMap();
+            UpdateFloor();
         }
 
         public static void RemoveTile(Vector2Int pos)
         {
             grid[pos.x, pos.y].Clear();
 
-            UpdateMap();
+            UpdateFloor();
         }
 
         public static void SetAreaMin(Vector2Int min) 
         {
             CurrentArea.Min = (Mathf.Min(min.x, CurrentArea.Max.x - 1), Mathf.Min(min.y, CurrentArea.Max.y - 1)).v();
 
-            UpdateMap();
+            UpdateArea();
 
             DrawAreas();
         }
@@ -171,7 +168,7 @@ namespace lvl
         {
             CurrentArea.Max = (Mathf.Max(max.x, CurrentArea.Min.x + 1), Mathf.Max(max.y, CurrentArea.Min.y + 1)).v();
 
-            UpdateMap();
+            UpdateArea();
 
             DrawAreas();
         }

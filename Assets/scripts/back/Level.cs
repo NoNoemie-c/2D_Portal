@@ -23,7 +23,7 @@ namespace portalBan
     
         public Level(string s) 
         {
-            if (s is null || s == "")
+            if (string.IsNullOrEmpty(s))
                 throw new ArgumentNullException("s was empty lol wat");
 
             string[] Objs = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();

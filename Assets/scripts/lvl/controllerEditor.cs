@@ -367,7 +367,7 @@ namespace lvl
 
             lvlEditor.CurrentArea.name = name;
     
-            lvlEditor.UpdateMap();
+            lvlEditor.UpdateArea();
         }
 
         public void nextIsEnterable(bool b) 
