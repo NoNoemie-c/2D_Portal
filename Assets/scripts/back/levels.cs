@@ -7,7 +7,6 @@ public sealed class levels : ScriptableObject, ISerializationCallbackReceiver
 {
     public List<level> Levels;
     public List<level> Story;
-    public Nullable<level> temp;
     public static levels instance;
     [TextArea(1, 1000)] public string overworld;
 

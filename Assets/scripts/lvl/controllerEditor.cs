@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 using System.Linq;
 using System;
 using TMPro;
+using System.Text;
 
 namespace lvl 
 {
@@ -44,6 +45,8 @@ namespace lvl
         
         private void Awake() 
         {
+            maps.instance.temp = null;
+
             controls = new Leveleditor();
             controls.Enable();
             controls.keyboardmouse.Do(x => {
@@ -79,6 +82,8 @@ namespace lvl
             });
 
             levels.instance = Resources.Load<levels>("levels");
+            maps.instance = Resources.Load<maps>("maps");
+            
             AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLinePrefab");
             CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLinePrefab");
             AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntryPrefab");
@@ -273,7 +278,26 @@ namespace lvl
         {
             level lvl = new level(Main.map.Root.name, Main.map.ToString());
 
-            levels.instance.temp = null;
+            maps.instance.temp = null;
+            
+            if (maps.instance.Maps.Exists(S => S.name == lvl.name))
+                maps.instance.Maps.RemoveAt(maps.instance.Maps.FindIndex(S => S.name == lvl.name));
+            maps.instance.Maps.Add(lvl);
+        }
+
+        public void SaveLvl() 
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append("{");
+            Main.map.Root.Compile(sb);
+            sb.Append("}{");
+            Main.map.currentFloor.Value.Compile(sb);
+            sb.Append("}");
+
+            level lvl = new level(Main.map.Root.name, sb.ToString());
+
+            maps.instance.temp = null;
             
             if (levels.instance.Levels.Exists(S => S.name == lvl.name))
                 levels.instance.Levels.RemoveAt(levels.instance.Levels.FindIndex(S => S.name == lvl.name));
@@ -282,7 +306,7 @@ namespace lvl
 
         public void Play() 
         {
-            levels.instance.temp = new level(Main.map.Root.name, loader.save());
+            maps.instance.temp = new level(Main.map.Root.name, loader.save());
             
             SceneManager.LoadScene("game");
         }

@@ -56,6 +56,19 @@ namespace portalBan
             return sb.ToString();
         }
 
+        public void Compile(StringBuilder sb) 
+        {
+            sb.Append("{");
+            level.Compile(sb);
+            sb.Append("}");
+            foreach (Area area in areas.Values)
+            {
+                sb.Append(";{");
+                area.Compile(sb);
+                sb.Append("}");
+            }
+        }
+
         public static bool operator ==(Floor a, Floor b) =>
             a.level == b.level && a.areas.SequenceEqual(b.areas);
 

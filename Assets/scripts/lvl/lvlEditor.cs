@@ -34,9 +34,9 @@ namespace lvl
             {
                 Main.map = new Map(sample);
             } 
-            else if (levels.instance.temp.HasValue) 
+            else if (maps.instance.temp.HasValue) 
             {
-                Main.map = new Map(levels.instance.temp.Value.lvl);
+                Main.map = new Map(maps.instance.temp.Value.lvl);
             } 
             else 
             {
