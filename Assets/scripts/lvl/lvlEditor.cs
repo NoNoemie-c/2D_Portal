@@ -97,6 +97,8 @@ namespace lvl
 
         public void PlaceLevel(Vector2Int pos)
         {
+            RemoveTile(pos);
+
             int areaId = underGrid[pos.x, pos.y].lvlId;
 
             if (areaId > 0) 
@@ -115,6 +117,36 @@ namespace lvl
                 underGrid[pos.x, pos.y].lvlId = id;
                 
                 Main.map.Add(Floor.New);
+
+                UpdateFloor();
+
+                recursion.Add((CurrentArea, new[]{pos}));
+
+                Open(Main.map.Next());
+            }
+        }
+        public void PlaceLevel(Vector2Int pos, Area area, Level level)
+        {
+            RemoveTile(pos);
+
+            int areaId = underGrid[pos.x, pos.y].lvlId;
+
+            if (areaId > 0) 
+            {
+                underGrid[pos.x, pos.y].lvlId = -1;
+
+                UpdateFloor();
+            }
+            else
+            {
+                CurrentArea.total ++;
+
+                int id = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
+                Main.map.currentFloor.Value.areas.Add(id, CurrentArea = area);
+                CurrentAreaId = id;
+                underGrid[pos.x, pos.y].lvlId = id;
+                
+                Main.map.Add(new Floor(level, new ()));
 
                 UpdateFloor();
 

@@ -40,6 +40,7 @@ namespace lvl
         [SerializeField] private TMP_InputField text;
         [SerializeField] private Transform background;
         [SerializeField] private SpriteRenderer selectRect;
+        [SerializeField] private TMP_Dropdown insertLvlDropDown;
 
         public static (UnderTile under, Dictionary<int, Tile> tiles)[,] copy;
         
@@ -83,7 +84,7 @@ namespace lvl
 
             levels.instance = Resources.Load<levels>("levels");
             maps.instance = Resources.Load<maps>("maps");
-            
+
             AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLinePrefab");
             CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLinePrefab");
             AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntryPrefab");
@@ -91,6 +92,11 @@ namespace lvl
 
             lvlEditor.OnDrawAreas += DrawAreas;
             lvlEditor.OnEnter += Setup;
+
+            insertLvlDropDown.options =
+                    new TMP_Dropdown.OptionData[]{ new TMP_Dropdown.OptionData("null") }
+                .Union(
+                    levels.instance.Levels.Select(x => new TMP_Dropdown.OptionData(x.name))).ToList();
 
             background.localScale = (20 * 4, 20 * 4, 1).v();
             background.localPosition = (20 * 2, 20 * 2, -1).v();
@@ -291,8 +297,8 @@ namespace lvl
 
             sb.Append("{");
             Main.map.Root.Compile(sb);
-            sb.Append("}{");
-            Main.map.currentFloor.Value.Compile(sb);
+            sb.Append("};{");
+            Main.map.currentFloor.Value.level.Compile(sb);
             sb.Append("}");
 
             level lvl = new level(Main.map.Root.name, sb.ToString());
@@ -324,6 +330,14 @@ namespace lvl
 
             if (!lvlEditor.grid.validId(pos))
                 return;
+
+            if (insertLvlDropDown.value != 0)
+            {
+                var lvl = levels.instance.Levels[insertLvlDropDown.value - 1].asLvl();
+                lvlEditor.This.PlaceLevel(pos, lvl.area, lvl.level);
+
+                return;
+            }
 
             int areaId = lvlEditor.underGrid[pos.x, pos.y].lvlId;
             if (areaId > 0 && !willPlaceLevel) 
