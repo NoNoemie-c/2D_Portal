@@ -11,7 +11,7 @@ namespace lvl
 {
     public sealed class lvlEditor : MonoBehaviour
     {
-        [TextArea(20, 20)] public string sample;
+        [TextArea(0, 20)] public string sample;
         public static Dictionary<int, Tile>[,] grid;
         public static UnderTile[,] underGrid;
 

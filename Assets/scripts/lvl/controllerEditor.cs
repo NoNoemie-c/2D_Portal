@@ -95,7 +95,7 @@ namespace lvl
 
             insertLvlDropDown.options =
                     new TMP_Dropdown.OptionData[]{ new TMP_Dropdown.OptionData("null") }
-                .Union(
+                .Concat(
                     levels.instance.Levels.Select(x => new TMP_Dropdown.OptionData(x.name))).ToList();
 
             background.localScale = (20 * 4, 20 * 4, 1).v();

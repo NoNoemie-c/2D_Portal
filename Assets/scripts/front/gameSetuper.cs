@@ -13,7 +13,7 @@ namespace portalBan
 {
     public sealed class gameSetuper : MonoBehaviour
     {
-        [TextArea(20, 100)] public string sample;
+        [TextArea(0, 100)] public string sample;
 
         public Transform tuto;
         public static Transform Tuto;
