@@ -27,11 +27,11 @@ namespace portalBan
             try
             {
                 string[] str = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
-                level = new Level(str[0].Skip(1).SkipLast(1).Aggregate());
+                level = new Level(str[0][1..^1]);
 
                 areas = new Dictionary<int, Area>();
-                foreach (string S in str.Skip(1))
-                    areas.Add(areas.FirstAvailableIndex(0), new Area(S.Skip(1).SkipLast(1).Aggregate()));
+                foreach (string S in str.Skip(1).Select(x => x[1..^1]))
+                    areas.Add(areas.FirstAvailableIndex(0), new Area(S));
             } 
             catch (Exception e)
             {
