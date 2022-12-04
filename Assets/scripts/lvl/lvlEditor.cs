@@ -95,67 +95,63 @@ namespace lvl
         public static void UpdateArea() =>
             Main.map.UpdateArea(CurrentAreaId, CurrentArea);
 
+        private static void AddArea(Vector2Int pos, Area area)
+        {
+            CurrentArea.total++;
+
+            int id = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
+            Main.map.currentFloor.Value.areas.Add(id, CurrentArea = area);
+            CurrentAreaId = id;
+            underGrid[pos.x, pos.y].lvlId = id;
+        }
+
+        private void Next(Vector2Int pos)
+        {
+            UpdateFloor();
+
+            recursion.Add((CurrentArea, new[] { pos }));
+
+            Open(Main.map.Next());
+        }
+
         public void PlaceLevel(Vector2Int pos)
         {
             RemoveTile(pos);
 
-            int areaId = underGrid[pos.x, pos.y].lvlId;
+            AddArea(pos, Area.New);
 
-            if (areaId > 0) 
-            {
-                underGrid[pos.x, pos.y].lvlId = -1;
-
-                UpdateFloor();
-            }
-            else
-            {
-                CurrentArea.total ++;
-
-                int id = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
-                Main.map.currentFloor.Value.areas.Add(id, CurrentArea = Area.New);
-                CurrentAreaId = id;
-                underGrid[pos.x, pos.y].lvlId = id;
-                
+            if (Main.map.currentId == Main.map.FloorCount - 1)
                 Main.map.Add(Floor.New);
 
-                UpdateFloor();
-
-                recursion.Add((CurrentArea, new[]{pos}));
-
-                Open(Main.map.Next());
-            }
+            Next(pos);
         }
         public void PlaceLevel(Vector2Int pos, Area area, Level level)
         {
             RemoveTile(pos);
 
-            int areaId = underGrid[pos.x, pos.y].lvlId;
+            area.Min = pos;
+            area.Max = pos + (level.objs.GetLength(0) - 1, level.objs.GetLength(1) - 1).v();
 
-            if (areaId > 0) 
+            AddArea(pos, area);
+            
+            if (Main.map.currentId == Main.map.FloorCount - 1)
+                Main.map.Add(Floor.New);
+
+            Next(pos);
+
+            foreach (Vector2Int v in level.objs.GetAllIndices())
             {
-                underGrid[pos.x, pos.y].lvlId = -1;
-
-                UpdateFloor();
+                PlaceUnderTile(pos + v, level.under[v.x, v.y]);
+                foreach (var t in level.objs[v.x, v.y].Values)
+                    PlaceTile(pos + v, t);
             }
-            else
-            {
-                CurrentArea.total ++;
 
-                int id = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
-                Main.map.currentFloor.Value.areas.Add(id, CurrentArea = area);
-                CurrentAreaId = id;
-                underGrid[pos.x, pos.y].lvlId = id;
-                
-                Main.map.Add(new Floor(level, new ()));
+            renderManager.Setup(grid, underGrid, true);
+            renderManager.RenderEditor(grid, underGrid);
 
-                UpdateFloor();
-
-                recursion.Add((CurrentArea, new[]{pos}));
-
-                Open(Main.map.Next());
-            }
+            DrawAreas();
         }
-        
+
         public static void PlaceUnderTile(Vector2Int pos, UnderTile u)
         {
             underGrid[pos.x, pos.y] = u;
@@ -203,6 +199,13 @@ namespace lvl
             UpdateArea();
 
             DrawAreas();
+        }
+
+        internal static void RemoveLevel(Vector2Int pos)
+        {
+            underGrid[pos.x, pos.y].lvlId = -1;
+
+            UpdateFloor();
         }
         #endregion editor
     }

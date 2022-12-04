@@ -46,6 +46,9 @@ namespace lvl
         
         private void Awake() 
         {
+            levels.instance = Resources.Load<levels>("levels");
+            maps.instance = Resources.Load<maps>("maps");
+
             maps.instance.temp = null;
 
             controls = new Leveleditor();
@@ -81,9 +84,6 @@ namespace lvl
                 x.paste.started += ctx =>
                     Paste();
             });
-
-            levels.instance = Resources.Load<levels>("levels");
-            maps.instance = Resources.Load<maps>("maps");
 
             AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLinePrefab");
             CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLinePrefab");
@@ -331,15 +331,23 @@ namespace lvl
             if (!lvlEditor.grid.validId(pos))
                 return;
 
+            int areaId = lvlEditor.underGrid[pos.x, pos.y].lvlId;
+
             if (insertLvlDropDown.value != 0)
             {
-                var lvl = levels.instance.Levels[insertLvlDropDown.value - 1].asLvl();
-                lvlEditor.This.PlaceLevel(pos, lvl.area, lvl.level);
+                if (areaId > 0)
+                    lvlEditor.RemoveLevel(pos);
+                else
+                {
+                    var lvl = levels.instance.Levels[insertLvlDropDown.value - 1].asLvl();
+                    lvlEditor.This.PlaceLevel(pos, lvl.area, lvl.level);
+
+                    insertLvlDropDown.value = 0;
+                }
 
                 return;
             }
 
-            int areaId = lvlEditor.underGrid[pos.x, pos.y].lvlId;
             if (areaId > 0 && !willPlaceLevel) 
             { 
                 lvlEditor.CurrentAreaId = areaId;
@@ -352,7 +360,10 @@ namespace lvl
             {
                 if (willPlaceLevel)
                 {
-                    lvlEditor.This.PlaceLevel(pos);
+                    if (areaId > 0)
+                        lvlEditor.RemoveLevel(pos);
+                    else
+                        lvlEditor.This.PlaceLevel(pos);
                 }
                 else 
                 {

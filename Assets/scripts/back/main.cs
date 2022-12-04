@@ -118,7 +118,7 @@ namespace portalBan
                             s += $"{condition.content}, ";
 
                         if (conditions.Count > 0)
-                            s = s[..(s.Length - 2)];
+                            s = s[..-2];
 
                         return s + $"}} {isValid()}";
                     }
@@ -151,7 +151,7 @@ namespace portalBan
                             s += $"{condition.content}, ";
 
                         if (conditions.Count > 0)
-                            s = s[..(s.Length - 2)];
+                            s = s[..-2];
 
                         return s + $"}} {isValid()}";
                     }

@@ -7,22 +7,31 @@ using System.Linq;
 public struct level 
 {
     public string name;
+    public int version;
     [TextArea(0, 100)] public string lvl;
 
     public level(string name, string lvl) 
     {
         this.name = name;
         this.lvl = lvl;
+        version = Map.encodingVersion;
     }
 
-    public Map asMap() => 
-        new Map(lvl);
+    public Map asMap() {
+        if (version != Map.encodingVersion)
+            throw new FormatException($"deprecated format for '{name}'");
+
+        return new Map(lvl);
+    }
         
     public (Area area, Level level) asLvl()
     {
+        if (version != Map.encodingVersion)
+            throw new FormatException($"deprecated format for '{name}'");
+
         string[] str = lvl.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
          
-        return (new Area(str[0][1..(str[0].Length - 1)]), new Level(str[1][1..(str[0].Length - 1)]));
+        return (new Area(str[0][1..^2]), new Level(str[1][1..^2]));
     }
 
     public static bool operator ==(level l, level r) =>

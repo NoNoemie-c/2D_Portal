@@ -133,7 +133,7 @@ namespace portalBan
             } 
             else 
             {
-                Next(Main.map.Prev(), recursion[recursion.Count - 1].Item1);
+                Next(Main.map.Prev(), recursion[^1].Item1);
                 recursion.RemoveAt(recursion.Count - 1);
             }
         }

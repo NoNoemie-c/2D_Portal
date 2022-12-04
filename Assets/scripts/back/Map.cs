@@ -15,6 +15,7 @@ namespace portalBan
         public Area Root;
 
         public int currentId = -1;
+        public static int encodingVersion = 5;
 
         public Floor? currentFloor { get; private set; }
         public Floor? underFloor { get; private set; }
@@ -29,14 +30,14 @@ namespace portalBan
             string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
             try
             {
-                Root = new Area(S[0][1..(S[0].Length-1)]);
+                Root = new Area(S[0][1..^2]);
             } 
             catch (Exception e)
             {
                 throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
             }
            
-            _floors = S.Skip(1).Select(x => x[1..(x.Length - 1)]).ToList();
+            _floors = S.Skip(1).Select(x => x[1..^2]).ToList();
         }
         public Map()
         {
