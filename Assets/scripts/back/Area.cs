@@ -25,7 +25,7 @@ namespace portalBan
                 throw new ArgumentNullException("s was empty lol wat");
 
             string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
-            name = S[0][1..^2];
+            name = S[0][1..^1];
 
             string[] sub = S[1].Split(",");
             completed = int.Parse(sub[0]);
@@ -40,7 +40,7 @@ namespace portalBan
             if (S[4].Length == 2)
                 return;
 
-            foreach (string str in S[4][1..^2].Split(",", StringSplitOptions.RemoveEmptyEntries)) 
+            foreach (string str in S[4][1..^1].Split(",", StringSplitOptions.RemoveEmptyEntries)) 
             {
                 PortalType p = new PortalType(str);
                 portals.Add(p.id, p);

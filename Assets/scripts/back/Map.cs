@@ -30,14 +30,14 @@ namespace portalBan
             string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
             try
             {
-                Root = new Area(S[0][1..^2]);
+                Root = new Area(S[0][1..^1]);
             } 
             catch (Exception e)
             {
                 throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
             }
            
-            _floors = S.Skip(1).Select(x => x[1..^2]).ToList();
+            _floors = S.Skip(1).Select(x => x[1..^1]).ToList();
         }
         public Map()
         {

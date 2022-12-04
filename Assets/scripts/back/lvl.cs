@@ -31,7 +31,7 @@ public struct level
 
         string[] str = lvl.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
          
-        return (new Area(str[0][1..^2]), new Level(str[1][1..^2]));
+        return (new Area(str[0][1..^1]), new Level(str[1][1..^1]));
     }
 
     public static bool operator ==(level l, level r) =>
