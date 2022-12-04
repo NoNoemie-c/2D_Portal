@@ -31,7 +31,7 @@ namespace portalBan
             objs = new Dictionary<int, Tile>[w, h];
             under = new UnderTile[w, h];
 
-            Objs = Objs.Skip(2).ToArray();
+            Objs = Objs[2..];
             for (int i = 0; i < Objs.Length; i += 1) 
             {
                 int x = Mathf.FloorToInt((float) i / objs.GetLength(1)), y = i % objs.GetLength(1);
