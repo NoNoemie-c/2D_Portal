@@ -47,5 +47,8 @@ public sealed class levels : ScriptableObject, ISerializationCallbackReceiver
             })
             
             .ToList();
+
+        if (!string.IsNullOrEmpty(overworld))
+            overworld = new level("", overworld).asMap().ToString();
     } 
 }
