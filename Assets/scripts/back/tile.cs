@@ -20,7 +20,7 @@ namespace portalBan
             isPlayer = s[0].b();
 
             faces = new Dictionary<Vector2Int, Face>();
-            string[] facesTxt = s[1..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
+            string[] facesTxt = s[2..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (facesTxt.Length == 1)
                 for (int i = 0; i < 4; i++)
                     faces.Add(meta.Directions[i], new Face(facesTxt[0]));

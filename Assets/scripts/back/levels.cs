@@ -34,7 +34,8 @@ public sealed class levels : ScriptableObject, ISerializationCallbackReceiver
                     ))))
             // auto compression
             .Select(x => x.asLvl())
-            .Select(x => {
+            .Select(x => 
+            {
                 StringBuilder sb = new StringBuilder();
 
                 sb.Append("{");
