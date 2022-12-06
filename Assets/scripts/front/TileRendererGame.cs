@@ -15,13 +15,15 @@ public sealed class TileRendererGame : TileRenderer
 
         Transform transform = this.transform;
 
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+
         void squish(int i, bool start) 
         {
             transform.localScale = Vector2.Lerp((1, 1).v(), scale, i / (detail / 2f));
             transform.position = Vector3.Lerp(Pos, Next, (start? 0 : .5f) + i / (float) detail);
         }
 
-        foreach (Renderer s in GetComponentsInChildren<Renderer>())
+        foreach (Renderer s in renderers)
             s.sortingLayerName = layer;
 
         for (int i = 1; i < detail / 2 + 1; i ++) 
@@ -37,7 +39,7 @@ public sealed class TileRendererGame : TileRenderer
             await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
         }
 
-        foreach (Renderer s in GetComponentsInChildren<Renderer>())
+        foreach (Renderer s in renderers)
             s.sortingLayerName = "default";
     }
 

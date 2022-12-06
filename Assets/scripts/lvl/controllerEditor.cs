@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 using System.Linq;
 using System;
 using TMPro;
+using System.Text;
 
 namespace lvl 
 {
@@ -39,11 +40,17 @@ namespace lvl
         [SerializeField] private TMP_InputField text;
         [SerializeField] private Transform background;
         [SerializeField] private SpriteRenderer selectRect;
+        [SerializeField] private TMP_Dropdown insertLvlDropDown;
 
         public static (UnderTile under, Dictionary<int, Tile> tiles)[,] copy;
         
         private void Awake() 
         {
+            levels.instance = Resources.Load<levels>("levels");
+            maps.instance = Resources.Load<maps>("maps");
+
+            maps.instance.temp = null;
+
             controls = new Leveleditor();
             controls.Enable();
             controls.keyboardmouse.Do(x => {
@@ -78,7 +85,6 @@ namespace lvl
                     Paste();
             });
 
-            levels.instance = Resources.Load<levels>("levels");
             AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLinePrefab");
             CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLinePrefab");
             AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntryPrefab");
@@ -86,6 +92,11 @@ namespace lvl
 
             lvlEditor.OnDrawAreas += DrawAreas;
             lvlEditor.OnEnter += Setup;
+
+            insertLvlDropDown.options =
+                    new TMP_Dropdown.OptionData[]{ new TMP_Dropdown.OptionData("null") }
+                .Concat(
+                    levels.instance.Levels.Select(x => new TMP_Dropdown.OptionData(x.name))).ToList();
 
             background.localScale = (20 * 4, 20 * 4, 1).v();
             background.localPosition = (20 * 2, 20 * 2, -1).v();
@@ -273,7 +284,26 @@ namespace lvl
         {
             level lvl = new level(Main.map.Root.name, Main.map.ToString());
 
-            levels.instance.temp = null;
+            maps.instance.temp = null;
+            
+            if (maps.instance.Maps.Exists(S => S.name == lvl.name))
+                maps.instance.Maps.RemoveAt(maps.instance.Maps.FindIndex(S => S.name == lvl.name));
+            maps.instance.Maps.Add(lvl);
+        }
+
+        public void SaveLvl() 
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append("{");
+            Main.map.Root.Compile(sb);
+            sb.Append("};{");
+            Main.map.currentFloor.Value.level.Compile(sb);
+            sb.Append("}");
+
+            level lvl = new level(Main.map.Root.name, sb.ToString());
+
+            maps.instance.temp = null;
             
             if (levels.instance.Levels.Exists(S => S.name == lvl.name))
                 levels.instance.Levels.RemoveAt(levels.instance.Levels.FindIndex(S => S.name == lvl.name));
@@ -282,7 +312,7 @@ namespace lvl
 
         public void Play() 
         {
-            levels.instance.temp = new level(Main.map.Root.name, loader.save());
+            maps.instance.temp = new level(Main.map.Root.name, loader.save());
             
             SceneManager.LoadScene("game");
         }
@@ -302,6 +332,22 @@ namespace lvl
                 return;
 
             int areaId = lvlEditor.underGrid[pos.x, pos.y].lvlId;
+
+            if (insertLvlDropDown.value != 0)
+            {
+                if (areaId > 0)
+                    lvlEditor.RemoveLevel(pos);
+                else
+                {
+                    var lvl = levels.instance.Levels[insertLvlDropDown.value - 1].asLvl();
+                    lvlEditor.This.PlaceLevel(pos, lvl.area, lvl.level);
+
+                    insertLvlDropDown.value = 0;
+                }
+
+                return;
+            }
+
             if (areaId > 0 && !willPlaceLevel) 
             { 
                 lvlEditor.CurrentAreaId = areaId;
@@ -314,7 +360,10 @@ namespace lvl
             {
                 if (willPlaceLevel)
                 {
-                    lvlEditor.This.PlaceLevel(pos);
+                    if (areaId > 0)
+                        lvlEditor.RemoveLevel(pos);
+                    else
+                        lvlEditor.This.PlaceLevel(pos);
                 }
                 else 
                 {
@@ -367,7 +416,7 @@ namespace lvl
 
             lvlEditor.CurrentArea.name = name;
     
-            lvlEditor.UpdateMap();
+            lvlEditor.UpdateArea();
         }
 
         public void nextIsEnterable(bool b) 

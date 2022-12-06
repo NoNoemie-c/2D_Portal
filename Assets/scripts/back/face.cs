@@ -27,7 +27,7 @@ namespace portalBan
             IsPortalable = s[2].b();
             IsEnterable = s[3].b();
             
-            CurrentPortal = new Portal(s.SubstringI(5, -1));
+            CurrentPortal = new Portal(s[5..^1]);
         }
 
         public void Compile(StringBuilder sb)  

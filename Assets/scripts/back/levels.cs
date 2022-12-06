@@ -2,34 +2,53 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using portalBan;
 
 public sealed class levels : ScriptableObject, ISerializationCallbackReceiver 
 {
     public List<level> Levels;
     public List<level> Story;
-    public Nullable<level> temp;
     public static levels instance;
     [TextArea(1, 1000)] public string overworld;
 
     public void OnBeforeSerialize() {}
     public void OnAfterDeserialize() 
     {
-        /*
-        instance = this; 
-        
-        List<level> newLevels = new List<level>();
+        Story = Story
+            .Select(x => x.version == Map.encodingVersion? 
+                x : 
+                x.Map(x => (
+                    x, 
+                    x.lvl.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray()
+                )).Map(s => 
+                    new level(s.Item1.name, (
+                        "{" +
+                            "{" + s.Item2[0] + "};" + 
+                            "0,0;" + 
+                            "0,0;" +
+                            $"{s.Item2[^3][1..^1].Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray()[0]},{s.Item2[^3][1..^1].Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray()[1]};" + 
+                            s.Item2[^1] + 
+                        "};" +
+                            s.Item2[^3]
+                    ))))
+            // auto compression
+            .Select(x => x.asLvl())
+            .Select(x => {
+                StringBuilder sb = new StringBuilder();
 
-        foreach (level level in Story)
-        {
-            string[] s = level.lvl.Split(';');
+                sb.Append("{");
+                x.area.Compile(sb);
+                sb.Append("};{");
+                x.level.Compile(sb);
+                sb.Append("}");
 
-            if (s[0] == level.name)
-                newLevels.Add(level);
-            else
-                newLevels.Add(new level(level.name, $"{level.name};(0,0);0,0;{{{s[0]};{s[1]};{s[3..].Aggregate((a, b) => $"{a};{b}")}}};{{}};{{{s[2]}}}"));
-        }
+                return new level(x.area.name, sb.ToString());
+            })
+            
+            .ToList();
 
-        Story = new List<level>(newLevels);
-        */
+        if (!string.IsNullOrEmpty(overworld))
+            overworld = new level("", overworld).asMap().ToString();
     } 
 }

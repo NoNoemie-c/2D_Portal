@@ -46,7 +46,7 @@ public sealed class lineGraphic : MaskableGraphic
 
         if (loop) 
         {
-            drawVertices(vh, points[points.Count - 1], points[0]);
+            drawVertices(vh, points[^1], points[0]);
 
             int index = points.Count * 4;
             vh.AddTriangle(index + 0, index + 1, index + 3);

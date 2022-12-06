@@ -14,13 +14,13 @@ namespace portalBan
     
         public Tile(string s) 
         {
-            if (s is null || s == "") 
+            if (string.IsNullOrEmpty(s)) 
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();
 
             faces = new Dictionary<Vector2Int, Face>();
-            string[] facesTxt = s.Substring(2, s.Length - 1 - 2).Split(',', StringSplitOptions.RemoveEmptyEntries);
+            string[] facesTxt = s[1..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (facesTxt.Length == 1)
                 for (int i = 0; i < 4; i++)
                     faces.Add(meta.Directions[i], new Face(facesTxt[0]));

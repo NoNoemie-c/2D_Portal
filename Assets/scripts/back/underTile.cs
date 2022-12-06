@@ -18,7 +18,7 @@ namespace portalBan
     
         public UnderTile(string s) 
         {
-            if (s is null || s == "")
+            if (string.IsNullOrEmpty(s))
                 throw new ArgumentNullException("s was null or empty string");
 
             if (s == "0")

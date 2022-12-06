@@ -13,7 +13,7 @@ namespace portalBan
 {
     public sealed class gameSetuper : MonoBehaviour
     {
-        [TextArea(20, 100)] public string sample;
+        [TextArea(0, 100)] public string sample;
 
         public Transform tuto;
         public static Transform Tuto;
@@ -34,6 +34,7 @@ namespace portalBan
             background = Background;
 
             levels.instance = Resources.Load<levels>("levels");
+            maps.instance = Resources.Load<maps>("maps");
 
             recursion = new List<(Area, Vector2Int)>();
             Main.Win += win;
@@ -51,8 +52,8 @@ namespace portalBan
             Main.map = new Map(
                 sample is not null && sample != ""?
                     sample :
-                    levels.instance.temp is not null?
-                        levels.instance.temp.Value.lvl :
+                    maps.instance.temp is not null?
+                        maps.instance.temp.Value.lvl :
                         levels.instance.overworld
             );
             
@@ -111,7 +112,7 @@ namespace portalBan
 
             await transition(.02f);
 
-            if (!levels.instance.temp.HasValue) 
+            if (!maps.instance.temp.HasValue) 
             {
                 // smh put the player on the last pos (by saving before lvl enter) (done)
                 
@@ -127,12 +128,12 @@ namespace portalBan
         {
             if (recursion.Count < 2)
             {
-                if (levels.instance.temp.HasValue)
+                if (maps.instance.temp.HasValue)
                     SceneManager.LoadScene("level editor");
             } 
             else 
             {
-                Next(Main.map.Prev(), recursion[recursion.Count - 1].Item1);
+                Next(Main.map.Prev(), recursion[^1].Item1);
                 recursion.RemoveAt(recursion.Count - 1);
             }
         }

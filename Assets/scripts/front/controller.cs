@@ -36,7 +36,7 @@ public sealed class controller : MonoBehaviour
                 redo();
             x.back.performed += ctx => 
             {
-                if (levels.instance.temp.HasValue) // more like if we're at the root area
+                if (maps.instance.temp.HasValue) // more like if we're at the root area
                     SceneManager.LoadScene("level editor");
                 else 
                     gameSetuper.Back(); // go back to prev area
