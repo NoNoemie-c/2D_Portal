@@ -141,10 +141,11 @@ namespace lvl
 
             foreach (Vector2Int v in level.objs.GetAllIndices())
             {
-                PlaceUnderTile(pos + v, level.under[v.x, v.y]);
+                PlaceUnderTileNoSaving(pos + v, level.under[v.x, v.y]);
                 foreach (var t in level.objs[v.x, v.y].Values)
-                    PlaceTile(pos + v, t);
+                    PlaceTileNoSaving(pos + v, t);
             }
+            UpdateFloor();
 
             renderManager.Setup(grid, underGrid, true);
             renderManager.RenderEditor(grid, underGrid);
@@ -182,6 +183,22 @@ namespace lvl
 
             UpdateFloor();
         }
+
+        #region NoSaving
+        public static void PlaceUnderTileNoSaving(Vector2Int pos, UnderTile u) =>
+            underGrid[pos.x, pos.y] = u;
+        public static void PlaceFaceNoSaving(Vector2Int pos, Vector2Int dir, Face f, bool isPlayer) 
+        {
+            if (grid[pos.x, pos.y].Count == 0)
+                grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}};
+
+            grid[pos.x, pos.y][0].faces[dir] = f;
+        }
+        public static void PlaceTileNoSaving(Vector2Int pos, Tile t) =>
+            grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, t}};
+        public static void RemoveTileNoSaving(Vector2Int pos) =>
+            grid[pos.x, pos.y].Clear();
+        #endregion NoSaving
 
         public static void SetAreaMin(Vector2Int min) 
         {

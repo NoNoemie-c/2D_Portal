@@ -98,6 +98,15 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""deselect"",
+                    ""type"": ""Button"",
+                    ""id"": ""1a45e45e-27d6-4b93-8d12-758c0b5a0190"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -199,6 +208,17 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
                     ""action"": ""move"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ed6b4876-3b1b-4639-970c-14102ae2d71b"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""keyboard+mouse"",
+                    ""action"": ""deselect"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -232,6 +252,7 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
         m_keyboardmouse_delete = m_keyboardmouse.FindAction("delete", throwIfNotFound: true);
         m_keyboardmouse_move = m_keyboardmouse.FindAction("move", throwIfNotFound: true);
         m_keyboardmouse_select = m_keyboardmouse.FindAction("select", throwIfNotFound: true);
+        m_keyboardmouse_deselect = m_keyboardmouse.FindAction("deselect", throwIfNotFound: true);
     }
 
     public void Dispose()
@@ -299,6 +320,7 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
     private readonly InputAction m_keyboardmouse_delete;
     private readonly InputAction m_keyboardmouse_move;
     private readonly InputAction m_keyboardmouse_select;
+    private readonly InputAction m_keyboardmouse_deselect;
     public struct KeyboardmouseActions
     {
         private @Leveleditorselect m_Wrapper;
@@ -311,6 +333,7 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
         public InputAction @delete => m_Wrapper.m_keyboardmouse_delete;
         public InputAction @move => m_Wrapper.m_keyboardmouse_move;
         public InputAction @select => m_Wrapper.m_keyboardmouse_select;
+        public InputAction @deselect => m_Wrapper.m_keyboardmouse_deselect;
         public InputActionMap Get() { return m_Wrapper.m_keyboardmouse; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -344,6 +367,9 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
                 @select.started -= m_Wrapper.m_KeyboardmouseActionsCallbackInterface.OnSelect;
                 @select.performed -= m_Wrapper.m_KeyboardmouseActionsCallbackInterface.OnSelect;
                 @select.canceled -= m_Wrapper.m_KeyboardmouseActionsCallbackInterface.OnSelect;
+                @deselect.started -= m_Wrapper.m_KeyboardmouseActionsCallbackInterface.OnDeselect;
+                @deselect.performed -= m_Wrapper.m_KeyboardmouseActionsCallbackInterface.OnDeselect;
+                @deselect.canceled -= m_Wrapper.m_KeyboardmouseActionsCallbackInterface.OnDeselect;
             }
             m_Wrapper.m_KeyboardmouseActionsCallbackInterface = instance;
             if (instance != null)
@@ -372,6 +398,9 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
                 @select.started += instance.OnSelect;
                 @select.performed += instance.OnSelect;
                 @select.canceled += instance.OnSelect;
+                @deselect.started += instance.OnDeselect;
+                @deselect.performed += instance.OnDeselect;
+                @deselect.canceled += instance.OnDeselect;
             }
         }
     }
@@ -395,5 +424,6 @@ public partial class @Leveleditorselect : IInputActionCollection2, IDisposable
         void OnDelete(InputAction.CallbackContext context);
         void OnMove(InputAction.CallbackContext context);
         void OnSelect(InputAction.CallbackContext context);
+        void OnDeselect(InputAction.CallbackContext context);
     }
 }

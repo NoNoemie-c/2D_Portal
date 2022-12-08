@@ -7,43 +7,33 @@ namespace portalBan
 {
     public struct Portal
     {
-        public int type;
-        public int omegaLevel, infinityLevel;
+        public int type, omegaLevel, infinityLevel;
 
-        public Portal(int type, int omegaLevel = 0, int infinityLevel = 0) 
-        {
-            this.type = type;
-            this.omegaLevel = omegaLevel;
-            this.infinityLevel = infinityLevel;
-        }
+        public Portal(int type, int omegaLevel = 0, int infinityLevel = 0) =>
+            (this.type, this.omegaLevel, this.infinityLevel) = (infinityLevel, omegaLevel, type);
         public Portal(string s) 
         {
             omegaLevel = infinityLevel = 0;
 
-            string[] splitI = s.Split('i'), splitO;
-            if (splitI.Length == 2) 
-            {
-                splitO = splitI[1].Split('o');
-                if (splitO.Length == 2) 
-                {
-                    infinityLevel = int.Parse(splitO[0]);
-                    omegaLevel = int.Parse(splitO[1]);
-                } 
-                else
-                    infinityLevel = int.Parse(splitI[1]);
+            int iIndex = s.IndexOf('i') + 1, oIndex = s.IndexOf('o') + 1;
 
-                type = int.Parse(splitI[0]);
-            } 
-            else 
+            if (iIndex == 0 && oIndex == 0)
+                type = int.Parse(s);
+            else if (oIndex == 0)
             {
-                splitO = splitI[0].Split('o');
-                if (splitO.Length == 2) 
-                {
-                    omegaLevel = int.Parse(splitO[1]);
-                    type = int.Parse(splitO[0]);
-                } 
-                else
-                    type = int.Parse(s);
+                type = int.Parse(s[..(iIndex - 1)]);
+                infinityLevel = int.Parse(s[iIndex..]);
+            }
+            else if (iIndex == 0)
+            {
+                type = int.Parse(s[..(oIndex - 1)]);
+                omegaLevel = int.Parse(s[oIndex..]);
+            }
+            else
+            {
+                type = int.Parse(s[..(iIndex - 1)]);
+                infinityLevel = int.Parse(s[iIndex..(oIndex - 1)]);
+                omegaLevel = int.Parse(s[oIndex..]);
             }
         }
 

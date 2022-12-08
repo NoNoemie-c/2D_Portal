@@ -72,9 +72,10 @@ namespace lvl
                     mousePos = Coords.MousePos;
                 x.delete.started += ctx =>
                     DeleteSelected();
-                x.select.started += ctx => {
+                x.select.started += ctx =>
+                    StartSelect(Coords.LevelMousePos); 
+                x.deselect.started += ctx =>
                     Deselect();
-                    StartSelect(Coords.LevelMousePos); };
                 x.place.started += ctx =>
                     PlaceSelect();
                 x.move.performed += ctx =>
@@ -117,11 +118,17 @@ namespace lvl
                 if (controls.keyboardmouse.delete.ReadValue<float>() > 0)
                     if (lvlEditor.grid[Coords.LevelMousePos.x, Coords.LevelMousePos.y].Count > 0)
                         lvlEditor.RemoveTile(Coords.LevelMousePos);
+            } 
+            else if (selectControls.keyboardmouse.enabled)
+            {
+                if (selectControls.keyboardmouse.moveCam.ReadValue<float>() > 0) 
+                    moveCamera();
             }
 
             if (Selecting)
             {
-                if (controls.keyboardmouse.select.WasReleasedThisFrame())
+                if ((controls.keyboardmouse.enabled && controls.keyboardmouse.select.ReadValue<float>() == 0) || 
+                    (selectControls.keyboardmouse.enabled && selectControls.keyboardmouse.select.ReadValue<float>() == 0))
                     EndSelect(Coords.LevelMousePos);
                 else
                 {
@@ -245,8 +252,7 @@ namespace lvl
         #region buttons
         private void moveCamera() 
         {
-            Vector3 v = Coords.MousePos - mousePos.V3();
-            Camera.main.transform.position -= v;
+            Camera.main.transform.position -= Coords.MousePos - mousePos.V3();
 
             resizeLvl();
         }
@@ -353,6 +359,8 @@ namespace lvl
                 lvlEditor.CurrentAreaId = areaId;
 
                 lvlEditor.recursion.Add((lvlEditor.CurrentArea = Main.map.currentFloor.Value.areas[areaId], new[]{pos}));
+
+                Deselect();
             
                 lvlEditor.This.Open(Main.map.Next());
             }
@@ -456,6 +464,8 @@ namespace lvl
 
             lvlEditor.recursion.RemoveAt(lvlEditor.recursion.Count - 1);
 
+            Deselect();
+
             lvlEditor.This.Open(Main.map.Prev());
         }
 
@@ -463,6 +473,7 @@ namespace lvl
         {
             lvlEditor.CurrentAreaId = 0;
             lvlEditor.recursion.Add((lvlEditor.CurrentArea = Area.New, new Vector2Int[]{}));
+            Deselect();
             lvlEditor.This.Open(Main.map.Next());
         }
         
@@ -503,7 +514,7 @@ namespace lvl
             controls.Enable();
             selectControls.Disable();
 
-            selectA = selectB = (-1, -1).v();
+            selectA = selectB = default (Vector2Int);
             Selected = false;
         }
 
@@ -518,12 +529,15 @@ namespace lvl
                 for (int y = pos.y; y <= posMax.y; y ++)
                 {
                     Vector2Int selectPos = posMax - (x, y).v() + selectA;
-                    lvlEditor.PlaceUnderTile((x, y).v(),  lvlEditor.underGrid[selectPos.x, selectPos.y]);
+                    lvlEditor.PlaceUnderTileNoSaving((x, y).v(),  lvlEditor.underGrid[selectPos.x, selectPos.y]);
                     foreach (var t in lvlEditor.grid[selectPos.x, selectPos.y].Values)
-                        lvlEditor.PlaceTile((x, y).v(), t);
+                        lvlEditor.PlaceTileNoSaving((x, y).v(), t);
                 }
+            lvlEditor.UpdateFloor();
 
             DeleteSelected();
+
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
 
         public void DeleteSelected()
@@ -533,7 +547,12 @@ namespace lvl
 
             for (int x = selectA.x; x <= selectB.x; x ++)
                 for (int y = selectA.y; y <= selectB.y; y ++)
-                    lvlEditor.RemoveTile((x, y).v());
+                {
+                    var v = (x, y).v();
+                    lvlEditor.RemoveTileNoSaving(v);
+                    lvlEditor.PlaceUnderTileNoSaving(v, UnderTile.New);
+                }
+            lvlEditor.UpdateFloor();
         }
 
         public void Delete()
@@ -555,11 +574,12 @@ namespace lvl
             if (next.IsEnterable)
                 for (int x = selectA.x; x <= selectB.x; x ++)
                     for (int y = selectA.y; y <= selectB.y; y ++)
-                        lvlEditor.PlaceUnderTile((x, y).v(), nextUnder);
+                        lvlEditor.PlaceUnderTileNoSaving((x, y).v(), nextUnder);
             else
                 for (int x = selectA.x; x <= selectB.x; x ++)
                     for (int y = selectA.y; y <= selectB.y; y ++)
-                        lvlEditor.PlaceTile((x, y).v(), new Tile(next, nextIsPlayer));
+                        lvlEditor.PlaceTileNoSaving((x, y).v(), new Tile(next, nextIsPlayer));
+            lvlEditor.UpdateFloor();
                 
             renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
@@ -568,6 +588,8 @@ namespace lvl
         {
             if (!Selected)
                 return;
+
+            copy = new (UnderTile, Dictionary<int, Tile>)[selectB.x - selectA.x + 1, selectB.y - selectA.y + 1];
 
             for (int x = selectA.x; x <= selectB.x; x ++)
                 for (int y = selectA.y; y <= selectB.y; y ++)
@@ -583,10 +605,13 @@ namespace lvl
 
             foreach (Vector2Int v in copy.GetAllIndices())
             {
-                lvlEditor.PlaceUnderTile(selectA + v, copy[v.x, v.y].under);
+                lvlEditor.PlaceUnderTileNoSaving(selectA + v, copy[v.x, v.y].under);
                 foreach (var t in copy[v.x, v.y].tiles.Values)
-                    lvlEditor.PlaceTile(selectA + v, t);
+                    lvlEditor.PlaceTileNoSaving(selectA + v, t);
             }
+            lvlEditor.UpdateFloor();
+
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
         #endregion buttons
     }
