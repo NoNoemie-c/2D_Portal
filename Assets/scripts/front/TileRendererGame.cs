@@ -19,7 +19,7 @@ public sealed class TileRendererGame : TileRenderer
 
         void squish(int i, bool start) 
         {
-            transform.localScale = Vector2.Lerp((1, 1).v(), scale, i / (detail / 2f));
+            transform.localScale = start? Vector2.Lerp((1, 1).v(), scale, i / (detail / 2f)) : Vector2.Lerp(scale, (1, 1).v(), i / (detail / 2f));
             transform.position = Vector3.Lerp(Pos, Next, (start? 0 : .5f) + i / (float) detail);
         }
 

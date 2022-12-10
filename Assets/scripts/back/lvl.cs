@@ -37,7 +37,7 @@ public struct level
         }
         catch (Exception e) 
         {
-            throw new Exception($"{e}\n ocurred during parsing (to Area, Level) of {str[0][1..^1]}, {str[1][1..^1]}");
+            throw new Exception($"{e}\n ocurred during parsing (to Area, Level) of {str[0]}, {str[1]}");
         }
     }
 

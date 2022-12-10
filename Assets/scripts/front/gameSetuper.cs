@@ -93,7 +93,9 @@ namespace portalBan
             Text.text = area.name;
             fadeTitle();
 
-            renderManager.Setup(Main.grid, Main.underGrid, false);
+            // keep old screen
+
+            renderManager.Setup(Main.grid, Main.underGrid, false); // keep trans and fade in
 
             Main.Render.Invoke(false);
 

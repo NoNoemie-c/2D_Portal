@@ -18,20 +18,22 @@ public sealed class levels : ScriptableObject, ISerializationCallbackReceiver
         Story = Story
             .Select(x => x.version == Map.encodingVersion? 
                 x : 
-                x.Map(x => (
+                (
                     x, 
                     x.lvl.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray()
-                )).Map(s => 
-                    new level(s.Item1.name, (
-                        "{" +
-                            "{" + s.Item2[0] + "};" + 
-                            "0,0;" + 
-                            "0,0;" +
-                            $"{s.Item2[^3][1..^1].Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray()[0]},{s.Item2[^3][1..^1].Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray()[1]};" + 
-                            s.Item2[^1] + 
-                        "};" +
-                            s.Item2[^3]
-                    ))))
+                ).Map(s => 
+                    new level(s.Item1.name, 
+                        "{" + 
+                            s.Item2[0][1..^1].Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'))
+                                .Map(x => x.Take(1)
+                                    .Append((Area.LastID ++).ToString())
+                                    .Concat(x.Skip(1).SkipLast(1))
+                                    .Append("0{1110(0)}")
+                                    .Append(x.Last())
+                                .Aggregate((a, b) => $"{a};{b}"))
+                        + "};" +
+                            s.Item2[1]
+                    )))
             // auto compression
             .Select(x => x.asLvl())
             .Select(x => 

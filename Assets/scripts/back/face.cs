@@ -29,6 +29,8 @@ namespace portalBan
             
             CurrentPortal = new Portal(s[5..^1]);
         }
+        public Face(bool IsPushable, bool IsPullable, bool IsPortalable, bool IsEnterable, Portal CurrentPortal) =>
+            (this.IsPushable, this.IsPullable, this.IsPortalable, this.IsEnterable, this.CurrentPortal) = (IsPushable, IsPullable, IsPortalable, IsEnterable, CurrentPortal);
 
         public void Compile(StringBuilder sb)  
         {

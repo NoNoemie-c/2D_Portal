@@ -400,7 +400,6 @@ public static class meta
 
         return sb.ToString();
     }
-        
     public static string Aggregate(this IEnumerable<char> s) 
     {
         StringBuilder sb = new StringBuilder();

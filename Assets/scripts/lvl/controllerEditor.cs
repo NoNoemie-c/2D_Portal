@@ -528,10 +528,10 @@ namespace lvl
             for (int x = pos.x; x <= posMax.x; x ++)
                 for (int y = pos.y; y <= posMax.y; y ++)
                 {
-                    Vector2Int selectPos = posMax - (x, y).v() + selectA;
-                    lvlEditor.PlaceUnderTileNoSaving((x, y).v(),  lvlEditor.underGrid[selectPos.x, selectPos.y]);
+                    Vector2Int v = (x, y).v(), selectPos = posMax - v + selectA;
+                    lvlEditor.PlaceUnderTileNoSaving(v,  lvlEditor.underGrid[selectPos.x, selectPos.y]);
                     foreach (var t in lvlEditor.grid[selectPos.x, selectPos.y].Values)
-                        lvlEditor.PlaceTileNoSaving((x, y).v(), t);
+                        lvlEditor.PlaceTileNoSaving(v, t);
                 }
             lvlEditor.UpdateFloor();
 

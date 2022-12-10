@@ -15,7 +15,7 @@ namespace portalBan
         public Area Root;
 
         public int currentId = -1;
-        public static int encodingVersion = 5;
+        public static int encodingVersion = 6;
 
         public Floor? currentFloor { get; private set; }
         public Floor? underFloor { get; private set; }
@@ -42,7 +42,7 @@ namespace portalBan
         public Map()
         {
             _floors = new List<string>();
-            Root = new Area("", (0, 0).v(), (19, 19).v(), 0, new());
+            Root = new Area("", (0, 0).v(), (19, 19).v(), 0, new Tile(new Face(true, true, true, false, new Portal(0)), false), new());
         }
 
         private Floor setCurrent(Floor current, Floor? under)

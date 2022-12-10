@@ -114,11 +114,10 @@ namespace portalBan
                     {
                         string s = $"{move}  and:{{";
 
-                        foreach (Wrapper<dependency> condition in conditions)
-                            s += $"{condition.content}, ";
+                        s += conditions.Select(x => $"{x.content}, ");
 
                         if (conditions.Count > 0)
-                            s = s[..-2];
+                            s = s[..^2];
 
                         return s + $"}} {isValid()}";
                     }
@@ -147,11 +146,10 @@ namespace portalBan
                     {
                         string s = $"{move}  or:{{";
 
-                        foreach (Wrapper<dependency> condition in conditions)
-                            s += $"{condition.content}, ";
+                        s += conditions.Select(x => $"{x.content}, ");
 
                         if (conditions.Count > 0)
-                            s = s[..-2];
+                            s = s[..^2];
 
                         return s + $"}} {isValid()}";
                     }
