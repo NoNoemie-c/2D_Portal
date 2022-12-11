@@ -66,6 +66,7 @@ namespace portalBan
 
             Main.portals = new (area.portals);
             Main.grid = floor.level.GetObjs(area);
+            // spawn rewards
 
             Main.underGrid = floor.level.GetUnder(area);
             Main.area = area;

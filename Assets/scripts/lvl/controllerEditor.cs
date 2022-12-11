@@ -165,7 +165,7 @@ namespace lvl
             int count = 0;
             foreach (int i in Main.portals.Keys) 
             {
-                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas).GetComponentInChildren<Toggle>();
+                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas.GetChild(0)).GetComponentInChildren<Toggle>();
 
                 t.graphic.color = Main.portals[i].color;
                 t.transform.parent.GetComponentInChildren<TextMeshProUGUI>().text = $"{i} ";
@@ -342,7 +342,10 @@ namespace lvl
             if (insertLvlDropDown.value != 0)
             {
                 if (areaId > 0)
+                {
                     lvlEditor.RemoveLevel(pos);
+                    renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+                }
                 else
                 {
                     var lvl = levels.instance.Levels[insertLvlDropDown.value - 1].asLvl();
@@ -350,6 +353,8 @@ namespace lvl
 
                     insertLvlDropDown.value = 0;
                 }
+
+                
 
                 return;
             }
@@ -553,6 +558,8 @@ namespace lvl
                     lvlEditor.PlaceUnderTileNoSaving(v, UnderTile.New);
                 }
             lvlEditor.UpdateFloor();
+
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
 
         public void Delete()
@@ -594,13 +601,11 @@ namespace lvl
             for (int x = selectA.x; x <= selectB.x; x ++)
                 for (int y = selectA.y; y <= selectB.y; y ++)
                     copy[x - selectA.x, y - selectA.y] = (lvlEditor.underGrid[x, y], new (lvlEditor.grid[x, y]));
-
-            copy = lvlEditor.underGrid.ToIEnumerableId().Select(x => (x.x, new Dictionary<int, Tile>(lvlEditor.grid[x.i.x, x.i.y]))).ToArray2D(lvlEditor.grid.GetLength(0));
         }
 
         public void Paste()
         {
-            if (!Selected || copy is null || selectB.x - selectA.x != copy.GetLength(0) || selectB.y - selectA.y != copy.GetLength(1))
+            if (!Selected || copy is null || selectB.x - selectA.x + 1 != copy.GetLength(0) || selectB.y - selectA.y + 1 != copy.GetLength(1))
                 return;
 
             foreach (Vector2Int v in copy.GetAllIndices())

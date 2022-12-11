@@ -42,7 +42,8 @@ namespace portalBan
         public Map()
         {
             _floors = new List<string>();
-            Root = new Area("", (0, 0).v(), (19, 19).v(), 0, new Tile(new Face(true, true, true, false, new Portal(0)), false), new());
+            Root = new Area("", (0, 0).v(), (19, 19).v(), 0, new Tile(new Face(true, true, true, false, new Portal(0)), false), 
+            new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}});
         }
 
         private Floor setCurrent(Floor current, Floor? under)
