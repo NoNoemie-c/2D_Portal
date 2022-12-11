@@ -389,7 +389,7 @@ namespace lvl
                         }
                         else
                         {
-                            if (lvlEditor.grid[pos.x, pos.y].Count == 0 || lvlEditor.grid[pos.x, pos.y][0] != new Tile(next))
+                            if (lvlEditor.grid[pos.x, pos.y].Count == 0 || !Tile.PropertiesEqual(lvlEditor.grid[pos.x, pos.y][0], new Tile(next)))
                                 lvlEditor.PlaceTile(pos, new Tile(next, nextIsPlayer));
                         }
                     }

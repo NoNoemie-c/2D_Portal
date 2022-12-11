@@ -11,6 +11,8 @@ namespace portalBan
     {
         public Dictionary<Vector2Int, Face> faces;
         public bool isPlayer;
+        public int ID;
+        public static int LastID;
     
         public Tile(string s) 
         {
@@ -18,9 +20,11 @@ namespace portalBan
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();
+            int closingParenthesisIndex = s.IndexOf(')', ('{', '}'));
+            ID = int.Parse(s[2..closingParenthesisIndex]);
 
             faces = new Dictionary<Vector2Int, Face>();
-            string[] facesTxt = s[2..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
+            string[] facesTxt = s[(closingParenthesisIndex + 2)..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (facesTxt.Length == 1)
                 for (int i = 0; i < 4; i++)
                     faces.Add(meta.Directions[i], new Face(facesTxt[0]));
@@ -28,8 +32,10 @@ namespace portalBan
                 for (int i = 0; i < 4; i++)
                     faces.Add(meta.Directions[i], new Face(facesTxt[i]));
         }
-        public Tile(bool isPlayer, Dictionary<Vector2Int, Face> faces) 
+        public Tile(bool isPlayer, Dictionary<Vector2Int, Face> faces, int ID = -1) 
         {
+            this.ID = ID < 0? LastID ++ : ID;
+
             this.isPlayer = isPlayer;
             if (faces == null) 
             {
@@ -41,8 +47,10 @@ namespace portalBan
             else
                 this.faces = new Dictionary<Vector2Int, Face>(faces);
         }
-        public Tile(Face f, bool isPlayer = false) 
+        public Tile(Face f, bool isPlayer = false, int ID = -1) 
         {
+            this.ID = ID < 0? LastID ++ : ID;
+
             this.isPlayer = isPlayer;
 
             faces = new Dictionary<Vector2Int, Face>();
@@ -86,12 +94,10 @@ namespace portalBan
 
         public void Compile(StringBuilder sb)  
         {
-            if (this == new Tile(false, null))
-                return;
-
             sb.Append(isPlayer? "1" : "0");
-
-            sb.Append("{");
+            sb.Append("(");
+            sb.Append(ID);
+            sb.Append("){");
             if (faces.Values.Distinct().Count() == 1)
                 faces.Values.First().Compile(sb);
             else 
@@ -104,17 +110,18 @@ namespace portalBan
         }
 
         public static bool operator ==(Tile left, Tile right) =>
-            left.isPlayer == right.isPlayer && 
-            ((left.faces == null && right.faces == null) || 
-            (left.faces != null && right.faces != null && new Dictionary<Vector2Int, Face>(left.faces) == new Dictionary<Vector2Int, Face>(right.faces)));
+            left.ID == right.ID;
 
         public static bool operator !=(Tile left, Tile right) =>
-            !(left == right);
+            left.ID != right.ID;
 
         public override bool Equals(object obj) =>
             base.Equals(obj);
 
         public override int GetHashCode() =>
-            base.GetHashCode();  
+            base.GetHashCode();
+
+        public static bool PropertiesEqual(Tile a, Tile b) =>
+            a.isPlayer == b.isPlayer && (IEnumerable<KeyValuePair<int, Face>>) a.faces == b.faces;
     }
 }

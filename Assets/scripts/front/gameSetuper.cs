@@ -45,7 +45,14 @@ namespace portalBan
             Main.bullet = renderManager.Shoot;
             Main.Enter += a => 
             {
-                Main.map.Update(new Floor(new Level(Main.grid, Main.underGrid), new(Main.map.currentFloor.Value.areas)).ToString()); 
+                Main.map.Update(new Floor(new Level(
+                        Main.grid.ToIEnumerable()
+                            .Select(x => x
+                                .Where(x => x.Value.ID < 100_000)
+                                .ToDictionary())
+                            .ToArray2D(Main.grid.GetLength(0))
+                        , Main.underGrid), 
+                    new(Main.map.currentFloor.Value.areas)).ToString()); 
                 Next(Main.map.Next(), a);
             };
 
@@ -65,16 +72,26 @@ namespace portalBan
             Main.stack = new List<(Dictionary<int, Tile>[,], List<Portal>, List<Movement>)>();
 
             Main.portals = new (area.portals);
-            Main.grid = floor.level.GetObjs(area);
-            // spawn rewards
-
+            Main.grid = floor.level.GetObjs(area); 
             Main.underGrid = floor.level.GetUnder(area);
+
+            // spawn rewards (rember to not save rewards (or dont respawn them ?))
+            Main.grid = Main.grid.ToIEnumerable()
+                .Zip(Main.underGrid.ToIEnumerable(), (a, b) => 
+                    b.lvlId > 0? 
+                        Main.map.currentFloor.Value.areas[b.lvlId].Map(x => 
+                            x.completed == x.total? 
+                                new Dictionary<int, Tile>{{0, x.reward.Do(x => x.ID = 100_000 + b.lvlId)}} : 
+                                a) : 
+                        a)
+                .ToArray2D(Main.grid.GetLength(0));
+
             Main.area = area;
 
             Main.equiped = new List<Portal>();
             Main.selectedPortal = 0;
 
-            Main.DontShow = new List<(Vector2Int, Vector2Int)>(); 
+            Main.DontShow = new List<(Vector2Int, Vector2Int)>();
             Main.cancelBullets = new List<Action>();
 
             Main.prevSatisfied = new List<Vector2Int>();

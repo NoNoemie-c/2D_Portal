@@ -815,7 +815,7 @@ namespace portalBan
 
         public static void OnEnter() 
         {
-            int id = GetPlayers().Select(x => getU(x.V2()).lvlId).Where(x => x > 0).DefaultIfEmpty(0).First();
+            int id = GetPlayers().Select(x => getU(x.V2()).lvlId).Where(x => x > 0).DefaultIfEmpty(0).Single();
 
             Debug.Log(map.currentFloor);
 
