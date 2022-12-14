@@ -74,8 +74,7 @@ namespace portalBan
             Main.portals = new (area.portals);
             Main.grid = floor.level.GetObjs(area); 
             Main.underGrid = floor.level.GetUnder(area);
-
-            // spawn rewards (rember to not save rewards (or dont respawn them ?))
+            
             Main.grid = Main.grid.ToIEnumerable()
                 .Zip(Main.underGrid.ToIEnumerable(), (a, b) => 
                     b.lvlId > 0? 

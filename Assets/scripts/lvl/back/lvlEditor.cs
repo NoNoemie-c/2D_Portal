@@ -63,9 +63,6 @@ namespace lvl
 
             recursion.Add((CurrentArea, new Vector2Int[]{}));
 
-            renderManager.Setup(grid, underGrid, true);
-            renderManager.RenderEditor(grid, underGrid);
-
             DrawAreas();
 
             OnEnter.Invoke(floor); 
@@ -147,8 +144,10 @@ namespace lvl
             }
             UpdateFloor();
 
-            renderManager.Setup(grid, underGrid, true);
-            renderManager.RenderEditor(grid, underGrid);
+            CurrentArea = area;
+            CurrentAreaId = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
+            
+            OnEnter.Invoke(new Floor(level, new()));
 
             DrawAreas();
         }
@@ -218,7 +217,7 @@ namespace lvl
             DrawAreas();
         }
 
-        internal static void RemoveLevel(Vector2Int pos)
+        public static void RemoveLevel(Vector2Int pos)
         {
             underGrid[pos.x, pos.y].lvlId = -1;
 

@@ -176,6 +176,9 @@ namespace lvl
 
                 count ++;
             }
+
+            renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, true);
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
         
         public void DrawAreas(Nullable<(Area, Vector2Int[])> Prev, (Area, Vector2Int[])[] current, (Area, Vector2Int[])[] next)
@@ -353,8 +356,6 @@ namespace lvl
 
                     insertLvlDropDown.value = 0;
                 }
-
-                
 
                 return;
             }
