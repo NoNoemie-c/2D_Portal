@@ -12,7 +12,7 @@ namespace portalBan
         public static Dictionary<int, PortalType> portals;
 
         public static Dictionary<int, Tile>[,] grid;
-        public static List<(Dictionary<int, Tile>[,], List<Portal>, List<Movement>)> stack;
+        public static List<(Dictionary<int, Tile>[,], Portal[], Movement[])> stack;
         public static int stackPos;
         public static UnderTile[,] underGrid; 
 
@@ -643,7 +643,7 @@ namespace portalBan
             if (stackPos < stack.Count)
                 stack.RemoveRange(stackPos, stack.Count - stackPos);
 
-            stack.Add((grid.clone(), new List<Portal>(equiped), new List<Movement>(moves)));
+            stack.Add((grid.clone(), equiped.ToArray(), moves.ToArray()));
         }
 
         public static void undo() 

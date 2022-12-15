@@ -25,18 +25,21 @@ namespace portalBan
             }
         }
 
-        public static Graph Gen(Dictionary<int, PortalType> p, float radius, float arrowDist)
+        public static Graph Gen(Dictionary<int, PortalType> p, float radius, float arrowDist, float arrowNodeDist)
         {
             float idToInter(int x) =>
                 ((float) x) / p.Count * 2 * Mathf.PI;
+            Vector2 unitCircle(float theta) =>
+                (Mathf.Cos(theta), Mathf.Sin(theta)).v();
+
             Dictionary<int, Vector2> portalPoses = p.Keys // gen that by turning it into a tree ? (root is arbitrary) possibly regular polygon
-                .Select(x => (x, (Mathf.Cos(idToInter(x)), Mathf.Sin(idToInter(x))).v() * radius))
+                .Select(x => (x, unitCircle(idToInter(x)) * radius))
                 .ToDictionary(x => x.Item1, x => x.Item2);
 
-            return new Graph(portalPoses, GenArrows(p, portalPoses, arrowDist));
+            return new Graph(portalPoses, GenArrows(p, portalPoses, arrowDist, arrowNodeDist));
         }
 
-        public static ((Vector2 A, Vector2 B), ArrowType)[] GenArrows(Dictionary<int, PortalType> p, Dictionary<int, Vector2> portalPoses, float arrowDist) 
+        public static ((Vector2 A, Vector2 B), ArrowType)[] GenArrows(Dictionary<int, PortalType> p, Dictionary<int, Vector2> portalPoses, float arrowDist, float arrowNodeDist) 
         {
             Dictionary<int, (int end, ArrowType type)> links = 
                 p.Where(x => x.Value.simpleEnter != 0).Select(x => (x.Key, (x.Value.simpleEnter, ArrowType.Simple))).Concat(
@@ -61,10 +64,11 @@ namespace portalBan
             return output.Select(x => {
                 int count = arrowGroupsCount[Min(x.Item1)];
 
-                Vector2 v = x.v.A.Rotate(90) * ((arrowGroups.First(y => y.Key == Min(x.Item1))
-                .FindIndex(y => y == x) - count / 2f) / count);
+                Vector2 v = x.v.A.Rotate(90) * arrowDist * ((arrowGroups.First(y => y.Key == Min(x.Item1))
+                    .FindIndex(y => y == x) - count / 2f) / count);
 
-                return ((x.v.A + v, x.v.B + v), x.type);
+                return ((x.v.A + v + (x.v.B - x.v.A).normalized * arrowNodeDist, 
+                         x.v.B + v + (x.v.A - x.v.B).normalized * arrowNodeDist), x.type);
             }).ToArray();
         }
     }

@@ -69,9 +69,10 @@ namespace portalBan
 
         public static void Next(Floor floor, Area area, bool render = true) 
         {
-            Main.stack = new List<(Dictionary<int, Tile>[,], List<Portal>, List<Movement>)>();
+            Main.stack = new ();
 
             Main.portals = new (area.portals);
+            PortalGraphGraphic.Instance.Draw(Main.portals);
             Main.grid = floor.level.GetObjs(area); 
             Main.underGrid = floor.level.GetUnder(area);
             

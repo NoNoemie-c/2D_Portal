@@ -177,6 +177,8 @@ namespace lvl
                 count ++;
             }
 
+            PortalGraphGraphic.Instance.Draw(Main.portals);
+
             renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, true);
             renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
         }
