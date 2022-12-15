@@ -35,7 +35,9 @@ public class PortalGraphGraphic : MonoBehaviour
         {
             var a = Instantiate(PortalGraphEdgePrefab, (0, 0, 0).v(), Quaternion.identity, transform).GetComponent<LinearArrowGraphic>();
             a.transform.localPosition = (0, 0, 0).v();
-            (a.controlPointA, a.controlPointB) = edge.Item1;
+            var (A, B) = edge.Item1;
+            a.controlPointA = A;
+            a.controlPointB = B + (A - B).normalized * arrowThickness * a.headMultiplier * 2;
             a.drawType = arrowType2DrawType(edge.Item2); 
             a.thickness = arrowThickness;
         }

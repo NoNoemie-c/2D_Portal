@@ -959,7 +959,7 @@ MonoBehaviour:
   arrowThickness: 6
   arrowDist: 0.4
   radius: 100
-  arrowNodeDist: 70
+  arrowNodeDist: 45
 --- !u!1 &277676861
 GameObject:
   m_ObjectHideFlags: 0
