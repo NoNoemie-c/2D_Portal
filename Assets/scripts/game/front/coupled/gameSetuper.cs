@@ -94,7 +94,7 @@ namespace portalBan
             Main.DontShow = new List<(Vector2Int, Vector2Int)>();
             Main.cancelBullets = new List<Action>();
 
-            Main.prevSatisfied = new List<Vector2Int>();
+            Main.prevSatisfied = new Vector2Int[0];
 
             Main.moves = new List<Movement>();
 

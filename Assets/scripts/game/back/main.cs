@@ -26,7 +26,7 @@ namespace portalBan
 
         public static Action Win;
 
-        public static List<Vector2Int> prevSatisfied;
+        public static Vector2Int[] prevSatisfied;
 
         public static List<Movement> moves;
 
@@ -891,10 +891,10 @@ namespace portalBan
 
         public static bool winning() 
         {
-            bool b = true;
+            bool allSatisfied = true;
             playerGoalFlash = true;
 
-            List<Vector2Int> satisfied = new List<Vector2Int>();
+            List<Vector2Int> satisfied = new();
 
             for (int x = 0; x < grid.GetLength(0); x++)
                 for (int y = 0; y < grid.GetLength(1); y ++)
@@ -902,7 +902,7 @@ namespace portalBan
                     {
                         if (!underGrid[x, y].IsSatisfied(grid[x, y].Values.ToArray())) 
                         {
-                            b = false;
+                            allSatisfied = false;
 
                             if (underGrid[x, y].IsGoal)
                                 playerGoalFlash = false;
@@ -911,20 +911,14 @@ namespace portalBan
                             satisfied.Add((x, y).v());
                     }
             
-            if (!b) 
-            {
-                bool onlyPlayer = satisfied.All(v => underGrid[v.x, v.y].IsSatisfied(getT(v).Values.ToArray()));
-                {
-                    if (!onlyPlayer)
-                        SoundManager.play("goal");
-                    else
-                        ;//SoundManager.play("playerGoalIfOnlySatisfied");
-                }
-            }
+            if (!allSatisfied) 
+                foreach (var v in satisfied)
+                    if(!prevSatisfied.Contains(v))
+                        SoundManager.play(underGrid[v.x, v.y].IsPlayerGoal? "playerGoal" : "goal");
                         
-            prevSatisfied = new List<Vector2Int>(satisfied);
+            prevSatisfied = satisfied.ToArray();
 
-            return b;
+            return allSatisfied;
         }
     #endregion utility
     }
