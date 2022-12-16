@@ -73,7 +73,7 @@ namespace portalBan
 
         public Dictionary<int, Tile>[,] GetObjs(Area area)
         {
-            Dictionary<int, Tile>[,] result = new Dictionary<int, Tile>[area.Max.x - area.Min.x + 1, area.Max.y - area.Min.y + 1];
+            Dictionary<int, Tile>[,] result = new Dictionary<int, Tile>[area.Max.x - area.Min.x, area.Max.y - area.Min.y];
 
             for (int x = 0; x < area.Max.x - area.Min.x; x++)
                 for (int y = 0; y < area.Max.y - area.Min.y; y++)
@@ -84,10 +84,10 @@ namespace portalBan
 
         public UnderTile[,] GetUnder(Area area)
         {
-            UnderTile[,] result = new UnderTile[area.Max.x - area.Min.x + 1, area.Max.y - area.Min.y + 1];
+            UnderTile[,] result = new UnderTile[area.Max.x - area.Min.x, area.Max.y - area.Min.y];
 
-            for (int x = 0; x <= area.Max.x - area.Min.x; x++)
-                for (int y = 0; y <= area.Max.y - area.Min.y; y++)
+            for (int x = 0; x < area.Max.x - area.Min.x; x++)
+                for (int y = 0; y < area.Max.y - area.Min.y; y++)
                     result[x, y] = under[x + area.Min.x, y + area.Min.y];
 
             return result;
