@@ -136,10 +136,13 @@ namespace lvl
 
             Next(pos);
 
-            foreach (Vector2Int v in level.objs.GetAllIndices())
+            var objs = level.GetObjs(area);
+            var under = level.GetUnder(area);
+
+            foreach (Vector2Int v in objs.GetAllIndices())
             {
-                PlaceUnderTileNoSaving(pos + v, level.under[v.x, v.y]);
-                foreach (var t in level.objs[v.x, v.y].Values)
+                PlaceUnderTileNoSaving(pos + v, under[v.x, v.y]);
+                foreach (var t in objs[v.x, v.y].Values)
                     PlaceTileNoSaving(pos + v, t);
             }
             UpdateFloor();

@@ -37,12 +37,12 @@ namespace portalBan
                 throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
             }
            
-            _floors = S.Skip(1).Select(x => x[1..^1]).ToList();
+            _floors = S.Skip(1).ToList();
         }
         public Map()
         {
             _floors = new List<string>();
-            Root = new Area("", (0, 0).v(), (19, 19).v(), 0, new Tile(new Face(true, true, true, false, new Portal(0)), false), 
+            Root = new Area("", (0, 0).v(), (20, 20).v(), 0, new Tile(new Face(true, true, true, false, new Portal(0)), false), 
             new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}});
         }
 

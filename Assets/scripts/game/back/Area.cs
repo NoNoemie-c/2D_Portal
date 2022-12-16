@@ -16,7 +16,7 @@ namespace portalBan
         public Tile reward;
 
         public static Area New => 
-            new Area("", (0, 0).v(), (19, 19).v(), 0,
+            new Area("", (0, 0).v(), (20, 20).v(), 0,
                 new Tile(new Face(true, true, true, false, new Portal(0)), false), 
                 new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
             );

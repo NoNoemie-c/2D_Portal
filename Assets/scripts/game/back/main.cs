@@ -918,7 +918,7 @@ namespace portalBan
                     if (!onlyPlayer)
                         SoundManager.play("goal");
                     else
-                        SoundManager.play("playerGoalIfOnlySatisfied");
+                        ;//SoundManager.play("playerGoalIfOnlySatisfied");
                 }
             }
                         
