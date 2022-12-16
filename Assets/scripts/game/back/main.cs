@@ -180,6 +180,8 @@ namespace portalBan
 
                 public Wrapper<dependency> validator;
 
+                private List<string> soundQueue = new List<string>();
+
                 private List<Movement> anims;
 
                 #region utility
@@ -214,7 +216,7 @@ namespace portalBan
                                     yield return Movement.Simple((x, y, t.Key).v(), v);
                 }
 
-                private void Enter(Wrapper<dependency> prev, Movement m, out Wrapper<dependency> d) 
+                private void Enter(Wrapper<dependency> prev, Movement m, string sfx, out Wrapper<dependency> d) 
                 {
                     d = new(new andDependency(m));
                     
@@ -222,6 +224,8 @@ namespace portalBan
                         return;
 
                     var next = default(Wrapper<dependency>);
+
+                    soundQueue.Add(sfx);
                     
                     possibility other = new possibility(); // note : slide only covers 1 stacks
                     other.tempGrid = this.tempGrid.clone();
@@ -247,72 +251,91 @@ namespace portalBan
                     };
                     other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => getAllLeaves(x)).Aggregate((a, b) => a.Concat(b)).ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
+                    other.soundQueue = new(soundQueue);
+                    other.soundQueue.Add("slide");
 
                     ExpandTree(this, other); // slide
                 }
                 #endregion utility
 
-                private bool MoveTo(Wrapper<dependency> dep, out Wrapper<dependency> output) 
+                private bool MoveTo(Wrapper<dependency> dep, out Wrapper<dependency> output)
                 {
                     Movement m = dep.content.move;
-                    output = new Wrapper<dependency>(dep.content); 
+                    output = new Wrapper<dependency>(dep.content);
 
                     if (!tempGrid.validId(m.end.next.pos.V2()))
-                        goto invalid;  
+                        goto invalid;
 
                     Debug.Log($"MoveTo on {m}");
-                        
-                    if (m.end.dir == (0, 0).v()) 
+
+                    if (m.end.dir == (0, 0).v())
                     {
-                        if (getTList(m.end.pos.V2()).Count == 0) 
-                            return true;
-                        
+                        if (getTList(m.end.pos.V2()).Count == 0)
+                            // under exit, so try pulling thru portal
+                            goto pullThenTrue;
+
+                        // blocked under exit
                         goto invalid;
                     }
-                    Tile startTile = getT(m.start.pos);
-                        
-                    Dictionary<int, Tile> nextTiles = getTList(m.end.next.pos.V2());
 
-                    if (nextTiles.Count == 0 || startTile.faces[m.start.dir].IsEnterable)
+                    Tile startTile = getT(m.start.pos);
+                    var nextTiles = getTList(m.end.next.pos.V2());
+                    Dictionary<int, Face> f = AllFacesInDir(m, nextTiles);
+
+                    if (nextTiles.Count == 0 || startTile.faces[m.start.dir].IsEnterable || f.All(f1 => f1.Value.IsEnterable))
                         // pull
                         goto pullThenTrue;
-
-                    Dictionary<int, Face> f = nextTiles.Select(x => new KeyValuePair<int, Face>(x.Key, x.Value.faces[-m.end.dir])).ToDictionary();
-
-                    if (f.All(f0 => f0.Value.IsPushable)) 
+                    
+                    if (f.All(f0 => f0.Value.IsPushable))
                     {
                         // push
                         for (int i = 0; i < nextTiles.Count; i++)
-                            output.content.conditions.Add(new(new andDependency(Movement.Simple((m.end.next.pos.x, m.end.next.pos.y, i).v(), m.end.dir))));
+                        {
+                            output.content.conditions.Add(
+                                new(new andDependency(Movement.Simple((m.end.next.pos.x, m.end.next.pos.y, i).v(), m.end.dir))));
 
+                            soundQueue.Add("push");
+                        }
+                            
                         // pull
                         goto pullThenTrue;
                     }
 
-                    if (!f.All(f1 => f1.Value.IsEnterable))
-                        // blocked
-                        goto invalid;
+                    // total failure -> blocked
+                    goto invalid;
 
-                    // pull
-                    goto pullThenTrue;
-
-                    invalid : 
+                    invalid:
                         output.content.conditions.Add(new(new invalidMove()));
 
                         Debug.Log($"MoveTo failed : {output}");
 
+                        soundQueue.Add("blocked");
+
                         return false;
 
-                    pullThenTrue :
+                    pullThenTrue:
                         Debug.Log($"MoveTo worked : {output}");
 
+                        if (getT(m.start.pos).isPlayer)
+                            soundQueue.Add("move");
+
                         if (tempGrid.validId(m.start.prev.pos.V2()))
-                            foreach (int i in getTList(m.start.prev.pos.V2()).Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key)) {
-                                Wrapper<dependency> w = new (new andDependency(Movement.Simple((m.prev.start.pos.x, m.prev.start.pos.y, i).v(), m.start.prev.dir), new List<Wrapper<dependency>>{output}).Do(x => x.implied = true));
-                                rootMoves.Add(w);
+                            foreach (int i in getTList(m.start.prev.pos.V2()).Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key))
+                            {
+                                rootMoves.Add(new(new andDependency(
+                                        Movement.Simple((m.prev.start.pos.x, m.prev.start.pos.y, i).v(), m.start.prev.dir), 
+                                        new List<Wrapper<dependency>> { output }
+                                    ).Do(x => x.implied = true)));
+
+                                soundQueue.Add("pull");
                             }
 
                         return true;
+                }
+
+                private static Dictionary<int, Face> AllFacesInDir(Movement m, Dictionary<int, Tile> nextTiles)
+                {
+                    return nextTiles.Select(x => new KeyValuePair<int, Face>(x.Key, x.Value.faces[-m.end.dir])).ToDictionary();
                 }
 
                 private Wrapper<dependency> checkForPortal(Wrapper<dependency> dep) // doesn't properly work when multiple protal at once (i have no idea whta this comment refers to lol)
@@ -356,6 +379,8 @@ namespace portalBan
                         };
                         other.moves = other.rootMoves.Where(x => x.content.isValid()).Select(x => getAllLeaves(x)).Aggregate((a, b) => a.Concat(b)).ToList();// moves are the valid() leaves of rootMoves
                         other.validator = next;
+                        other.soundQueue = new(soundQueue);
+                        other.soundQueue.Add("blockedPOrtal");
 
                         ExpandTree(this, other); // complete portal failure
                     } 
@@ -371,7 +396,7 @@ namespace portalBan
 
                             foreach (Movement M in GetAll(portals[F.CurrentPortal.type].Enter())) 
                             {
-                                Enter(dep, m.start & M.end, out Wrapper<dependency> d);
+                                Enter(dep, m.start & M.end, "enter", out Wrapper<dependency> d);
                                 D.Add(d);
                             }
                                     
@@ -397,7 +422,7 @@ namespace portalBan
 
                         foreach (Movement M in GetAll(portals[face.CurrentPortal.type].Enter())) 
                         {
-                            Enter(dep, -m.start.next & M.end, out Wrapper<dependency> d);
+                            Enter(dep, -m.start.next & M.end, "eat", out Wrapper<dependency> d);
                             D.Add(d);
                         }
                                 
@@ -414,17 +439,18 @@ namespace portalBan
                     return dep;
                 }
 
-                public bool Try() 
+                public bool Try(out string[] sounds) 
                 {
-                    anims = new List<Movement>();
+                    anims = new();
 
                     moves.PrintAll();
+                    sounds = new string[0];
 
                     moves = moves.Where(move => 
                     {
-                        Wrapper<dependency> w;
+                        Wrapper<dependency> w = moves.Find(x => x.content.move != move.content.move && x.content.move.start.pos.V2() == move.content.move.end.next.pos.V2());
 
-                        if ((w = moves.Find(x => x.content.move != move.content.move && x.content.move.start.pos.V2() == move.content.move.end.next.pos.V2())) is not null)
+                        if (w is not null)
                         {
                             move.content.conditions.Add(w);
 
@@ -571,6 +597,7 @@ namespace portalBan
                         moveT(move, true);
 
                     grid = tempGrid;
+                    sounds = soundQueue.ToArray();
                     MoveResolver.anims = anims;
 
                     return validator.content.isValid();
@@ -583,7 +610,7 @@ namespace portalBan
                 current = current.Append(false).ToArray();
             }
 
-            public static bool Try(List<Movement> m, out List<Movement> Anims, ref Dictionary<int, Tile>[,] newGrid) 
+            public static bool Try(List<Movement> m, out List<Movement> Anims, ref Dictionary<int, Tile>[,] newGrid, out string[] sounds) 
             {
                 Anims = null;
 
@@ -601,6 +628,8 @@ namespace portalBan
 
                 Dictionary<int, Tile>[,] nGrid = newGrid.clone();
 
+                string[] soundsCopy;
+
                 bool Do() 
                 {
                     grid = nGrid;
@@ -608,7 +637,7 @@ namespace portalBan
 
                     Debug.Log("current before : " + current.Select(x => x? "1" : "0").DefaultIfEmpty("").Aggregate());
 
-                    if (possibilities[current].content.Try())
+                    if (possibilities[current].content.Try(out soundsCopy))
                         return true;
 
                     Debug.Log("current after : " + current.Select(x => x? "1" : "0").DefaultIfEmpty("").Aggregate());
@@ -627,6 +656,8 @@ namespace portalBan
                 bool b = Do();
 
                 possibilities = null;
+
+                sounds = soundsCopy;
 
                 Anims = anims;
                 newGrid = grid;
@@ -781,7 +812,7 @@ namespace portalBan
 
             Dictionary<int, Tile>[,] newGrid = grid.clone();
 
-            if (!MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid))
+            if (!MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds))
                 return;
 
             grid = newGrid;
@@ -802,6 +833,9 @@ namespace portalBan
                     SoundManager.play("pickup");
                 }
             }
+
+            foreach (var s in sounds)
+                SoundManager.play(s);
             
             pushStack();
             
@@ -913,7 +947,7 @@ namespace portalBan
             
             if (!allSatisfied) 
                 foreach (var v in satisfied)
-                    if(!prevSatisfied.Contains(v))
+                    if (!prevSatisfied.Contains(v))
                         SoundManager.play(underGrid[v.x, v.y].IsPlayerGoal? "playerGoal" : "goal");
                         
             prevSatisfied = satisfied.ToArray();
