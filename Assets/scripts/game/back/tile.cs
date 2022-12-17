@@ -27,10 +27,10 @@ namespace portalBan
             string[] facesTxt = s[(closingParenthesisIndex + 2)..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (facesTxt.Length == 1)
                 for (int i = 0; i < 4; i++)
-                    faces.Add(meta.Directions[i], new Face(facesTxt[0]));
+                    faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[0]));
             else
                 for (int i = 0; i < 4; i++)
-                    faces.Add(meta.Directions[i], new Face(facesTxt[i]));
+                    faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[i]));
         }
         public Tile(bool isPlayer, Dictionary<Vector2Int, Face> faces, int ID = -1) 
         {
@@ -42,7 +42,7 @@ namespace portalBan
                 this.faces = new Dictionary<Vector2Int, Face>();
 
                 for (int i = 0; i < 4; i++)
-                    this.faces.Add(meta.Directions[i], Face.New);
+                    this.faces.Add(UnityExtensions.Directions[i], Face.New);
             } 
             else
                 this.faces = new Dictionary<Vector2Int, Face>(faces);
@@ -55,7 +55,7 @@ namespace portalBan
 
             faces = new Dictionary<Vector2Int, Face>();
             for (int i = 0; i < 4; i++)
-                faces.Add(meta.Directions[i], f);
+                faces.Add(UnityExtensions.Directions[i], f);
         }
 
         public bool hasPortal(Portal p) 
@@ -87,7 +87,7 @@ namespace portalBan
             Tile t = new Tile(Face.New, isPlayer);
 
             for (int i = 0; i < faces.Count; i++)
-                t.faces[Vector2Int.RoundToInt(meta.Directions[i].V2().Rotate(f))] = faces[meta.Directions[i]];
+                t.faces[Vector2Int.RoundToInt(UnityExtensions.Directions[i].V2().Rotate(f))] = faces[UnityExtensions.Directions[i]];
 
             return t;
         }

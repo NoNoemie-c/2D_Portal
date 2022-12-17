@@ -1,0 +1,162 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+public static class UnityExtensions
+{
+    #region v
+    public static Vector2Int[] Directions = {(0, 1).v(), (1, 0).v(), (0, -1).v(), (-1, 0).v()};
+
+    public static Vector3 V3(this Vector2 v) => 
+        new Vector3(v.x, v.y, 0);
+    public static Vector3Int V3(this Vector2Int v) => 
+        new Vector3Int(v.x, v.y, 0);
+
+    public static Vector2 V2(this Vector3 v) => 
+        new Vector2(v.x, v.y); 
+    public static Vector2 V2(this Vector2Int v) => 
+        new Vector2(v.x, v.y);
+    public static Vector2Int V2(this Vector3Int v) => 
+        new Vector2Int(v.x, v.y);
+
+    public static Vector2Int v(this (int, int) t) => new Vector2Int(t.Item1, t.Item2);
+
+    public static Vector3Int v(this (int, int, int) t) => new Vector3Int(t.Item1, t.Item2, t.Item3);
+
+    public static Vector2 toAll(this Vector2 v, Func<float, float> a) =>
+        (a.Invoke(v.x), a.Invoke(v.y)).v();
+
+    public static Vector2 Rotate(this Vector2 v, float degrees) =>
+        Quaternion.Euler(0, 0, degrees) * v;
+
+    public static Vector2 v(this (float, float) t) => new Vector2(t.Item1, t.Item2);
+
+    public static Vector3 v(this (int, float, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
+
+    public static Vector3 v(this (float, int, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
+    public static Vector3 v(this (float, float, int) t) => new Vector3(t.Item1, t.Item2, t.Item3);
+
+    public static Vector2 v(this (int, float) t) => new Vector2(t.Item1, t.Item2);
+
+    public static Vector3 v(this (int, int, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
+
+    public static Vector3 v(this (float, float, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
+
+    public static Vector2Int closestOrthogonal(this Vector2 v) =>
+        Vector2Int.RoundToInt((Mathf.Abs(v.x) > Mathf.Abs(v.y)? Mathf.Sign(v.x) : 0, Mathf.Abs(v.y) > Mathf.Abs(v.x)? Mathf.Sign(v.y) : 0).v());
+
+    public static Vector2 Sum(this IEnumerable<Vector2> x) =>
+        x.DefaultIfEmpty((0, 0).v()).Aggregate((a, b) => a + b);
+
+    public static Vector2 bezier(this IEnumerable<Vector2> pts, float t) 
+    {  
+        int order = pts.Count()-1, orderFactorial = order.factorial();
+        float remainder = 1 - t;
+        float OrderChoose(int index) =>
+            orderFactorial / (index.factorial() * (order - index).factorial());
+        float Blend(int index) =>
+            remainder.ToThe(order - index) * t.ToThe(index) * OrderChoose(index);
+
+        return pts.Select((x, i) => x * Blend(i)).Sum();
+    }
+    #endregion v
+
+    public static string[] alphanumeric = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"};
+    public static string ToBase(this Color c, int Base, bool ignoreAlpha = false) 
+    {
+        StringBuilder sb = new StringBuilder();  
+
+        string s(int lol) =>
+            alphanumeric[lol % Base];
+
+        void col(float x)
+        {
+            sb.Append(s(Mathf.FloorToInt(x / 16)));
+            sb.Append(s((int) x));
+        }
+
+        col(c.r * 255);
+        col(c.g * 255);
+        col(c.b * 255);
+        
+        if (ignoreAlpha)
+            sb.Append("ff");
+        else
+            col(c.a * 255);
+
+        return sb.ToString();
+    }
+    public static Color ToColor(this string s) 
+    {
+        float[] f = new float[4];
+
+        for (int i = 0; i < f.Length; i++) 
+        {
+            string S = s.Substring(i * 2, 2).ToLower();
+            f[i] = (16 * Array.IndexOf(alphanumeric, S[0].ToString()) + Array.IndexOf(alphanumeric, S[1].ToString())) / 255f;
+        }
+
+        return new Color(f[0], f[1], f[2], f[3]);
+    }
+
+    public static float growth(this AnimationCurve anim, float time, float dir = .02f) 
+    {
+        if (time - dir < 0)
+            return anim.Evaluate(time);
+
+        return anim.Evaluate(time) - anim.Evaluate(time - dir);
+    }
+
+    public static Transform[] GetChildren(this Transform t) 
+    {
+        List<Transform> children = new List<Transform>();
+
+        foreach (int i in ..t.childCount)
+            children.Add(t);
+
+        return children.ToArray();
+    }
+
+    public static void SetActiveSelf(this GameObject g, bool b) 
+    {
+        List<bool> previousActive = new List<bool>();
+        List<Transform> list = g.transform.GetChildren().ToList();
+        foreach (Transform t in list)
+            previousActive.Add(t.gameObject.activeSelf);
+            
+        g.SetActive(b);
+
+        for (int i = 0; i < list.Count; i ++)
+            list[i].gameObject.SetActive(!b);
+    }
+
+    public static void DestroyChildren(this Transform transform)
+    {
+        for (int i = 0; i < transform.childCount; i ++)
+            GameObject.Destroy(transform.GetChild(i).gameObject);
+    }
+
+    public static IEnumerable<Vector2Int> GetAllIndices<T>(this T[,] array) =>
+        Enumerable.Range(0, array.GetLength(0)).SelectMany(x => Enumerable.Range(0, array.GetLength(1)).Select(y => new Vector2Int(x, y)));
+
+    public static bool validId<T>(this T[,] array, Vector2Int id) =>
+        id.x > -1 && id.y > -1 && id.x < array.GetLength(0) && id.y < array.GetLength(1);
+
+    public static IEnumerable<(Vector2Int i, T x)> ToIEnumerableId<T>(this T[,] a) 
+    {
+        for (int x = 0; x < a.GetLength(0); x++)
+            for (int y = 0; y < a.GetLength(1); y++)
+                yield return ((x, y).v(), a[x, y]);
+    }
+
+    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L) =>
+        L.Foreach(X => Debug.Log(X));
+
+    public static T Print<T>(this T L) =>
+        L.Do(X => Debug.Log(X));
+    public static T Print<T>(this T L, Func<T, string> messageSelector) =>
+        L.Do(X => Debug.Log(messageSelector(X)));
+
+}

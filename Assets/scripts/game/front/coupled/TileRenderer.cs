@@ -37,7 +37,7 @@ public class TileRenderer : MonoBehaviour
         
         string[] str = {"01", "10", "0-1", "-10"};
         for (int i = 0; i < 4; i++)
-            getObjs(meta.Directions[i], transform.Find(str[i]));
+            getObjs(UnityExtensions.Directions[i], transform.Find(str[i]));
 
         if (transform.Find("all") == null)
             throw new ArgumentNullException("Invalid t");
@@ -106,7 +106,7 @@ public class TileRenderer : MonoBehaviour
         else
             objs[(0, 0).v()].pullable.enabled = false;
 
-        foreach (Vector2Int v in meta.Directions) 
+        foreach (Vector2Int v in UnityExtensions.Directions) 
         {
             if (!allSameEnterability)
                 objs[v].portalable.enabled = !t.faces[v].IsEnterable;
@@ -149,7 +149,7 @@ public class TileRenderer : MonoBehaviour
 
         objs[(0, 0).v()].portalable.enabled = objs[(0, 0).v()].pushable.enabled = objs[(0, 0).v()].pullable.enabled = false;
             
-        foreach (Vector2Int v in meta.Directions) 
+        foreach (Vector2Int v in UnityExtensions.Directions) 
         {
             ParticleSystem.MainModule m = objs[v].portalPS.main;
             ParticleSystem.EmissionModule E = objs[v].portalPS.emission;

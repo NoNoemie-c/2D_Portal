@@ -85,7 +85,7 @@ namespace portalBan
                                 a) : 
                         a)
                 .ToArray2D(Main.grid.GetLength(0));
-
+            
             Main.area = area;
 
             Main.equiped = new List<Portal>();

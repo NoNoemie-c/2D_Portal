@@ -10,7 +10,7 @@ namespace portalBan
         public int type, omegaLevel, infinityLevel;
 
         public Portal(int type, int omegaLevel = 0, int infinityLevel = 0) =>
-            (this.type, this.omegaLevel, this.infinityLevel) = (infinityLevel, omegaLevel, type);
+            (this.type, this.omegaLevel, this.infinityLevel) = (type, infinityLevel, omegaLevel);
         public Portal(string s) 
         {
             omegaLevel = infinityLevel = 0;

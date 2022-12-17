@@ -398,7 +398,7 @@ namespace lvl
                     }
                     else 
                     {   
-                        Vector2Int dir = meta.nearestOrthogonal(mousePos - pos);
+                        Vector2Int dir = (mousePos - pos).closestOrthogonal();
                         if (lvlEditor.grid[pos.x, pos.y].Count == 0 || lvlEditor.grid[pos.x, pos.y][0].faces[dir] != next)
                             lvlEditor.PlaceFace(pos, dir, next, nextIsPlayer);
                     }
