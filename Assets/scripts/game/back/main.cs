@@ -253,7 +253,7 @@ namespace portalBan
 
                         return x.content.conditions.SelectMany( getAllLeaves );
                     };
-                    other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).PrintAll().ToList();// moves are the valid() leaves of rootMoves
+                    other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
                     other.soundQueue = new(soundQueue);
                     other.soundQueue.Add("slide");
@@ -606,20 +606,21 @@ namespace portalBan
             private static void ExpandTree(possibility a, possibility b) 
             {
                 possibilities[current].Add(a, b);
-                //current = current.Append(false).ToArray();
+                Debug.Log($"current when expanding : {current.Select(x => x? "1" : "0").DefaultIfEmpty("").Aggregate()}");
+                //current = current.Append(false).ToArray(); hhhhmmmmmmmmmmmmmmmmmmmmmmmm
             }
 
             public static bool Try(List<Movement> m, out List<Movement> Anims, ref Dictionary<int, Tile>[,] newGrid, out string[] sounds) 
             {
                 Anims = null;
 
-                List<Wrapper<possibility.dependency>> M = m.Select(x => new Wrapper<possibility.dependency>(new possibility.andDependency(x))).ToList();
+                var M = m.Select(x => new Wrapper<possibility.dependency>(new possibility.andDependency(x))).ToList();
                 var moves = new List<Wrapper<possibility.dependency>>(M);
                 possibilities = new BinaryTree<possibility>(new possibility
                 {
                     tempGrid = newGrid.clone(),
                     moves = moves,
-                    rootMoves = new List<Wrapper<possibility.dependency>>(M),
+                    rootMoves = new (M),
                     validator = new (new possibility.orDependency(moves))
                 });
 
@@ -643,7 +644,7 @@ namespace portalBan
                     bool[][] ids = possibilities.GetLeavesIdEnumerable().Select(x => x.ToArray()).ToArray();
                     Debug.Log(ids.Select(x => x.Select(y => y? "1" : "0").DefaultIfEmpty("").Aggregate()).DefaultIfEmpty("").Aggregate((a, b) => a + ", " + b));
 
-                    if (!current.SequenceEqual(ids.Last()) && current.Length < 20) 
+                    if (ids.Count() != 0 && current.SequenceEqual(ids.Last()) && current.Length < 20) 
                     {
                         current = ids[ids.FindIndex(x => x.SequenceEqual(current)) + 1];
                         return Do();
@@ -810,13 +811,13 @@ namespace portalBan
 
             Dictionary<int, Tile>[,] newGrid = grid.clone();
 
-            if (!MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds))
-            {
-                foreach (var s in sounds.PrintAll())
-                    SoundManager.play(s);
+            bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds);
+            
+            foreach (var s in sounds.PrintAll())
+                SoundManager.play(s);
 
+            if (!result)
                 return;
-            }
 
             grid = newGrid;
             moves = anims;
@@ -836,9 +837,6 @@ namespace portalBan
                     SoundManager.play("pickup");
                 }
             }
-
-            foreach (var s in sounds.PrintAll())
-                SoundManager.play(s);
             
             pushStack();
             

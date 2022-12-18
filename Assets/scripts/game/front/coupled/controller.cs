@@ -20,6 +20,8 @@ public sealed class controller : MonoBehaviour
 
     private Portal[] prevEquiped;
 
+    private bool wasHorizontalPressedFirst;
+
     public void Awake() 
     {
         portalSelectPrefab = Resources.Load<GameObject>("prefabs/portal");
@@ -139,8 +141,14 @@ public sealed class controller : MonoBehaviour
         moveSpeed --;
         moveSpeed = Mathf.Max(moveSpeed, 5);
 
-        if (dir.x * dir.y != 0) // figure out a way to make it sothat the most recent button has priority
-            dir.y = 0;
+        if (dir.x * dir.y != 0)
+        {
+            if (wasHorizontalPressedFirst)
+                dir.x = 0;
+            else
+                dir.y = 0;
+        } else
+            wasHorizontalPressedFirst = dir.x != 0;
 
         Main.OnPlayerMove(dir);
 
@@ -149,10 +157,7 @@ public sealed class controller : MonoBehaviour
 
     private void shoot(Vector2Int dir)
     {
-        if (dir.x * dir.y != 0)
-            dir.y = 0;
-
-        if (Main.equiped.Count == 0) 
+        if (Main.equiped.Count == 0 || dir.x * dir.y != 0) 
             return;
 
         if (Main.OnPlayerShoot(dir, Main.equiped[Main.selectedPortal]))

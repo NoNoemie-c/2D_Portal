@@ -152,7 +152,9 @@ public static class UnityExtensions
     }
 
     public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L) =>
-        L.Foreach(X => Debug.Log(X));
+        L.Do(x => Debug.Log(L.Select(X => X.ToString()).Aggregate()));
+    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<T, string> messageSelector) =>
+        L.Do(x => Debug.Log(L.Select( messageSelector ).Aggregate((a, b) => a + ", " + b)));
 
     public static T Print<T>(this T L) =>
         L.Do(X => Debug.Log(X));
