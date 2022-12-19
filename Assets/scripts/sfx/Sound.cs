@@ -20,6 +20,8 @@ namespace sfx
             a.clip = clip;
             a.volume = volume;
 
+            Debug.Log(name);
+
             a.Play();
 
             await Task.Delay(Mathf.RoundToInt(clip.length * 1000));

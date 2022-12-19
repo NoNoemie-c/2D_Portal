@@ -189,9 +189,9 @@ namespace lvl
                 new Vector2Int[]
                 {
                     area.Min,
-                    (area.Min.x, area.Max.y).v(),
-                    area.Max,
-                    (area.Max.x, area.Min.y).v()
+                    (area.Min.x, area.Max.y - 1).v(),
+                    area.Max - (1, 1).v(),
+                    (area.Max.x - 1, area.Min.y).v()
                 }
                 .Select(Coords.LevelToWorld).ToArray();
 
@@ -332,7 +332,7 @@ namespace lvl
             lvlEditor.SetAreaMin(Coords.WorldToLevel(Coords.MousePos));
 
         public void SetAreaMax() =>
-            lvlEditor.SetAreaMax(Coords.WorldToLevel(Coords.MousePos));
+            lvlEditor.SetAreaMax(Coords.WorldToLevel(Coords.MousePos) - (1, 1).v());
 
         private void place() 
         {

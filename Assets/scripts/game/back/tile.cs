@@ -122,6 +122,6 @@ namespace portalBan
             base.GetHashCode();
 
         public static bool PropertiesEqual(Tile a, Tile b) =>
-            a.isPlayer == b.isPlayer && (IEnumerable<KeyValuePair<int, Face>>) a.faces == b.faces;
+            a.isPlayer == b.isPlayer && a.faces.SequenceEqual(b.faces);
     }
 }

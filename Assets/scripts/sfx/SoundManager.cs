@@ -29,6 +29,8 @@ namespace sfx
             if (!sounds.ContainsKey(s))
                 throw new ArgumentException($"no sound named {s}");
 
+            print(s);
+
             await sounds[s].play(audioSourcePrefab);
         }
     }
