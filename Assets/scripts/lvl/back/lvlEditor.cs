@@ -44,12 +44,13 @@ namespace lvl
                 Main.map.Add(Level.New, new ());
             }
 
-            recursion = new ();
+            recursion = new();
 
             Camera.main.transform.position = (40, 40, -100).v();
 
             CurrentArea = Main.map.Root;
             CurrentAreaId = -1;
+            Main.DontShow = new();
 
             Open(Main.map.Next());
         }

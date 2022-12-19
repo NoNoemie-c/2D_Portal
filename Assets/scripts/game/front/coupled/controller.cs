@@ -59,9 +59,6 @@ public sealed class controller : MonoBehaviour
         redoPos ++;
         movePos ++;
         pickPos ++;
-
-        if (undoPos % 50 == 0)
-            SoundManager.play("move");
     }
 
     public static void Enable() =>

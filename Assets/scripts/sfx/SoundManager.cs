@@ -24,14 +24,14 @@ namespace sfx
             audioSourcePrefab = Resources.Load<GameObject>("prefabs/audioSourcePrefab");
         }
 
-        public static async Task play(string s, bool interuptOthers = false) 
+        public static void play(string s, bool interuptOthers = false) 
         {
             if (!sounds.ContainsKey(s))
                 throw new ArgumentException($"no sound named {s}");
 
             print(s);
 
-            await sounds[s].play(audioSourcePrefab);
+            sounds[s].play(audioSourcePrefab);
         }
     }
 }

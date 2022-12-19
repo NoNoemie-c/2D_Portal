@@ -11,8 +11,15 @@ public static class Coords
 
         return _mousePos;
     } }
-    public static Vector2Int LevelMousePos => 
-        WorldToLevel(MousePos);
+
+     private static float _lastLevelMousePosUpdateTime;
+    private static Vector2Int _levelMousePos;
+    public static Vector2Int LevelMousePos { get {
+        if (_lastLevelMousePosUpdateTime != Time.time)
+            _levelMousePos = WorldToLevel(MousePos);
+
+        return _levelMousePos;
+    } }
 
     public static Vector3 LevelToWorld(Vector2Int v) =>
         v.V3() * 4 + (2, 2, 0).v();

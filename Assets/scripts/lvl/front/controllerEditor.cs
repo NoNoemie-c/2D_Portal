@@ -116,7 +116,7 @@ namespace lvl
                     place();
 
                 if (controls.keyboardmouse.delete.ReadValue<float>() > 0)
-                    if (lvlEditor.grid[Coords.LevelMousePos.x, Coords.LevelMousePos.y].Count > 0)
+                    if (lvlEditor.grid.validId(Coords.LevelMousePos) && lvlEditor.grid[Coords.LevelMousePos.x, Coords.LevelMousePos.y].Count > 0)
                         lvlEditor.RemoveTile(Coords.LevelMousePos);
             } 
             else if (selectControls.keyboardmouse.enabled)
@@ -332,7 +332,7 @@ namespace lvl
             lvlEditor.SetAreaMin(Coords.WorldToLevel(Coords.MousePos));
 
         public void SetAreaMax() =>
-            lvlEditor.SetAreaMax(Coords.WorldToLevel(Coords.MousePos) - (1, 1).v());
+            lvlEditor.SetAreaMax(Coords.WorldToLevel(Coords.MousePos) + (1, 1).v());
 
         private void place() 
         {
@@ -509,11 +509,14 @@ namespace lvl
 
             selectB = v;
             (selectA, selectB) = (Vector2Int.Min(selectA, selectB), Vector2Int.Max(selectA, selectB));
+            selectA.Clamp(lvlEditor.CurrentArea.Min, lvlEditor.CurrentArea.Max); 
+            selectB.Clamp(lvlEditor.CurrentArea.Min, lvlEditor.CurrentArea.Max);
         }
 
         public void StartSelect(Vector2Int v)
         {
             Selecting = true;
+            selectA.Clamp(lvlEditor.CurrentArea.Min, lvlEditor.CurrentArea.Max); 
             selectA = v;
         }
 
