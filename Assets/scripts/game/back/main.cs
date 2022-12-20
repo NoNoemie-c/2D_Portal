@@ -203,7 +203,7 @@ namespace portalBan
                     tempGrid[pos.x, pos.y].Remove(pos.z);
 
                 private Dictionary<int, Tile> getTList(Vector2Int pos) => 
-                    new Dictionary<int, Tile>(tempGrid[pos.x, pos.y]);
+                    new(tempGrid[pos.x, pos.y]);
                 private Tile getT(Vector3Int pos) => 
                     tempGrid[pos.x, pos.y][pos.z];
                     
@@ -341,6 +341,12 @@ namespace portalBan
 
                 private Wrapper<dependency> checkForPortal(Wrapper<dependency> dep) // doesn't properly work when multiple protal at once (i have no idea whta this comment refers to lol)
                 { 
+                    if (dep.content is orDependency)
+                    {
+                        dep.content.conditions = dep.content.conditions.Select( checkForPortal ).ToList();
+                        return dep;
+                    }
+
                     orDependency output = new orDependency(new List<Wrapper<dependency>>());
 
                     Movement m = dep.content.move;
@@ -644,7 +650,7 @@ namespace portalBan
                     bool[][] ids = possibilities.GetLeavesIdEnumerable().Select(x => x.ToArray()).ToArray();
                     Debug.Log(ids.Select(x => x.Select(y => y? "1" : "0").DefaultIfEmpty("").Aggregate()).DefaultIfEmpty("").Aggregate((a, b) => a + ", " + b));
 
-                    if (ids.Count() != 0 && current.SequenceEqual(ids.Last()) && current.Length < 20) 
+                    if (ids.Count() != 0 && /*current.SequenceEqual(ids.Last()) &&*/ current.Length < 20) 
                     {
                         current = ids[ids.FindIndex(x => x.SequenceEqual(current)) + 1];
                         return Do();
@@ -810,7 +816,7 @@ namespace portalBan
             cancelBullets.Clear();
 
             Dictionary<int, Tile>[,] newGrid = grid.clone();
-            
+
             bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds);
             
             foreach (var s in sounds/*.PrintAll()*/)

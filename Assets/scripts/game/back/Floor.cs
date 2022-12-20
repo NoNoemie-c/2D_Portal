@@ -30,6 +30,9 @@ namespace portalBan
                 level = new Level(str[0][1..^1]);
 
                 areas = new Dictionary<int, Area>();
+                if (str.Length == 1)
+                    return;
+                    
                 foreach (string S in str.Skip(1).Select(x => x[1..^1]))
                     areas.Add(areas.FirstAvailableIndex(0), new Area(S));
             } 

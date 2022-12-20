@@ -37,7 +37,7 @@ namespace portalBan
                 throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
             }
            
-            _floors = S.Skip(1).ToList();
+            _floors = S.Skip(1).Select(x => x.EndsWith("}}")? x[1..^1] : x).ToList();
         }
         public Map()
         {

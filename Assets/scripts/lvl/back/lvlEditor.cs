@@ -46,11 +46,15 @@ namespace lvl
 
             recursion = new();
 
-            Camera.main.transform.position = (40, 40, -100).v();
-
             CurrentArea = Main.map.Root;
             CurrentAreaId = -1;
             Main.DontShow = new();
+            
+            Camera.main.Do(x => 
+            {
+                x.transform.position = Coords.LevelToWorld((CurrentArea.Max - CurrentArea.Min) / 2) + (0, 0, -10).v();
+                x.orthographicSize =  Mathf.Max(CurrentArea.Max.x - CurrentArea.Min.x, Camera.main.aspect * (CurrentArea.Max.y - CurrentArea.Min.y)) + 2;
+            });
 
             Open(Main.map.Next());
         }

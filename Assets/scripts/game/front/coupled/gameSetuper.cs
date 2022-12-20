@@ -60,7 +60,7 @@ namespace portalBan
                 sample is not null && sample != ""?
                     sample :
                     maps.instance.temp is not null?
-                        maps.instance.temp.Value.lvl :
+                        maps.instance.temp.Value.lvl.Print() :
                         levels.instance.overworld
             );
             
@@ -117,8 +117,11 @@ namespace portalBan
 
             Main.Render.Invoke(false);
 
-            Camera.main.transform.position = (Main.grid.GetLength(0) * 2, Main.grid.GetLength(1) * 2, -100).v();
-            Camera.main.orthographicSize = Mathf.Max(Main.grid.GetLength(0), Camera.main.aspect * Main.grid.GetLength(1)) + 2;
+            Camera.main.Do(x =>
+            {
+                x.transform.position = (Main.grid.GetLength(0) * 2, Main.grid.GetLength(1) * 2, -100).v();
+                x.orthographicSize = Mathf.Max(Main.grid.GetLength(0), Camera.main.aspect * Main.grid.GetLength(1)) + 2;
+            });
 
             background.localScale = (Main.grid.GetLength(0) * 4, Main.grid.GetLength(1) * 4, 1).v();
             background.localPosition = (Main.grid.GetLength(0) * 2, Main.grid.GetLength(1) * 2, 1).v();

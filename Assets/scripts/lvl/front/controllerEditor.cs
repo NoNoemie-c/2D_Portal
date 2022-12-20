@@ -180,7 +180,7 @@ namespace lvl
             PortalGraphGraphic.Instance.Draw(Main.portals);
 
             renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, true);
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            Render();
         }
         
         public void DrawAreas(Nullable<(Area, Vector2Int[])> Prev, (Area, Vector2Int[])[] current, (Area, Vector2Int[])[] next)
@@ -193,7 +193,7 @@ namespace lvl
                     area.Max - (1, 1).v(),
                     (area.Max.x - 1, area.Min.y).v()
                 }
-                .Select(Coords.LevelToWorld).ToArray();
+                .Select( Coords.LevelToWorld ).ToArray();
 
             if (Prev.HasValue)
             {
@@ -225,13 +225,13 @@ namespace lvl
                 SpriteButton currentAreaMin = area.transform.GetChild(1).GetComponent<SpriteButton>();
                 currentAreaMin.transform.position = Coords.LevelToWorld(subArea.area.Min) - (1, 1, 0).v();
                 currentAreaMin.LeftClickEnd.AddListener(x => SetAreaMin());
-                currentAreaMin.LeftClickStart.AddListener(controls.Disable);
+                currentAreaMin.LeftClickStart.AddListener( controls.Disable );
                 currentAreaMin.LeftClickEnd.AddListener(x => controls.Enable());
 
                 SpriteButton currentAreaMax = area.transform.GetChild(2).GetComponent<SpriteButton>();
                 currentAreaMax.transform.position = Coords.LevelToWorld(subArea.area.Max) + (1, 1, 0).v();
                 currentAreaMax.LeftClickEnd.AddListener(x => SetAreaMax());
-                currentAreaMax.LeftClickStart.AddListener(controls.Disable);
+                currentAreaMax.LeftClickStart.AddListener( controls.Disable );
                 currentAreaMax.LeftClickEnd.AddListener(x => controls.Enable());
 
                 area.GetComponent<LineRenderer>().SetPositions(corners(subArea.area));
@@ -323,7 +323,7 @@ namespace lvl
 
         public void Play() 
         {
-            maps.instance.temp = new level(Main.map.Root.name, loader.save());
+            maps.instance.temp = new level(Main.map.Root.name, Main.map.ToString());
             
             SceneManager.LoadScene("game");
         }
@@ -349,7 +349,7 @@ namespace lvl
                 if (areaId > 0)
                 {
                     lvlEditor.RemoveLevel(pos);
-                    renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+                    Render();
                 }
                 else
                 {
@@ -405,7 +405,7 @@ namespace lvl
                 }
             }
 
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            Render();
         }
 
         public void nextIsPushable(bool b) =>
@@ -548,7 +548,7 @@ namespace lvl
 
             DeleteSelected();
 
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            Render();
         }
 
         public void DeleteSelected()
@@ -556,8 +556,8 @@ namespace lvl
             if (!Selected)
                 return;
 
-            for (int x = selectA.x; x <= selectB.x; x ++)
-                for (int y = selectA.y; y <= selectB.y; y ++)
+            for (int x = selectA.x; x <= selectB.x; x++)
+                for (int y = selectA.y; y <= selectB.y; y++)
                 {
                     var v = (x, y).v();
                     lvlEditor.RemoveTileNoSaving(v);
@@ -565,12 +565,16 @@ namespace lvl
                 }
             lvlEditor.UpdateFloor();
 
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            Render();
         }
+
+        private static void Render() =>
+            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
 
         public void Delete()
         {    
             lvlEditor.RemoveTile(Coords.LevelMousePos);
+            lvlEditor.PlaceUnderTileNoSaving(Coords.LevelMousePos, UnderTile.New);
         }
 
         public void PlaceSelect()
@@ -594,7 +598,7 @@ namespace lvl
                         lvlEditor.PlaceTileNoSaving((x, y).v(), new Tile(next, nextIsPlayer));
             lvlEditor.UpdateFloor();
                 
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            Render();
         }
 
         public void Copy()
@@ -622,7 +626,7 @@ namespace lvl
             }
             lvlEditor.UpdateFloor();
 
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            Render();
         }
         #endregion buttons
     }

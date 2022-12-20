@@ -101,10 +101,9 @@ public sealed class controller : MonoBehaviour
                 if (m.name != "select" && m.name != "selectportal")
                     Destroy(m.gameObject);
 
-            Image img;
             for (int i = 0; i < Main.equiped.Count; i++) 
             {
-                img = Instantiate(portalSelectPrefab, (0, 0, 0f).v(), Quaternion.identity, select.parent).GetComponent<Image>();// tween the portals menu in
+                Image img = Instantiate(portalSelectPrefab, (0, 0, 0f).v(), Quaternion.identity, select.parent).GetComponent<Image>();// tween the portals menu in
                 img.transform.localPosition = (i * 100, 0, 0).v();
                 img.color = Main.portals[Main.equiped[i].type].color;
             }
