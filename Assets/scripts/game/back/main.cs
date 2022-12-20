@@ -650,7 +650,7 @@ namespace portalBan
                     bool[][] ids = possibilities.GetLeavesIdEnumerable().Select(x => x.ToArray()).ToArray();
                     Debug.Log(ids.Select(x => x.Select(y => y? "1" : "0").DefaultIfEmpty("").Aggregate()).DefaultIfEmpty("").Aggregate((a, b) => a + ", " + b));
 
-                    if (ids.Count() != 0 && /*current.SequenceEqual(ids.Last()) &&*/ current.Length < 20) 
+                    if (ids.Count() != 0 && !current.SequenceEqual(ids.Last()) && current.Length < 20) 
                     {
                         current = ids[ids.FindIndex(x => x.SequenceEqual(current)) + 1];
                         return Do();
