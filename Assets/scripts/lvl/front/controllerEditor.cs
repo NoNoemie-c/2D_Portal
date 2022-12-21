@@ -9,6 +9,7 @@ using System.Linq;
 using System;
 using TMPro;
 using System.Text;
+using UnityEngine.EventSystems;
 
 namespace lvl 
 {
@@ -578,8 +579,13 @@ namespace lvl
 
         public void Delete()
         {    
-            lvlEditor.RemoveTile(Coords.LevelMousePos);
+            if (EventSystem.current.currentSelectedGameObject is not null)
+                return;
+
+            lvlEditor.RemoveTileNoSaving(Coords.LevelMousePos);
             lvlEditor.PlaceUnderTileNoSaving(Coords.LevelMousePos, UnderTile.New);
+
+            lvlEditor.UpdateFloor();
         }
 
         public void PlaceSelect()
@@ -608,7 +614,7 @@ namespace lvl
 
         public void Copy()
         {
-            if (!Selected)
+            if (!Selected || EventSystem.current.currentSelectedGameObject is not null)
                 return;
 
             copy = new (UnderTile, Dictionary<int, Tile>)[selectB.x - selectA.x + 1, selectB.y - selectA.y + 1];
@@ -620,7 +626,7 @@ namespace lvl
 
         public void Paste()
         {
-            if (!Selected || copy is null || selectB.x - selectA.x + 1 != copy.GetLength(0) || selectB.y - selectA.y + 1 != copy.GetLength(1))
+            if (!Selected || copy is null || selectB.x - selectA.x + 1 != copy.GetLength(0) || selectB.y - selectA.y + 1 != copy.GetLength(1) || EventSystem.current.currentSelectedGameObject is not null)
                 return;
 
             foreach (Vector2Int v in copy.GetAllIndices())
