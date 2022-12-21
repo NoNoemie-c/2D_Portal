@@ -117,11 +117,8 @@ namespace portalBan
 
             Main.Render.Invoke(false);
 
-            Camera.main.Do(x =>
-            {
-                x.transform.position = (Main.grid.GetLength(0) * 2, Main.grid.GetLength(1) * 2, -100).v();
-                x.orthographicSize = Mathf.Max(Main.grid.GetLength(0), Camera.main.aspect * Main.grid.GetLength(1)) + 2;
-            });
+            UnityExtensions.MainCamera.transform.position = (Main.grid.GetLength(0) * 2, Main.grid.GetLength(1) * 2, -100).v();
+            UnityExtensions.MainCamera.orthographicSize = Mathf.Max(Main.grid.GetLength(0), UnityExtensions.MainCamera.aspect * Main.grid.GetLength(1)) + 2;
 
             background.localScale = (Main.grid.GetLength(0) * 4, Main.grid.GetLength(1) * 4, 1).v();
             background.localPosition = (Main.grid.GetLength(0) * 2, Main.grid.GetLength(1) * 2, 1).v();

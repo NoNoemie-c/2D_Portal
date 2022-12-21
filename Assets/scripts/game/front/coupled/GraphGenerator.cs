@@ -8,7 +8,6 @@ namespace portalBan
     {
         public enum ArrowType : int 
         {
-            None,
             Simple,
             Hard,
             Remote
@@ -59,7 +58,7 @@ namespace portalBan
             Dictionary<(Vector2 A, Vector2 B), int> arrowGroupsCount = arrowGroups
                 .ToDictionary(x => x.Key, x => x.Count());
 
-            // put the bezier's other ctrl pts (maybe not, use straights instead (good luck rewriting arrow.cs btw)) 
+            // put the bezier's other ctrl pts (maybe not, use straights instead) 
 
             return output.Select(x => {
                 int count = arrowGroupsCount[Min(x.Item1)];

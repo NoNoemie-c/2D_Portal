@@ -48,12 +48,6 @@ namespace portalBan
 
         public static bool operator !=(Move a, Move b) => 
             a.pos != b.pos || a.dir != b.dir || a.space != b.space;
-
-         public override bool Equals(object obj) =>
-            obj is Move && (Move)obj == this;
-
-        public override int GetHashCode() =>
-            base.GetHashCode();
     }
 
     public struct Movement 

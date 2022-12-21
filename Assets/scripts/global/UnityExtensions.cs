@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public static class UnityExtensions
 {
@@ -119,6 +120,20 @@ public static class UnityExtensions
 
         return new Color(f[0], f[1], f[2], f[3]);
     }
+
+    public static Camera MainCamera
+    {
+        get 
+        {
+            if (_mainCam == null) // Unity overrides == so to get the correct behaviour, dont use is (it doesn't detect missing ref)
+                UpdateCam();
+
+            return _mainCam;
+        }
+    }
+    private static Camera _mainCam;
+    public static void UpdateCam() =>
+        _mainCam = Camera.main;
 
     public static float growth(this AnimationCurve anim, float time, float dir = .02f) 
     {

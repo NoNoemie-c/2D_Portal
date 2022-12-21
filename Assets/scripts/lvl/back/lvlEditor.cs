@@ -25,19 +25,14 @@ namespace lvl
 
         public static List<(Area, Vector2Int[])> recursion;
 
-
         private void Awake() 
         {
             This = this;
 
             if (!string.IsNullOrEmpty(sample)) 
-            {
                 Main.map = new Map(sample);
-            } 
             else if (maps.instance.temp.HasValue) 
-            {
                 Main.map = new Map(maps.instance.temp.Value.lvl);
-            } 
             else 
             {
                 Main.map = new Map();
@@ -50,11 +45,8 @@ namespace lvl
             CurrentAreaId = -1;
             Main.DontShow = new();
             
-            Camera.main.Do(x => 
-            {
-                x.transform.position = Coords.LevelToWorld((CurrentArea.Max - CurrentArea.Min) / 2) + (0, 0, -10).v();
-                x.orthographicSize =  Mathf.Max(CurrentArea.Max.x - CurrentArea.Min.x, Camera.main.aspect * (CurrentArea.Max.y - CurrentArea.Min.y)) + 2;
-            });
+            UnityExtensions.MainCamera.transform.position = Coords.LevelToWorld((CurrentArea.Max - CurrentArea.Min) / 2) + (0, 0, -10).v();
+            UnityExtensions.MainCamera.orthographicSize =  Mathf.Max(CurrentArea.Max.x - CurrentArea.Min.x, UnityExtensions.MainCamera.aspect * (CurrentArea.Max.y - CurrentArea.Min.y)) + 2;
 
             Open(Main.map.Next());
         }
@@ -215,7 +207,6 @@ namespace lvl
 
             DrawAreas();
         }
-
         public static void SetAreaMax(Vector2Int max) 
         {
             CurrentArea.Max = (Mathf.Max(max.x, CurrentArea.Min.x + 1), Mathf.Max(max.y, CurrentArea.Min.y + 1)).v();

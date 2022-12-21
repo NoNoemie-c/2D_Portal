@@ -7,7 +7,7 @@ public static class Coords
     private static Vector3 _mousePos;
     public static Vector3 MousePos { get {
         if (_lastMousePosUpdateTime != Time.time)
-            _mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue()).V2();
+            _mousePos = UnityExtensions.MainCamera.ScreenToWorldPoint(Mouse.current.position.ReadValue()).V2();
 
         return _mousePos;
     } }

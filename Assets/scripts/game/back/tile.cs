@@ -115,12 +115,6 @@ namespace portalBan
         public static bool operator !=(Tile left, Tile right) =>
             left.ID != right.ID;
 
-        public override bool Equals(object obj) =>
-            base.Equals(obj);
-
-        public override int GetHashCode() =>
-            base.GetHashCode();
-
         public static bool PropertiesEqual(Tile a, Tile b) =>
             a.isPlayer == b.isPlayer && a.faces.SequenceEqual(b.faces);
     }

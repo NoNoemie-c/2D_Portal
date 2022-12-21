@@ -259,14 +259,14 @@ namespace lvl
         #region buttons
         private void moveCamera() 
         {
-            Camera.main.transform.position -= Coords.MousePos - mousePos.V3();
+            UnityExtensions.MainCamera.transform.position -= Coords.MousePos - mousePos.V3();
 
             resizeLvl();
         }
 
         private void zoomCamera(float f) 
         {
-            Camera.main.orthographicSize += zoomSpeed * f;
+            UnityExtensions.MainCamera.orthographicSize += zoomSpeed * f;
 
             resizeLvl();
         }
@@ -274,8 +274,8 @@ namespace lvl
         public void resizeLvl() 
         {
             /*
-            Vector2Int min = Vector2Int.FloorToInt(Camera.main.transform.position.V2() - (Camera.main.orthographicSize, Camera.main.orthographicSize * Camera.main.aspect).v() / 2),
-                       max = Vector2Int.FloorToInt(Camera.main.transform.position.V2() + (Camera.main.orthographicSize, Camera.main.orthographicSize * Camera.main.aspect).v() / 2);
+            Vector2Int min = Vector2Int.FloorToInt(UnityExtensions.MainCamera.transform.position.V2() - (UnityExtensions.MainCamera.orthographicSize, UnityExtensions.MainCamera.orthographicSize * UnityExtensions.MainCamera.aspect).v() / 2),
+                       max = Vector2Int.FloorToInt(UnityExtensions.MainCamera.transform.position.V2() + (UnityExtensions.MainCamera.orthographicSize, UnityExtensions.MainCamera.orthographicSize * UnityExtensions.MainCamera.aspect).v() / 2);
 
             print(min + " " + max);
 
