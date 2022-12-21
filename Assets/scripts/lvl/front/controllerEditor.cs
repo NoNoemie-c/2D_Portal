@@ -167,7 +167,7 @@ namespace lvl
             int count = 0;
             foreach (int i in Main.portals.Keys) 
             {
-                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas.GetChild(0)).GetComponent<Toggle>();
+                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas.GetChild(0)).GetComponentInChildren<Toggle>();
 
                 t.graphic.color = Main.portals[i].color;
                 t.transform.parent.GetComponentInChildren<TextMeshProUGUI>().text = $"{i} ";
