@@ -25,26 +25,21 @@ public sealed class renderManager : MonoBehaviour
 
     public static void Setup(Dictionary<int, Tile>[,] grid, UnderTile[,] underGrid, bool editor) 
     {
+        transform.DestroyChildren();
+        
         renderers = new TileRenderer[grid.GetLength(0), grid.GetLength(1)];
-        underRenderers = new UnderTileRenderer[grid.GetLength(0), grid.GetLength(1)];
-        
-        foreach(TileRenderer m in transform.GetComponentsInChildren<TileRenderer>())
-            Destroy(m.gameObject);
-
-        foreach(UnderTileRenderer m in transform.GetComponentsInChildren<UnderTileRenderer>())
-            Destroy(m.gameObject);
-        
-        renderers = grid.ToIEnumerableId()
-            .Select(x => Instantiate(
+        foreach (int x in ..grid.GetLength(0))
+            foreach (int y in ..grid.GetLength(1))
+                renderers[x, y] = Instantiate(
                     editor? TileRendererEditorPrefab : TileRendererGamePrefab, 
-                    Coords.LevelToWorld(x.i), Quaternion.identity, transform)
-                .GetComponent<TileRenderer>())
-            .ToArray2D(grid.GetLength(0));
-        underRenderers = underGrid.ToIEnumerableId()
-            .Select(x => editor || !x.x.IsEmpty()? 
-                Instantiate(underTilePrefab, Coords.LevelToWorld(x.i), Quaternion.identity, transform).GetComponent<UnderTileRenderer>() :
-                null)
-            .ToArray2D(underGrid.GetLength(0));
+                    Coords.LevelToWorld((x, y).v()), Quaternion.identity, transform)
+                .GetComponent<TileRenderer>();
+
+        underRenderers = new UnderTileRenderer[grid.GetLength(0), grid.GetLength(1)];
+        foreach (int x in ..grid.GetLength(0))
+            foreach (int y in ..grid.GetLength(1))
+                if (editor || underGrid[x, y].IsEmpty())
+                    underRenderers[x, y] = Instantiate(underTilePrefab, Coords.LevelToWorld((x, y).v()), Quaternion.identity, transform).GetComponent<UnderTileRenderer>();
 
         RenderUnder(grid, underGrid);
     }
@@ -66,43 +61,63 @@ public sealed class renderManager : MonoBehaviour
         foreach (TileRenderer t in renderers)
             t.cancel = true;
 
-        renderers.ToIEnumerableId().Foreach(x => 
-        {
-            if (!optimised || Main.moves.Exists(m => m.start.pos.V2() == x.i || m.end.next.pos.V2() == x.i))
-                x.x.Render(grid[x.i.x, x.i.y], underGrid[x.i.x, x.i.y], x.i);
-        })// only call render when it changed
-            .Foreach(x => { // maybe use anims'order for sprites layering
-                Movement m;
-                if ((m = Main.moves.Find(m => m.end.next.pos.V2() == x.i)) != default(Movement))
-                    ((TileRendererGame) x.x).Anim(m, 40, inflation, grid[x.i.x, x.i.y].Values.Any(t => t.isPlayer)? "player anim" : "anim");
-            });
+        foreach (int x in ..renderers.GetLength(0))
+            foreach (int y in ..renderers.GetLength(1))
+            {
+                var r = renderers[x, y];
+                var v = (x, y).v();
+    
+                if (!optimised || Main.moves.Exists(m => m.start.pos.V2() == v || m.end.next.pos.V2() == v))
+                    r.Render(grid[x, y], underGrid[x, y], v);
+           
+                Movement m = Main.moves.Find(m => m.end.next.pos.V2() == v);
+                if (m != default(Movement))
+                    ((TileRendererGame) r).Anim(m, 40, inflation, grid[x, y].Values.Any(t => t.isPlayer)? "player anim" : "anim");
+            };
 
         Main.moves.Clear();
     }
 
-    public static void RenderUnder(Dictionary<int, Tile>[,] grid, UnderTile[,] underGrid) =>
-        underGrid.ToIEnumerableId().Foreach(x => underRenderers[x.i.x, x.i.y]?.Render(x.x, grid[x.i.x, x.i.y].Values.ToArray(), x.i));
+    public static void RenderUnder(Dictionary<int, Tile>[,] grid, UnderTile[,] underGrid) 
+    {
+        foreach (int x in ..underRenderers.GetLength(0))
+            foreach (int y in ..underRenderers.GetLength(1))
+                underRenderers[x, y]?.Render(underGrid[x, y], grid[x, y].Values.ToArray(), (x, y).v());
+    }
 
-    public static async void RenderReset(Dictionary<int, Tile>[,] grid, Dictionary<int, Tile>[,] prevGrid, UnderTile[,] underGrid) 
+    public static async void RenderReset(Dictionary<int, Tile>[,] grid, Dictionary<int, Tile>[,] prevGrid, UnderTile[,] underGrid)
     {
         foreach (TileRendererGame t in renderers)
             t.cancel = true;
 
         renders = new List<Task>();
 
-        prevGrid.ToIEnumerableId().Foreach(x => 
-        { 
-            if (x.x.Values.Any(t => t.isPlayer || t.faces.Values.Any(f => f.IsPushable) || t.faces.Values.Any(f => f.IsPullable)))
-                renders.Add(((TileRendererGame) renderers[x.i.x, x.i.y]).Fade(200));
-        });
+        fadeAll(grid);
 
         await Task.WhenAll(renders.ToArray());
 
         Render(grid, underGrid, 1, false);
+
+        static void fadeAll(Dictionary<int, Tile>[,] grid)
+        {
+            foreach (int x in ..renderers.GetLength(0))
+                foreach (int y in ..renderers.GetLength(1))
+                    if (grid[x, y].Values.Any(t => t.isPlayer || t.faces.Values.Any(f => f.IsPushable) || t.faces.Values.Any(f => f.IsPullable)))
+                        renders.Add(((TileRendererGame)renderers[x, y]).Fade(200));
+        }
     }
 
-    public static void RenderEditor(Dictionary<int, Tile>[,] grid, UnderTile[,] underGrid) =>
-        grid.ToIEnumerableId()
-            .Foreach(x => renderers[x.i.x, x.i.y].Render(x.x, underGrid[x.i.x, x.i.y], x.i))
-            .Foreach(x => underRenderers[x.i.x, x.i.y].Render(underGrid[x.i.x, x.i.y], grid[x.i.x, x.i.y].Values.ToArray(), x.i));
+    public static void RenderEditor(Dictionary<int, Tile>[,] grid, UnderTile[,] underGrid)
+    {
+        foreach (int x in ..renderers.GetLength(0))
+            foreach (int y in ..renderers.GetLength(1))
+            {
+                var v = (x, y).v();
+                var u = underGrid[x, y];
+                var t = grid[x, y];
+
+                renderers[x, y].Render(t, u, v);
+                underRenderers[x, y].Render(u, t.Values.ToArray(), v);
+            }
+    }
 }

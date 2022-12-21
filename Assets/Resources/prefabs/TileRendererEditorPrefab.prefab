@@ -4921,16 +4921,22 @@ MonoBehaviour:
     m_ColorMultiplier: 0
     m_FadeDuration: 0
   transitionSpeed: 0.01
-  leftClick:
+  LeftClickStart:
     m_PersistentCalls:
       m_Calls: []
-  rightClick:
+  RightClickStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverStart:
+  HoverStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverEnd:
+  HoverEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  LeftClickEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  RightClickEnd:
     m_PersistentCalls:
       m_Calls: []
 --- !u!60 &5778112763220862036
@@ -5109,16 +5115,22 @@ MonoBehaviour:
     m_ColorMultiplier: 0
     m_FadeDuration: 0
   transitionSpeed: 0.01
-  leftClick:
+  LeftClickStart:
     m_PersistentCalls:
       m_Calls: []
-  rightClick:
+  RightClickStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverStart:
+  HoverStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverEnd:
+  HoverEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  LeftClickEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  RightClickEnd:
     m_PersistentCalls:
       m_Calls: []
 --- !u!60 &4583763154689984309
@@ -26471,16 +26483,22 @@ MonoBehaviour:
     m_ColorMultiplier: 0
     m_FadeDuration: 0
   transitionSpeed: 0.01
-  leftClick:
+  LeftClickStart:
     m_PersistentCalls:
       m_Calls: []
-  rightClick:
+  RightClickStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverStart:
+  HoverStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverEnd:
+  HoverEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  LeftClickEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  RightClickEnd:
     m_PersistentCalls:
       m_Calls: []
 --- !u!212 &5516440882479959774
@@ -26670,16 +26688,22 @@ MonoBehaviour:
     m_ColorMultiplier: 0
     m_FadeDuration: 0
   transitionSpeed: 0.01
-  leftClick:
+  LeftClickStart:
     m_PersistentCalls:
       m_Calls: []
-  rightClick:
+  RightClickStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverStart:
+  HoverStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverEnd:
+  HoverEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  LeftClickEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  RightClickEnd:
     m_PersistentCalls:
       m_Calls: []
 --- !u!60 &1708608819665385150
@@ -26823,16 +26847,22 @@ MonoBehaviour:
     m_ColorMultiplier: 0
     m_FadeDuration: 0
   transitionSpeed: 0.01
-  leftClick:
+  LeftClickStart:
     m_PersistentCalls:
       m_Calls: []
-  rightClick:
+  RightClickStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverStart:
+  HoverStart:
     m_PersistentCalls:
       m_Calls: []
-  hoverEnd:
+  HoverEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  LeftClickEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  RightClickEnd:
     m_PersistentCalls:
       m_Calls: []
 --- !u!60 &1105737211170520399

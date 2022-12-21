@@ -114,6 +114,6 @@ public sealed class SpriteButton : MonoBehaviour
 
     private bool ContainsMouse() =>
         new Bounds(transform.position, 
-        Vector2.Scale(targetGraphic.sprite.bounds.extents.V2(), targetGraphic.transform.lossyScale.V2().Rotate(targetGraphic.transform.eulerAngles.z).toAll(Mathf.Abs) * 2)
+        Vector2.Scale(targetGraphic.sprite.bounds.extents.V2(), targetGraphic.transform.lossyScale.V2().Rotate(targetGraphic.transform.eulerAngles.z).Both( Mathf.Abs ) * 2)
         ).Contains(Coords.MousePos) && Physics2D.Raycast(Coords.MousePos, (0, 0).v()).collider?.gameObject == targetGraphic.gameObject;
 }

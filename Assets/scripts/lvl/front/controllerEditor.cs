@@ -62,6 +62,8 @@ namespace lvl
                     PlaceTile(!placeTile);    
                 x.select.started += ctx =>
                     StartSelect(Coords.LevelMousePos);
+                x.delete.performed += ctx =>
+                    Delete();
             });
 
             selectControls = new Leveleditorselect();

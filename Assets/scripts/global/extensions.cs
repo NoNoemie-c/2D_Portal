@@ -11,6 +11,9 @@ public static class meta
     public static TOutput Map<TInput, TOutput>(this TInput input, Func<TInput, TOutput> map) => 
         map(input);
 
+    public static (TOutput, TOutput) Both<TInput, TOutput>(this (TInput, TInput) input, Func<TInput, TOutput> map) =>
+        (map(input.Item1), map(input.Item2));
+
     public static Dictionary<TValue, TKey> Invert<TKey, TValue>(this IDictionary<TKey, TValue> dict) =>
         dict.Select(x => new KeyValuePair<TValue, TKey>(x.Value, x.Key)).ToDictionary();
 
@@ -134,9 +137,6 @@ public static class meta
 
         return result;
     }
-
-    public static string simplify(this string s) => 
-        s.ToLower().Replace(".", "").Replace(",", "").Replace("\n", "");
 
     public static IEnumerable<A> keysOf<A, B>(this Dictionary<A, B> dict, B element) =>
         dict.Keys.Where(x => x.Equals(element));

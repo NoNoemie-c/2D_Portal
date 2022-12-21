@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
 
@@ -9,40 +10,58 @@ public static class UnityExtensions
     #region v
     public static Vector2Int[] Directions = {(0, 1).v(), (1, 0).v(), (0, -1).v(), (-1, 0).v()};
 
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector3 V3(this Vector2 v) => 
         new Vector3(v.x, v.y, 0);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector3Int V3(this Vector2Int v) => 
         new Vector3Int(v.x, v.y, 0);
 
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector2 V2(this Vector3 v) => 
         new Vector2(v.x, v.y); 
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector2 V2(this Vector2Int v) => 
         new Vector2(v.x, v.y);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector2Int V2(this Vector3Int v) => 
         new Vector2Int(v.x, v.y);
 
-    public static Vector2Int v(this (int, int) t) => new Vector2Int(t.Item1, t.Item2);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector2Int v(this (int, int) t) => 
+        new Vector2Int(t.Item1, t.Item2);
 
-    public static Vector3Int v(this (int, int, int) t) => new Vector3Int(t.Item1, t.Item2, t.Item3);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector3Int v(this (int, int, int) t) => 
+        new Vector3Int(t.Item1, t.Item2, t.Item3);
 
-    public static Vector2 toAll(this Vector2 v, Func<float, float> a) =>
-        (a.Invoke(v.x), a.Invoke(v.y)).v();
-
-    public static Vector2 Rotate(this Vector2 v, float degrees) =>
+   public static Vector2 Rotate(this Vector2 v, float degrees) =>
         Quaternion.Euler(0, 0, degrees) * v;
 
-    public static Vector2 v(this (float, float) t) => new Vector2(t.Item1, t.Item2);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 v(this (float, float) t) => 
+        new Vector2(t.Item1, t.Item2);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 v(this (int, float, float) t) => 
+        new Vector3(t.Item1, t.Item2, t.Item3);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 v(this (float, int, float) t) => 
+        new Vector3(t.Item1, t.Item2, t.Item3);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 v(this (float, float, int) t) => 
+        new Vector3(t.Item1, t.Item2, t.Item3);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 v(this (int, float) t) => 
+        new Vector2(t.Item1, t.Item2);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 v(this (int, int, float) t) => 
+        new Vector3(t.Item1, t.Item2, t.Item3);
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 v(this (float, float, float) t) => 
+        new Vector3(t.Item1, t.Item2, t.Item3);
 
-    public static Vector3 v(this (int, float, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
-
-    public static Vector3 v(this (float, int, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
-    public static Vector3 v(this (float, float, int) t) => new Vector3(t.Item1, t.Item2, t.Item3);
-
-    public static Vector2 v(this (int, float) t) => new Vector2(t.Item1, t.Item2);
-
-    public static Vector3 v(this (int, int, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
-
-    public static Vector3 v(this (float, float, float) t) => new Vector3(t.Item1, t.Item2, t.Item3);
+    public static Vector2 Both(this Vector2 input, Func<float, float> map) =>
+        new Vector2(map(input.x), map(input.y));
 
     public static Vector2Int closestOrthogonal(this Vector2 v) =>
         Vector2Int.RoundToInt((Mathf.Abs(v.x) > Mathf.Abs(v.y)? Mathf.Sign(v.x) : 0, Mathf.Abs(v.y) > Mathf.Abs(v.x)? Mathf.Sign(v.y) : 0).v());
@@ -132,15 +151,18 @@ public static class UnityExtensions
             list[i].gameObject.SetActive(!b);
     }
 
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static void DestroyChildren(this Transform transform)
     {
         for (int i = 0; i < transform.childCount; i ++)
             GameObject.Destroy(transform.GetChild(i).gameObject);
     }
 
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<Vector2Int> GetAllIndices<T>(this T[,] array) =>
         Enumerable.Range(0, array.GetLength(0)).SelectMany(x => Enumerable.Range(0, array.GetLength(1)).Select(y => new Vector2Int(x, y)));
 
+    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static bool validId<T>(this T[,] array, Vector2Int id) =>
         id.x > -1 && id.y > -1 && id.x < array.GetLength(0) && id.y < array.GetLength(1);
 
