@@ -106,6 +106,8 @@ public sealed class controller : MonoBehaviour
                 Image img = Instantiate(portalSelectPrefab, (0, 0, 0f).v(), Quaternion.identity, select.parent).GetComponent<Image>();// tween the portals menu in
                 img.transform.localPosition = (i * 100, 0, 0).v();
                 img.color = Main.portals[Main.equiped[i].type].color;
+                
+                img.enabled = true;
             }
 
             prevEquiped = Main.equiped.ToArray();

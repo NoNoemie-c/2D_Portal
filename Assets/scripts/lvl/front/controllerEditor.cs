@@ -167,12 +167,15 @@ namespace lvl
             int count = 0;
             foreach (int i in Main.portals.Keys) 
             {
-                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas.GetChild(0)).GetComponentInChildren<Toggle>();
+                Toggle t = Instantiate(portalButtonPrefab, (0, 0f).v(), Quaternion.identity, canvas.GetChild(0)).GetComponent<Toggle>();
 
                 t.graphic.color = Main.portals[i].color;
                 t.transform.parent.GetComponentInChildren<TextMeshProUGUI>().text = $"{i} ";
                 t.transform.parent.localPosition = (594, 271 - 100 * count, 0).v();
                 t.onValueChanged.AddListener(b => nextPortalType(b? i : 0));
+
+                foreach (var g in t.GetComponentsInChildren<Graphic>())
+                    g.enabled = true;
 
                 portalButtons.Add(i, t);
 

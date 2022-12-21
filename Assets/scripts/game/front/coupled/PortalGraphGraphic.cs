@@ -29,6 +29,8 @@ public class PortalGraphGraphic : MonoBehaviour
             var i = Instantiate(PortalGraphNodePrefab, (0, 0, 0).v(), Quaternion.identity, transform).GetComponent<Image>();
             i.transform.localPosition = node.Value;
             i.color = dict[node.Key].color;
+
+            i.enabled = true;
         }
 
         foreach (var edge in graph.edges)
@@ -40,6 +42,8 @@ public class PortalGraphGraphic : MonoBehaviour
             a.controlPointB = B + (A - B).normalized * arrowThickness * a.headMultiplier * 2;
             a.drawType = arrowType2DrawType(edge.Item2); 
             a.thickness = arrowThickness;
+            
+            a.enabled = true;
         }
     }
 
