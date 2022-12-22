@@ -499,6 +499,9 @@ namespace lvl
         
         public void PlaceTile(bool b) 
         {
+            if (EventSystem.current.currentSelectedGameObject is not null)
+                return;
+
             placeTile = b;
 
             foreach (TileRendererEditor t in GetComponentsInChildren<TileRendererEditor>())
