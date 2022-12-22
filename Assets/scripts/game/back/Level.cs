@@ -12,13 +12,14 @@ namespace portalBan
         public TileStack[,] objs;
         public UnderTile[,] under;
 
+        private static Level? _new;
         public static Level New
         {
             get => 
-                new Level( 
+                _new ?? (_new = new Level( 
                     Enumerable.Range(0, 20 * 20).Select(a => new TileStack(new Dictionary<int, Tile>())).ToArray2D(20), 
                     Enumerable.Range(0, 20 * 20).Select(a => new UnderTile(new Portal(0))).ToArray2D(20)
-                );
+                )).Value;
         }
     
         public Level(string s) 

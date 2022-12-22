@@ -11,8 +11,9 @@ namespace portalBan
         public Level level;
         public Dictionary<int, Area> areas;
 
+        private static Floor? _new;
         public static Floor New => 
-            new Floor(Level.New, new Dictionary<int, Area>());
+            _new ?? (_new = new Floor(Level.New, new Dictionary<int, Area>())).Value;
 
         public Floor(Level level, Dictionary<int, Area> areas)
         {

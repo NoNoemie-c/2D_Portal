@@ -12,10 +12,9 @@ public sealed class SpriteButton : MonoBehaviour
     public ColorBlock colors;
     [Range(0, 1)] public float transitionSpeed = .1f;
     public UnityEvent LeftClickStart, RightClickStart, HoverStart, HoverEnd;
-    public UnityEvent<Vector2> LeftClickEnd, RightClickEnd;
+    public UnityEvent LeftClickEnd, RightClickEnd;
     private bool wasHovered, wasLeftClicked, wasRightClicked;
     private float actual;
-    private Vector2 mousePosWhenLeftClickStart, mousePosWhenRightClickStart;
     private Color prevCurrent, baseColor, current;
 
     public void Awake() 
@@ -29,7 +28,6 @@ public sealed class SpriteButton : MonoBehaviour
     {
         if (ContainsMouse())
         {
-            mousePosWhenLeftClickStart = Coords.MousePos;
             wasLeftClicked = true;
             LeftClickStart?.Invoke();
         }
@@ -39,7 +37,6 @@ public sealed class SpriteButton : MonoBehaviour
     {
         if (ContainsMouse())
         {
-            mousePosWhenRightClickStart = Coords.MousePos;
             wasRightClicked = true;
             RightClickStart?.Invoke();
         }
@@ -89,12 +86,12 @@ public sealed class SpriteButton : MonoBehaviour
         if (Mouse.current.leftButton.wasReleasedThisFrame && wasLeftClicked)
         {
             wasLeftClicked = false;
-            LeftClickEnd?.Invoke(Coords.MousePos.V2() - mousePosWhenLeftClickStart);
+            LeftClickEnd?.Invoke();
         }
         if (Mouse.current.rightButton.wasReleasedThisFrame && wasRightClicked)
         {
             wasRightClicked = false;
-            RightClickEnd?.Invoke(Coords.MousePos.V2() - mousePosWhenRightClickStart);
+            RightClickEnd?.Invoke();
         }
 
         prevCurrent = current;

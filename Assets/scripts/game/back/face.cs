@@ -10,14 +10,16 @@ namespace portalBan
         public bool IsPushable, IsPullable, IsPortalable, IsEnterable;
         public Portal CurrentPortal;
 
-        public static Face New { get => 
-            new Face {
-                IsPushable = false,
-                IsPullable = false,
-                IsEnterable = false,
-                IsPortalable = false,
-                CurrentPortal = new Portal(0)
-            }; 
+        private static Face? _new;
+        public static Face New { 
+            get => 
+                _new ?? (_new = new Face {
+                    IsPushable = false,
+                    IsPullable = false,
+                    IsEnterable = false,
+                    IsPortalable = false,
+                    CurrentPortal = new Portal(0)
+                }).Value;
         }
 
         public Face(string s) 

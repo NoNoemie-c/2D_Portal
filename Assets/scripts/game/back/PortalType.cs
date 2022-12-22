@@ -10,14 +10,8 @@ namespace portalBan
         public Color color;
         public int id;
 
-        public PortalType(int id, Color color, int simpleEnter = 0, int hardEnter = 0, int remoteEnter = 0)  
-        {
-            this.simpleEnter = simpleEnter;
-            this.hardEnter = hardEnter;
-            this.remoteEnter = remoteEnter;
-            this.color = color;
-            this.id = id;
-        }
+        public PortalType(int id, Color color, int simpleEnter = 0, int hardEnter = 0, int remoteEnter = 0) =>
+            (this.id, this.color, this.simpleEnter, this.hardEnter, this.remoteEnter) = (id, color, simpleEnter, hardEnter, remoteEnter);
         public PortalType(string s) 
         {
             string[] array = s.Replace(")", "").Split('(', StringSplitOptions.RemoveEmptyEntries);

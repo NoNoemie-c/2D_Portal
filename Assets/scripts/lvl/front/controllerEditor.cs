@@ -230,15 +230,15 @@ namespace lvl
                 
                 SpriteButton currentAreaMin = area.transform.GetChild(1).GetComponent<SpriteButton>();
                 currentAreaMin.transform.position = Coords.LevelToWorld(subArea.area.Min) - (1, 1, 0).v();
-                currentAreaMin.LeftClickEnd.AddListener(x => SetAreaMin());
+                currentAreaMin.LeftClickEnd.AddListener( SetAreaMin );
                 currentAreaMin.LeftClickStart.AddListener( controls.Disable );
-                currentAreaMin.LeftClickEnd.AddListener(x => controls.Enable());
+                currentAreaMin.LeftClickEnd.AddListener( controls.Enable );
 
                 SpriteButton currentAreaMax = area.transform.GetChild(2).GetComponent<SpriteButton>();
                 currentAreaMax.transform.position = Coords.LevelToWorld(subArea.area.Max) + (1, 1, 0).v();
-                currentAreaMax.LeftClickEnd.AddListener(x => SetAreaMax());
+                currentAreaMax.LeftClickEnd.AddListener( SetAreaMax );
                 currentAreaMax.LeftClickStart.AddListener( controls.Disable );
-                currentAreaMax.LeftClickEnd.AddListener(x => controls.Enable());
+                currentAreaMax.LeftClickEnd.AddListener( controls.Enable );
 
                 area.GetComponent<LineRenderer>().SetPositions(corners(subArea.area));
             }

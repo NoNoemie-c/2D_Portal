@@ -748,7 +748,7 @@ namespace portalBan
                 SoundManager.play("shoot");
 
                 while (cond) {
-                    if (target.stack.Count != 0 && (portals = new(target.stack.Where(T => T.Value.faces[-dir].CurrentPortal.type != 0).ToDictionary())).stack.Count != 0) 
+                    if (target.stack.Count != 0 && (portals = new(target.stack.Where(T => T.Value.faces[-dir].CurrentPortal.IsPortal()).ToDictionary())).stack.Count != 0) 
                     {
                         Portal p = new Portal(portals.stack[0].faces[-dir].CurrentPortal.type);
                         Movement m = GetAll(p)[0];
@@ -765,7 +765,7 @@ namespace portalBan
                 int i = 0;
                 foreach (Tile t in target.stack.Values) 
                 {
-                    if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.type == 0) 
+                    if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.IsNull()) 
                     {
                         Dictionary<Vector2Int, Face> dict = new Dictionary<Vector2Int, Face>();
                         foreach (Vector2Int Dir in UnityExtensions.Directions) 
@@ -830,7 +830,7 @@ namespace portalBan
             foreach (Vector3Int v in GetPlayers()) 
             {
                 u = getU(v.V2());
-                if (u.StartingPortal.type != 0) 
+                if (u.StartingPortal.IsPortal()) 
                 {
                     equiped.Add(u.StartingPortal);
                     u.StartingPortal = new Portal(0);

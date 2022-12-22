@@ -37,6 +37,12 @@ namespace portalBan
             }
         }
 
+        public bool IsPortal() =>
+            type != 0;
+
+        public bool IsNull() =>
+            type == 0;
+
         public bool canBeSimpleEntered() =>
             type != 0 && Main.portals[type].simpleEnter != 0;
 

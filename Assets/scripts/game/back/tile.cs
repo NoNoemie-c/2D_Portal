@@ -26,8 +26,11 @@ namespace portalBan
             faces = new Dictionary<Vector2Int, Face>();
             string[] facesTxt = s[(closingParenthesisIndex + 2)..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (facesTxt.Length == 1)
+            {
+                Face f = new Face(facesTxt[0]);
                 for (int i = 0; i < 4; i++)
-                    faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[0]));
+                    faces.Add(UnityExtensions.Directions[i], f);
+            }
             else
                 for (int i = 0; i < 4; i++)
                     faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[i]));

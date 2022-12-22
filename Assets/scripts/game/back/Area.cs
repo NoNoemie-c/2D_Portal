@@ -15,11 +15,12 @@ namespace portalBan
         public int completed, total;
         public Tile reward;
 
+        private static Area? _new;
         public static Area New => 
-            new Area("", (0, 0).v(), (20, 20).v(), 0,
+            _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), 0,
                 new Tile(new Face(true, true, true, false, new Portal(0)), false), 
                 new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
-            );
+            )).Value;
     
         public Area(string s) 
         {

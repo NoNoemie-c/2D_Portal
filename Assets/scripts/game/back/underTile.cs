@@ -13,8 +13,9 @@ namespace portalBan
         public Portal StartingPortal;
         public int lvlId;
 
+        private static UnderTile? _new;
         public static UnderTile New => 
-            new UnderTile(new Portal(0));
+            _new ?? (_new = new UnderTile(new Portal(0))).Value;
     
         public UnderTile(string s) 
         {
