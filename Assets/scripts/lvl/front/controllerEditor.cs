@@ -315,7 +315,7 @@ namespace lvl
             sb.Append("{");
             Main.map.Root.Compile(sb);
             sb.Append("};{");
-            Main.map.currentFloor.Value.level.Compile(sb);
+            Main.map.currentFloor.Value.level.Resize().Compile(sb);
             sb.Append("}");
 
             level lvl = new level(Main.map.Root.name, sb.ToString());

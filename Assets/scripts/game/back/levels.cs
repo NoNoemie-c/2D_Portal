@@ -5,15 +5,13 @@ using System.Linq;
 using System.Text;
 using portalBan;
 
-public sealed class levels : ScriptableObject, ISerializationCallbackReceiver 
+public sealed class levels : ScriptableObject
 {
     public List<level> Levels;
     public List<level> Story;
     public static levels instance;
     [TextArea(1, 1000)] public string overworld;
-
-    public void OnBeforeSerialize() {}
-    public void OnAfterDeserialize() 
+    public void OnValidate() 
     {
         Story = Story
             .Select(x => x.version == Map.encodingVersion? 
