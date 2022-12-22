@@ -12,7 +12,7 @@ namespace lvl
     public sealed class lvlEditor : MonoBehaviour
     {
         [TextArea(0, 20)] public string sample;
-        public static Dictionary<int, Tile>[,] grid;
+        public static TileStack[,] grid;
         public static UnderTile[,] underGrid;
 
         public static lvlEditor This;
@@ -139,7 +139,7 @@ namespace lvl
             foreach (Vector2Int v in objs.GetAllIndices())
             {
                 PlaceUnderTileNoSaving(pos + v, under[v.x, v.y]);
-                foreach (var t in objs[v.x, v.y].Values)
+                foreach (var t in objs[v.x, v.y].stack.Values)
                     PlaceTileNoSaving(pos + v, t);
             }
             UpdateFloor();
@@ -161,24 +161,24 @@ namespace lvl
 
         public static void PlaceFace(Vector2Int pos, Vector2Int dir, Face f, bool isPlayer) 
         {
-            if (grid[pos.x, pos.y].Count == 0)
-                grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}};
+            if (grid[pos.x, pos.y].stack.Count == 0)
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
 
-            grid[pos.x, pos.y][0].faces[dir] = f;
+            grid[pos.x, pos.y].stack[0].faces[dir] = f;
                 
             UpdateFloor();
         }
 
         public static void PlaceTile(Vector2Int pos, Tile t) 
         {
-            grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, t}};
+            grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, t}});
                 
             UpdateFloor();
         }
 
         public static void RemoveTile(Vector2Int pos)
         {
-            grid[pos.x, pos.y].Clear();
+            grid[pos.x, pos.y].stack.Clear();
 
             UpdateFloor();
         }
@@ -188,15 +188,15 @@ namespace lvl
             underGrid[pos.x, pos.y] = u;
         public static void PlaceFaceNoSaving(Vector2Int pos, Vector2Int dir, Face f, bool isPlayer) 
         {
-            if (grid[pos.x, pos.y].Count == 0)
-                grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}};
+            if (grid[pos.x, pos.y].stack.Count == 0)
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
 
-            grid[pos.x, pos.y][0].faces[dir] = f;
+            grid[pos.x, pos.y].stack[0].faces[dir] = f;
         }
         public static void PlaceTileNoSaving(Vector2Int pos, Tile t) =>
-            grid[pos.x, pos.y] = new Dictionary<int, Tile>{{0, t}};
+            grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, t}});
         public static void RemoveTileNoSaving(Vector2Int pos) =>
-            grid[pos.x, pos.y].Clear();
+            grid[pos.x, pos.y].stack.Clear();
         #endregion NoSaving
 
         public static void SetAreaMin(Vector2Int min) 

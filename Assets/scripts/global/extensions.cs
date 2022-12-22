@@ -75,22 +75,6 @@ public static class meta
     public static IEnumerable<T> AppendSingle<T>(this IEnumerable<T> list, T add) =>
         list.Contains(add)? list : list.Append(add);
 
-    public static Dictionary<TKey, TValue>[,] clone<TKey, TValue> (this Dictionary<TKey, TValue>[,] list) 
-    {
-        if (list is null)
-            throw new ArgumentNullException("list", "tried to clone a null grid");
-
-        int w = list.GetLength(0), h = list.GetLength(1);
-
-        var clone = new Dictionary<TKey, TValue>[w, h];
-
-        foreach (int i in ..w)
-            foreach (int j in ..h)
-                clone[i, j] = new(list[i, j]);
-
-        return clone;
-    }
-
     public static List<int> FindAllIndexes<T>(this List<T> list, Predicate<T> match) =>
         list.Select((x, i) => i).Where(i => match(list[i])).ToList();
 
@@ -258,10 +242,8 @@ public static class meta
     public static int FirstAvailableIndex<TValue>(this IDictionary<int, TValue> dict, params int[] indices) 
     {
         int i = 0;
-
         while (indices.Contains(i) || dict.ContainsKey(i))
             i ++;
-
         return i;
     }
 

@@ -47,7 +47,7 @@ public class TileRenderer : MonoBehaviour
 
     public async void Render(Dictionary<int, Tile> t, UnderTile u, Vector2Int pos) 
     { 
-        Clear(t, u);
+        Clear(t.Count != 0, u);
 
         if (t.Count == 0) 
             return;
@@ -142,9 +142,9 @@ public class TileRenderer : MonoBehaviour
         edge.sortingOrder = (u.IsGoal || u.IsPlayerGoal)? 2 : 1;
     }
 
-    public void Clear(Dictionary<int, Tile> t, UnderTile u) 
+    public void Clear(bool isNotEmpty, UnderTile u) 
     {
-        edge.enabled = t.Count != 0;
+        edge.enabled = isNotEmpty;
         player.enabled = false;
 
         objs[(0, 0).v()].portalable.enabled = objs[(0, 0).v()].pushable.enabled = objs[(0, 0).v()].pullable.enabled = false;

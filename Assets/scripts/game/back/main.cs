@@ -11,15 +11,15 @@ namespace portalBan
     {
         public static Dictionary<int, PortalType> portals;
 
-        public static Dictionary<int, Tile>[,] grid;
-        public static List<(Dictionary<int, Tile>[,], Portal[], Movement[])> stack;
+        public static TileStack[,] grid;
+        public static List<(TileStack[,], Portal[], Movement[])> stack;
         public static int stackPos;
         public static UnderTile[,] underGrid; 
 
         public static Action<bool> Render;
         public static Action<Area> Enter;
         public static Action RenderTime, RenderUnder;
-        public static Action<Dictionary<int, Tile>[,]> RenderReset;
+        public static Action<TileStack[,]> RenderReset;
         public static Func<Vector2Int, Vector2Int, Vector2Int, Color, Action, Action> bullet; 
 
         public static List<Action> cancelBullets;
@@ -58,7 +58,7 @@ namespace portalBan
             private static BinaryTree<possibility> possibilities;
             private static bool[] current;
             private static List<Movement> anims;
-            private static Dictionary<int, Tile>[,] grid;
+            private static TileStack[,] grid;
             private static Dictionary<(int, Movement), bool> outcomes;
 
             private sealed class possibility 
@@ -174,7 +174,7 @@ namespace portalBan
                 }
                 #endregion dependency
 
-                public Dictionary<int, Tile>[,] tempGrid;
+                public TileStack[,] tempGrid;
                 public List<Wrapper<dependency>> moves;
                 public List<Wrapper<dependency>> rootMoves;
 
@@ -197,26 +197,23 @@ namespace portalBan
                 }
                 
                 private void setT(Vector2Int pos, Tile t) => 
-                    tempGrid[pos.x, pos.y].Add(tempGrid[pos.x, pos.y].FirstAvailableIndex(), t);
+                    tempGrid[pos.x, pos.y].stack.Add(tempGrid[pos.x, pos.y].stack.FirstAvailableIndex(), t);
 
                 private void removeT(Vector3Int pos) =>
-                    tempGrid[pos.x, pos.y].Remove(pos.z);
+                    tempGrid[pos.x, pos.y].stack.Remove(pos.z);
 
-                private Dictionary<int, Tile> getTList(Vector2Int pos) => 
+                private TileStack getTList(Vector2Int pos) => 
                     new(tempGrid[pos.x, pos.y]);
                 private Tile getT(Vector3Int pos) => 
-                    tempGrid[pos.x, pos.y][pos.z];
+                    tempGrid[pos.x, pos.y].stack[pos.z];
                     
-                private static Dictionary<int, Face> AllFacesInDir(Movement m, Dictionary<int, Tile> nextTiles) =>
-                    nextTiles.Select(x => new KeyValuePair<int, Face>(x.Key, x.Value.faces[-m.end.dir])).ToDictionary();
-
                 private Movement[] GetAll(Portal p) 
                 {
                     var result = new List<Movement>();
 
                     foreach (int x in ..tempGrid.GetLength(0))
                         foreach (int y in ..tempGrid.GetLength(1))
-                            foreach (var t in tempGrid[x, y].Where(T => T.Value.hasPortal(p)))
+                            foreach (var t in tempGrid[x, y].stack.Where(T => T.Value.hasPortal(p)))
                                 foreach (Vector2Int v in t.Value.getDirOf(p))
                                     result.Add(Movement.Simple((x, y, t.Key).v(), v));
 
@@ -276,7 +273,7 @@ namespace portalBan
 
                     if (m.end.dir == (0, 0).v())
                     {
-                        if (getTList(m.end.pos.V2()).Count == 0)
+                        if (getTList(m.end.pos.V2()).stack.Count == 0)
                             // under exit, so try pulling thru portal
                             goto pullThenTrue;
 
@@ -286,16 +283,16 @@ namespace portalBan
 
                     Tile startTile = getT(m.start.pos);
                     var nextTiles = getTList(m.end.next.pos.V2());
-                    Dictionary<int, Face> f = AllFacesInDir(m, nextTiles);
+                    Dictionary<int, Face> f = nextTiles.AllFacesInDir(m);
 
-                    if (nextTiles.Count == 0 || startTile.faces[m.start.dir].IsEnterable || f.All(f1 => f1.Value.IsEnterable))
+                    if (nextTiles.stack.Count == 0 || startTile.faces[m.start.dir].IsEnterable || f.All(f1 => f1.Value.IsEnterable))
                         // pull
                         goto pullThenTrue;
                     
                     if (f.All(f0 => f0.Value.IsPushable))
                     {
                         // push
-                        for (int i = 0; i < nextTiles.Count; i++)
+                        for (int i = 0; i < nextTiles.stack.Count; i++)
                         {
                             output.content.conditions.Add(
                                 new(new andDependency(Movement.Simple((m.end.next.pos.x, m.end.next.pos.y, i).v(), m.end.dir))));
@@ -321,7 +318,7 @@ namespace portalBan
 
                     pullThenTrue:
                         if (tempGrid.validId(m.start.prev.pos.V2()))
-                            foreach (int i in getTList(m.start.prev.pos.V2()).Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key))
+                            foreach (int i in getTList(m.start.prev.pos.V2()).stack.Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key))
                             {
                                 rootMoves.Add(new(new andDependency(
                                         Movement.Simple((m.prev.start.pos.x, m.prev.start.pos.y, i).v(), m.start.prev.dir), 
@@ -351,8 +348,8 @@ namespace portalBan
 
                     Movement m = dep.content.move;
 
-                    Dictionary<int, Tile> nextTiles = getTList(m.end.next.pos.V2());
-                    Dictionary<int, Face> nextFaces = AllFacesInDir(m, nextTiles);
+                    TileStack nextTiles = getTList(m.end.next.pos.V2());
+                    Dictionary<int, Face> nextFaces = nextTiles.AllFacesInDir(m);
 
                     Tile tile = getT(m.start.pos);
                     Face face = tile.faces[m.start.dir];
@@ -420,9 +417,9 @@ namespace portalBan
 
                     // eat
                     // smh reset output for both enter and eat at once
-                    if (face.CurrentPortal.canBeSimpleEntered() && nextTiles.Count > 0) 
+                    if (face.CurrentPortal.canBeSimpleEntered() && nextTiles.stack.Count > 0) 
                     {
-                        if (!nextTiles.Values.All(t3 => t3.faces[-m.end.dir].IsPushable || t3.faces[-m.end.dir].IsPullable)) 
+                        if (!nextTiles.stack.Values.All(t3 => t3.faces[-m.end.dir].IsPushable || t3.faces[-m.end.dir].IsPullable)) 
                             return dep;
                         
                         List<Wrapper<dependency>> D = new List<Wrapper<dependency>>();
@@ -616,7 +613,7 @@ namespace portalBan
                 //current = current.Append(false).ToArray(); hhhhmmmmmmmmmmmmmmmmmmmmmmmm
             }
 
-            public static bool Try(List<Movement> m, out List<Movement> Anims, ref Dictionary<int, Tile>[,] newGrid, out string[] sounds) 
+            public static bool Try(List<Movement> m, out List<Movement> Anims, ref TileStack[,] newGrid, out string[] sounds) 
             {
                 Anims = null;
 
@@ -632,7 +629,7 @@ namespace portalBan
 
                 current = new bool[0];
 
-                Dictionary<int, Tile>[,] nGrid = newGrid.clone();
+                TileStack[,] nGrid = newGrid.clone();
 
                 string[] soundsCopy;
 
@@ -720,7 +717,7 @@ namespace portalBan
 
         public static void reset()
         {
-            Dictionary<int, Tile>[,] g = grid.clone();
+            TileStack[,] g = grid.clone();
 
             grid = map.currentFloor.Value.level.GetObjs(area);
             underGrid = map.currentFloor.Value.level.GetUnder(area);
@@ -745,15 +742,15 @@ namespace portalBan
             foreach (Vector3Int v in GetPlayers()) 
             {
                 Vector2Int current = v.V2() + dir, basePos = current;
-                Dictionary<int, Tile> target = getT(current);
-                Dictionary<int, Tile> portals;
+                TileStack target = getT(current);
+                TileStack portals;
 
                 SoundManager.play("shoot");
 
                 while (cond) {
-                    if (target.Count != 0 && (portals = target.Where(T => T.Value.faces[-dir].CurrentPortal.type != 0).ToDictionary()).Count != 0) 
+                    if (target.stack.Count != 0 && (portals = new(target.stack.Where(T => T.Value.faces[-dir].CurrentPortal.type != 0).ToDictionary())).stack.Count != 0) 
                     {
-                        Portal p = new Portal(portals[0].faces[-dir].CurrentPortal.type);
+                        Portal p = new Portal(portals.stack[0].faces[-dir].CurrentPortal.type);
                         Movement m = GetAll(p)[0];
                         current = m.start.pos.V2();
                         dir = getT(m.start.pos).getDirOf(p)[0];
@@ -762,11 +759,11 @@ namespace portalBan
                     current += dir;
                     target = getT(current);
 
-                    cond = target.Count == 0 || target.All(T => T.Value.faces[-dir].IsEnterable);
+                    cond = target.stack.Count == 0 || target.stack.All(T => T.Value.faces[-dir].IsEnterable);
                 }
 
                 int i = 0;
-                foreach (Tile t in target.Values) 
+                foreach (Tile t in target.stack.Values) 
                 {
                     if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.type == 0) 
                     {
@@ -815,7 +812,7 @@ namespace portalBan
             cancelBullets.ForEach(x => x());
             cancelBullets.Clear();
 
-            Dictionary<int, Tile>[,] newGrid = grid.clone();
+            TileStack[,] newGrid = grid.clone();
 
             bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds);
             
@@ -874,22 +871,22 @@ namespace portalBan
     #endregion input
 
     #region utility
-        public static Dictionary<int, Tile> getT(Vector2Int pos) => 
-            new Dictionary<int, Tile>(grid[pos.x, pos.y]);
-        public static Dictionary<int, Tile> getTRef(Vector2Int pos) => 
+        public static TileStack getT(Vector2Int pos) => 
+            new TileStack(grid[pos.x, pos.y]);
+        public static TileStack getTRef(Vector2Int pos) => 
             grid[pos.x, pos.y];
         public static Tile getT(Vector3Int pos) => 
-            grid[pos.x, pos.y][pos.z];
+            grid[pos.x, pos.y].stack[pos.z];
 
         public static UnderTile getU(Vector2Int pos) => 
             underGrid[pos.x, pos.y];
 
-        public static void setT(Vector2Int pos, Dictionary<int, Tile> t) => 
-            grid[pos.x, pos.y] = new Dictionary<int, Tile>(t);
+        public static void setT(Vector2Int pos, TileStack t) => 
+            grid[pos.x, pos.y] = new TileStack(t);
         public static void setT(Vector2Int pos, Tile t) => 
-            grid[pos.x, pos.y].Add(grid[pos.x, pos.y].FirstAvailableIndex(), t);
+            grid[pos.x, pos.y].stack.Add(grid[pos.x, pos.y].stack.FirstAvailableIndex(), t);
         public static void setT(Vector3Int pos, Tile t) => 
-            grid[pos.x, pos.y][pos.z] = t;
+            grid[pos.x, pos.y].stack[pos.z] = t;
 
         public static void setU(Vector2Int pos, UnderTile u) => 
             underGrid[pos.x, pos.y] = u;
@@ -903,7 +900,7 @@ namespace portalBan
         }
 
         private static void removeT(Vector3Int pos) =>
-            grid[pos.x, pos.y].Remove(pos.z);
+            grid[pos.x, pos.y].stack.Remove(pos.z);
 
         public static List<Movement> GetAll(Portal p) 
         {
@@ -911,7 +908,7 @@ namespace portalBan
 
             for (int x = 0; x < grid.GetLength(0); x++)
                 for (int y = 0; y < grid.GetLength(1); y ++)
-                    foreach (KeyValuePair<int, Tile> t in grid[x, y].Where(T => T.Value.hasPortal(p)))
+                    foreach (KeyValuePair<int, Tile> t in grid[x, y].stack.Where(T => T.Value.hasPortal(p)))
                         foreach (Vector2Int v in t.Value.getDirOf(p))
                             l.Add(Movement.Simple((x, y, t.Key).v(), v));
 
@@ -924,7 +921,7 @@ namespace portalBan
 
             for (int x = 0; x < grid.GetLength(0); x ++)
                 for (int y = 0; y < grid.GetLength(1); y ++)
-                    foreach (int i in grid[x, y].Where(t => t.Value.isPlayer).Select(x => x.Key))
+                    foreach (int i in grid[x, y].stack.Where(t => t.Value.isPlayer).Select(x => x.Key))
                         l.Add((x, y, i).v());
 
             return l;
@@ -941,7 +938,7 @@ namespace portalBan
                 for (int y = 0; y < grid.GetLength(1); y ++)
                     if (underGrid[x, y].IsGoal || underGrid[x, y].IsPlayerGoal) 
                     {
-                        if (!underGrid[x, y].IsSatisfied(grid[x, y].Values.ToArray())) 
+                        if (!underGrid[x, y].IsSatisfied(grid[x, y].stack.Values.ToArray())) 
                         {
                             allSatisfied = false;
 

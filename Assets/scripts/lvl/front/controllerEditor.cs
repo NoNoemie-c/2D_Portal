@@ -43,7 +43,7 @@ namespace lvl
         [SerializeField] private SpriteRenderer selectRect;
         [SerializeField] private TMP_Dropdown insertLvlDropDown;
 
-        public static (UnderTile under, Dictionary<int, Tile> tiles)[,] copy;
+        public static (UnderTile under, TileStack tiles)[,] copy;
         
         private void Awake() 
         {
@@ -119,7 +119,7 @@ namespace lvl
                     place();
 
                 if (controls.keyboardmouse.delete.ReadValue<float>() > 0)
-                    if (lvlEditor.grid.validId(Coords.LevelMousePos) && lvlEditor.grid[Coords.LevelMousePos.x, Coords.LevelMousePos.y].Count > 0)
+                    if (lvlEditor.grid.validId(Coords.LevelMousePos) && lvlEditor.grid[Coords.LevelMousePos.x, Coords.LevelMousePos.y].stack.Count > 0)
                         lvlEditor.RemoveTile(Coords.LevelMousePos);
             } 
             else if (selectControls.keyboardmouse.enabled)
@@ -398,14 +398,14 @@ namespace lvl
                         }
                         else
                         {
-                            if (lvlEditor.grid[pos.x, pos.y].Count == 0 || !Tile.PropertiesEqual(lvlEditor.grid[pos.x, pos.y][0], new Tile(next)))
+                            if (lvlEditor.grid[pos.x, pos.y].stack.Count == 0 || !Tile.PropertiesEqual(lvlEditor.grid[pos.x, pos.y].stack[0], new Tile(next)))
                                 lvlEditor.PlaceTile(pos, new Tile(next, nextIsPlayer));
                         }
                     }
                     else 
                     {   
                         Vector2Int dir = (mousePos - pos).closestOrthogonal();
-                        if (lvlEditor.grid[pos.x, pos.y].Count == 0 || lvlEditor.grid[pos.x, pos.y][0].faces[dir] != next)
+                        if (lvlEditor.grid[pos.x, pos.y].stack.Count == 0 || lvlEditor.grid[pos.x, pos.y].stack[0].faces[dir] != next)
                             lvlEditor.PlaceFace(pos, dir, next, nextIsPlayer);
                     }
                 }
@@ -547,7 +547,7 @@ namespace lvl
                 {
                     Vector2Int v = (x, y).v(), selectPos = posMax - v + selectA;
                     lvlEditor.PlaceUnderTileNoSaving(v,  lvlEditor.underGrid[selectPos.x, selectPos.y]);
-                    foreach (var t in lvlEditor.grid[selectPos.x, selectPos.y].Values)
+                    foreach (var t in lvlEditor.grid[selectPos.x, selectPos.y].stack.Values)
                         lvlEditor.PlaceTileNoSaving(v, t);
                 }
             lvlEditor.UpdateFloor();
@@ -619,7 +619,7 @@ namespace lvl
             if (!Selected || EventSystem.current.currentSelectedGameObject is not null)
                 return;
 
-            copy = new (UnderTile, Dictionary<int, Tile>)[selectB.x - selectA.x + 1, selectB.y - selectA.y + 1];
+            copy = new (UnderTile, TileStack)[selectB.x - selectA.x + 1, selectB.y - selectA.y + 1];
 
             for (int x = selectA.x; x <= selectB.x; x ++)
                 for (int y = selectA.y; y <= selectB.y; y ++)
@@ -634,7 +634,7 @@ namespace lvl
             foreach (Vector2Int v in copy.GetAllIndices())
             {
                 lvlEditor.PlaceUnderTileNoSaving(selectA + v, copy[v.x, v.y].under);
-                foreach (var t in copy[v.x, v.y].tiles.Values)
+                foreach (var t in copy[v.x, v.y].tiles.stack.Values)
                     lvlEditor.PlaceTileNoSaving(selectA + v, t);
             }
             lvlEditor.UpdateFloor();
