@@ -586,6 +586,8 @@ namespace lvl
             lvlEditor.PlaceUnderTileNoSaving(Coords.LevelMousePos, UnderTile.New);
 
             lvlEditor.UpdateFloor();
+
+            Render();
         }
 
         public void PlaceSelect()
