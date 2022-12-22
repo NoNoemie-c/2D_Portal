@@ -101,11 +101,14 @@ namespace portalBan
             if (faces.Values.Distinct().Count() == 1)
                 faces.Values.First().Compile(sb);
             else 
+            {
                 foreach (Face f in faces.Values) 
                 {
                     f.Compile(sb);
                     sb.Append(",");
                 }
+                sb.Remove(sb.Length-1, 1);
+            }
             sb.Append("}");
         }
 
@@ -117,5 +120,8 @@ namespace portalBan
 
         public static bool PropertiesEqual(Tile a, Tile b) =>
             a.isPlayer == b.isPlayer && a.faces.SequenceEqual(b.faces);
+
+        public override int GetHashCode() =>
+            ID;
     }
 }

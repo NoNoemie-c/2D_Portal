@@ -36,6 +36,9 @@ namespace portalBan
             {
                 int x = Mathf.FloorToInt((float) i / objs.GetLength(1)), y = i % objs.GetLength(1);
 
+                if (x >= objs.GetLength(0) || y >= objs.GetLength(1))
+                    break;
+
                 objs[x, y] = new Dictionary<int, Tile>();
                 string[] tiles = Objs[i].Split(',', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
                 
@@ -50,7 +53,7 @@ namespace portalBan
 
         public void Compile(StringBuilder sb)  
         {
-            if (objs == null)
+            if (objs is null)
                 return;
 
             sb.Append(objs.GetLength(0));
@@ -67,8 +70,10 @@ namespace portalBan
                         pair.Value.Compile(sb);
                         sb.Append(",");
                     }
+                    sb.Remove(sb.Length-1, 1); // optimize for lvl size
                     sb.Append(";");
                 }
+            sb.Remove(sb.Length-1, 0); // optimize for lvl size
         }
 
         public Dictionary<int, Tile>[,] GetObjs(Area area)
