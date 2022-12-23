@@ -8,12 +8,11 @@ using portalBan;
 public sealed class levels : ScriptableObject
 {
     public List<level> Levels;
-    public List<level> Story;
     public static levels instance;
     [TextArea(1, 1000)] public string overworld;
     public void OnValidate() 
     {
-        Story = Story
+        Levels = Levels
             .Select(x => x.version == Map.encodingVersion? 
                 x : 
                 x)
@@ -32,7 +31,6 @@ public sealed class levels : ScriptableObject
 
                 return new level(x.area.name, sb.ToString());
             })
-            
             .ToList();
     } 
 }
