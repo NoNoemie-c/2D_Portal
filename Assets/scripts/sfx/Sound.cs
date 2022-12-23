@@ -2,29 +2,30 @@ using UnityEngine;
 using System;
 using System.Threading.Tasks;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 namespace sfx 
 {
     [CreateAssetMenu(fileName="new sound", menuName="Sound")]
     public sealed class Sound : ScriptableObject
     {
-        public int startAt, volume = 1;
+        public float startAt;
+        [Range(0, 1)] public float volume = 1;
         public AudioClip clip;
 
-        public async Task play(GameObject prefab) 
+        public IEnumerator play(GameObject prefab, Transform parent) 
         {
-            await Task.Delay(startAt);
+            if (startAt != 0)
+                yield return new WaitForSeconds(startAt);
 
-            var a = GameObject.Instantiate(prefab, Camera.current.transform.position, Quaternion.identity, Camera.current.transform).GetComponent<AudioSource>();
+            var a = GameObject.Instantiate(prefab, parent.position, Quaternion.identity, parent).GetComponent<AudioSource>();
 
             a.clip = clip;
             a.volume = volume;
 
-            Debug.Log(name);
-
             a.Play();
 
-            await Task.Delay(Mathf.RoundToInt(clip.length * 1000));
+            yield return new WaitForSeconds(clip.length);
 
             Destroy(a);
         }

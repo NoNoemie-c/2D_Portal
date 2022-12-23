@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc35112a7d2c34cefa7ab82883969cff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sample: 
+  sample: '{{oddity};0,0;0,0;8,6;0(0){1110(0)};{(1)(d28c3eff)(2)(0)(0),(2)(5186d0ff)(1)(0)(0),}};{8;6;0,0(170){1};0,0(366){1};0,0(518){1};0,0(538){1};0,0(560){1};0,0(682){1};0,0(195){1};0,0(941){1010(0)};0,0(916){1010(0)};0,0(882){1010(0)};10(0)(-1),0(1030){1010(0)};0,0(692){1};0,0(206){1};0;0;0;10(0)(-1);0,0(696){1};0,0(219){1};0;0,1(1029){1,0010(2),1,0010(1)};0;10(0)(-1);0,0(709){1};0,0(234){1};0;0;0;10(0)(-1);0,0(724){1};0,0(244){1};0;0;0;10(0)(-1);0,0(739){1};0,0(255){1};0,0(993){1010(0)};0,0(973){1010(0)};0;10(0)(-1);0,0(755){1};0,0(260){1};0,0(18){1};0,0(856){1};0,0(825){1};0,0(804){1};0,0(781){1};}'
   tuto: {fileID: 771765422}
   text: {fileID: 1662696829}
   trans: {fileID: 1497288798}
@@ -424,7 +424,7 @@ GameObject:
   m_Component:
   - component: {fileID: 492651867}
   m_Layer: 5
-  m_Name: level0
+  m_Name: first steps
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -502,7 +502,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_AdditionalShaderChannelsFlag: 1
+  m_AdditionalShaderChannelsFlag: 25
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
@@ -1902,7 +1902,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_AdditionalShaderChannelsFlag: 1
+  m_AdditionalShaderChannelsFlag: 25
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
@@ -2000,7 +2000,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1997171763}
   m_Layer: 5
-  m_Name: level2
+  m_Name: forgiveness
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

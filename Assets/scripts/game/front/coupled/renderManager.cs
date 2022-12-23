@@ -38,7 +38,7 @@ public sealed class renderManager : MonoBehaviour
         underRenderers = new UnderTileRenderer[grid.GetLength(0), grid.GetLength(1)];
         foreach (int x in ..grid.GetLength(0))
             foreach (int y in ..grid.GetLength(1))
-                if (editor || underGrid[x, y].IsEmpty())
+                if (editor || !underGrid[x, y].IsEmpty())
                     underRenderers[x, y] = Instantiate(underTilePrefab, Coords.LevelToWorld((x, y).v()), Quaternion.identity, transform).GetComponent<UnderTileRenderer>();
 
         RenderUnder(grid, underGrid);

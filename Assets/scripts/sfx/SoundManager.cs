@@ -29,9 +29,7 @@ namespace sfx
             if (!sounds.ContainsKey(s))
                 throw new ArgumentException($"no sound named {s}");
 
-            print(s);
-
-            sounds[s].play(audioSourcePrefab);
+            _instance.StartCoroutine(sounds[s].play(audioSourcePrefab, UnityExtensions.MainCamera.transform));
         }
     }
 }
