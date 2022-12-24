@@ -22,22 +22,27 @@ namespace portalBan
 
         public int FloorCount => _floors.Count;
 
-        public Map(string s) // string* => better perf
+        public Map(ReadOnlySpan<char> s) // string* => better perf
         {
-            if (string.IsNullOrEmpty(s))
+            if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
+            var S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
             try
             {
-                Root = new Area(S[0][1..^1]);
+                Root = new Area(s[S[0]][1..^1]);
             } 
             catch (Exception e)
             {
                 throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
             }
            
-            _floors = S.Skip(1).Select(x => x.EndsWith("}}")? x[1..^1] : x).ToList();
+            _floors = new();
+            foreach (var r in S[1..])
+            {
+                var str = s[r];
+                _floors.Add((str.EndsWith("}}")? str[1..^1] : str).ToString());
+            }
         }
         public Map()
         {

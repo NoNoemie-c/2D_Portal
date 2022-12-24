@@ -87,11 +87,8 @@ public static class meta
     public static Dictionary<T, M> ToDictionary<T, M>(this IEnumerable<KeyValuePair<T, M>> l) =>
         l.ToDictionary(x => x.Key, x => x.Value);
 
-    public static string SubstringI(this string s, int SI, int EI) =>
-        s.Substring(SI, (s.Length + EI) % s.Length - SI);
-
     public static bool b(this char c) =>
-        c == '0'? false : true;
+        c == '1';
 
     public static bool ContainsRange<T>(this IEnumerable<T> table, IEnumerable<T> range) =>
         table.Any(x => range.Contains(x));
@@ -134,11 +131,11 @@ public static class meta
     public static int FindIndex<T>(this IEnumerable<T> t, Predicate<T> predicate) => 
         t.Select((x, i) => predicate(x)? i : -1).Where(x => x != -1).DefaultIfEmpty(-1).First();
 
-    public static IEnumerable<string> Split(this string s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
+    public static Range[] Split(this ReadOnlySpan<char> s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
     {
-        StringBuilder fill = new StringBuilder();
-        int currentVal = 0;
+        List<Range> ranges = new();
 
+        int currentVal = 0, lastSeparatorI = 0;
         for (int i = 0; i < s.Length; i++) 
         {
             char c = s[i];
@@ -155,22 +152,22 @@ public static class meta
                 }
             }
 
-            if (c == split && currentVal == 0) 
+            if (currentVal == 0 && c == split) 
             {
-                if (fill.Length != 0 || options == StringSplitOptions.None)
-                    yield return fill.ToString();
+                if (lastSeparatorI != i || options == StringSplitOptions.None)
+                    ranges.Add(lastSeparatorI..i);
                     
-                fill.Clear();
-            } 
-            else
-                fill.Append(c);
+                lastSeparatorI = i + 1;
+            }
         }
 
-        if (fill.Length != 0 || options == StringSplitOptions.None)
-            yield return fill.ToString();
+        if (lastSeparatorI < s.Length || options == StringSplitOptions.None)
+            ranges.Add(lastSeparatorI..);
+
+        return ranges.ToArray();
     }
 
-    public static int IndexOf(this string s, char of, params (char, char)[] ignoreBetween) 
+    public static int IndexOf(this ReadOnlySpan<char> s, char of, params (char, char)[] ignoreBetween) 
     {
         int currentVal = 0;
         for (int i = 0; i < s.Length; i ++) 

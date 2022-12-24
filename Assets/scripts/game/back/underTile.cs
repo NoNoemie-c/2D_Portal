@@ -17,22 +17,22 @@ namespace portalBan
         public static UnderTile New => 
             _new ?? (_new = new UnderTile(new Portal(0))).Value;
     
-        public UnderTile(string s) 
+        public UnderTile(in ReadOnlySpan<char> s) 
         {
-            if (string.IsNullOrEmpty(s))
+            if (s.Length == 0)
                 throw new ArgumentNullException("s was null or empty string");
 
-            if (s == "0")
+            if (s.Length == 1)
                 this = New;
             else 
             {
                 IsGoal = s[0].b();
                 IsPlayerGoal = s[1].b();
 
-                string[] S = s.Replace(")", "").Split('(');
+                var S = s.Split('(');
 
-                StartingPortal = new Portal(S[1]);
-                lvlId = S.Length > 2? int.Parse(S[2]) : -1;
+                StartingPortal = new Portal(s[S[1]][..^1]);
+                lvlId = S.Length > 2? int.Parse(s[S[2]][..^1]) : -1;
             }
         }
         public UnderTile(Portal StartingPortal, bool IsGoal = false, bool IsPlayerGoal = false, int lvlId = -1) =>

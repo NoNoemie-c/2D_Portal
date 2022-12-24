@@ -2,6 +2,7 @@ using System.Text;
 using System.Collections.Generic;
 using sfx;
 using UnityEngine;
+using System;
 
 namespace portalBan
 {
@@ -11,7 +12,7 @@ namespace portalBan
 
         public Portal(int type, int omegaLevel = 0, int infinityLevel = 0) =>
             (this.type, this.omegaLevel, this.infinityLevel) = (type, infinityLevel, omegaLevel);
-        public Portal(string s) 
+        public Portal(in ReadOnlySpan<char> s) 
         {
             omegaLevel = infinityLevel = 0;
 

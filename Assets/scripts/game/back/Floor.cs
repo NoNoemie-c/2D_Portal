@@ -23,23 +23,23 @@ namespace portalBan
             this.areas = areas;
             this.level = level;
         }
-        public Floor(string s)
+        public Floor(in ReadOnlySpan<char> s)
         {
             try
             {
-                string[] str = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
-                level = new Level(str[0][1..^1]);
+                var ranges = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+                level = new Level(s[ranges[0]][1..^1]);
 
                 areas = new Dictionary<int, Area>();
-                if (str.Length == 1)
+                if (ranges.Length == 1)
                     return;
                     
-                foreach (string S in str.Skip(1).Select(x => x[1..^1]))
-                    areas.Add(areas.FirstAvailableIndex(0), new Area(S));
+                foreach (var S in ranges.Skip(1))
+                    areas.Add(areas.FirstAvailableIndex(0), new Area(s[S][1..^1]));
             } 
             catch (Exception e)
             {
-                throw new Exception($"{e}\n ocurred during parsing (to Floor) of {s}");
+                throw new Exception($"{e}\n ocurred during parsing (to Floor) of {s.ToString()}");
             }
         }
 
