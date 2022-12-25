@@ -8,7 +8,7 @@ using System.Linq;
 
 public class TileRenderer : MonoBehaviour 
 {
-    private SpriteRenderer player;
+    protected SpriteRenderer player;
     private LineRenderer edge;
     private Dictionary<Vector2Int, TileRendererObjects> objs;
 
@@ -51,6 +51,8 @@ public class TileRenderer : MonoBehaviour
 
         if (t.Count == 0) 
             return;
+
+        _idle();
         
         if (t.Count == 1) 
         {
@@ -66,10 +68,12 @@ public class TileRenderer : MonoBehaviour
 
                 await 1.Seconds();
 
-                if (player is null)
+                if (player == null)
                     return;
             }
     }
+
+    protected virtual async void _idle() { await Task.Yield(); }
 
     public void RenderTile(Tile t, Dictionary<int, Tile> T, UnderTile u, Vector2Int pos) 
     {

@@ -958,6 +958,21 @@ namespace portalBan
 
             return allSatisfied;
         }
-    #endregion utility
+
+        public static Vector2Int GetRandomPlayerGoal()
+        {
+            List<Vector2Int> poses = new();
+
+            foreach (int x in ..grid.GetLength(0))
+                foreach (int y in ..grid.GetLength(1))
+                    if (underGrid[x, y].IsPlayerGoal)
+                        poses.Add((x, y).v());
+
+            if (poses.Count == 0)
+                return (-1, -1).v();
+                
+            return poses[UnityEngine.Random.Range(0, poses.Count)];
+        }
+        #endregion utility
     }
 }
