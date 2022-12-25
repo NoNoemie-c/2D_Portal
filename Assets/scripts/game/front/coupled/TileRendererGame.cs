@@ -23,7 +23,7 @@ public sealed class TileRendererGame : TileRenderer
             transform.position = Vector3.Lerp(Pos, Next, (start? 0 : .5f) + i / (float) detail);
         }
 
-        PlayerEyeAnim.TweenTo(player.transform, m.end.dir.V2() * .5f);
+        StartCoroutine(PlayerEyeAnim.TweenTo(player.transform, m.end.dir.V2() * .5f, .5f));
 
         foreach (Renderer s in renderers)
             s.sortingLayerName = layer;
@@ -43,24 +43,22 @@ public sealed class TileRendererGame : TileRenderer
 
         foreach (Renderer s in renderers)
             s.sortingLayerName = "default";
-
-        _idle();
     }
 
-    protected override async void _idle()
+    protected override IEnumerator _idle()
     {
-        await 1.Seconds();
+        yield return new WaitForSeconds(1);
 
-        await PlayerEyeAnim.TweenTo(player.transform, (0, 0).v());
+        yield return StartCoroutine(PlayerEyeAnim.TweenTo(player.transform, (0, 0).v()));
 
         while (true)
         {
-            await 5.Seconds();
+            yield return new WaitForSeconds(5);
 
             if (player == null)
-                return;
+                yield break;
 
-            await PlayerEyeAnim.RandomAnim().Play(player.transform);
+            yield return StartCoroutine(PlayerEyeAnim.RandomAnim() (player.transform));
         }
     }
 

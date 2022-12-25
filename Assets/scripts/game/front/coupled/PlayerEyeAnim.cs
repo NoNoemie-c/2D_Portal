@@ -1,35 +1,33 @@
+using System;
+using System.Collections;
 using System.Threading.Tasks;
 using portalBan;
 using UnityEngine;
 
-public class PlayerEyeAnim
+public static class PlayerEyeAnim
 {
-    public delegate Task Anim(Transform t);
-    public Anim Play;
-
-    public PlayerEyeAnim(Anim play) =>
-        Play = play;
-
-    public static async Task TweenTo(Transform t, Vector2 pos, float speed = .3f, int delta = 20, float minDeltaSquared = .01f)
+    public static MonoBehaviour _coroutiner;
+    
+    public static IEnumerator TweenTo(Transform t, Vector2 pos, float speed = .3f, float delta = .02f, float minDeltaSquared = .01f)
     {
         if (t == null)
-            return;
+            yield break;
 
         while ((t.localPosition.V2() - pos).sqrMagnitude > minDeltaSquared)
         {
             t.localPosition += ((pos - t.localPosition.V2()) * speed).V3();
 
-            await delta.Milliseconds();
+            yield return new WaitForSeconds(delta);
 
             if (t == null)
-                return;
+                yield break;
         }
 
         t.localPosition = pos;
     }
 
-    public static PlayerEyeAnim RandomAnim() =>
-        Random.Range(0, 7) switch
+    public static Func<Transform, IEnumerator> RandomAnim() =>
+        UnityEngine.Random.Range(0, 7) switch
         {
             0 => Blink,
             1 => LookRandomly,
@@ -41,95 +39,103 @@ public class PlayerEyeAnim
             _ => throw new System.Exception("RandomAnim index out of range")
         };
 
-
-    public static PlayerEyeAnim WaitRandom = new PlayerEyeAnim(async t =>
+    private static IEnumerator WaitRandom(Transform t)
     {
+        Debug.Log("Wait random");
         if (t == null)
-            return;
+            yield break;
 
-        await Random.Range(0, 2000).Seconds();
-    });
-    public static PlayerEyeAnim Blink = new PlayerEyeAnim(async t =>
+        yield return new WaitForSeconds(UnityEngine.Random.Range(0, 3f));
+    }
+    private static IEnumerator Blink(Transform t)
     {
+        Debug.Log("Blink");
         if (t == null)
-            return;
+            yield break;
 
-        Vector3 closingDelta = (t.localScale.x, -.1f, 0).v(), openingDelta = (t.localScale.x, .1f, 0).v();
+        Vector3 closingDelta = (0f, -.2f, 0).v(), openingDelta = (0f, .2f, 0).v();
         for (int _ = 0; _ < 2; _++) 
         {
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 5; i++)
             {
                 t.localScale += closingDelta;
-                await 20.Milliseconds();
+                yield return new WaitForSeconds(.02f);
 
                 if (t == null)
-                    return;
+                    yield break;
             }
-            for (int i = 0; i < 10; i++)
+            yield return new WaitForSeconds(.5f);
+            for (int i = 0; i < 5; i++)
             {
                 t.localScale += openingDelta;
-                await 20.Milliseconds();
+                yield return new WaitForSeconds(.02f);
 
                 if (t == null)
-                    return;
+                    yield break;
             }
         }
-    });
+    }
 
-    public static PlayerEyeAnim LookRandomly = new PlayerEyeAnim(async t =>
+    private static IEnumerator LookRandomly(Transform t)
     {
+        Debug.Log("Look randomly");
         if (t == null)
-            return;
+            yield break;
 
-        await TweenTo(t, (Random.Range(-1f, 1), Random.Range(-1f, 1)).v() * .75f);
-        await TweenTo(t, (0, 0).v());
-    });
-    public static PlayerEyeAnim LookRandomlyQuick = new PlayerEyeAnim(async t =>
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (UnityEngine.Random.Range(-1f, 1), UnityEngine.Random.Range(-1f, 1)).v() * .75f));
+        yield return new WaitForSeconds(3);
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v()));
+    }
+    private static IEnumerator LookRandomlyQuick(Transform t)
     {
+        Debug.Log("Look randomly quick");
         if (t == null)
-            return;
+            yield break;
 
-        await TweenTo(t, (Random.Range(-1f, 1), Random.Range(-1f, 1)).v() * .75f, .3f);
-        await TweenTo(t, (0, 0).v(), .6f);
-    });
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (UnityEngine.Random.Range(-1f, 1), UnityEngine.Random.Range(-1f, 1)).v() * .75f, .3f));
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v(), .6f));
+    }
 
-    public static PlayerEyeAnim Panik = new PlayerEyeAnim(async t =>
+    private static IEnumerator Panik(Transform t)
     {
+        Debug.Log("panik");
         if (t == null)
-            return;
+            yield break;
 
-        for (int _ = 0; _ < 6; _++)
-            await LookRandomlyQuick.Play(t);
-    });
+        for (int _ = 0; _ < 10; _++)
+            yield return _coroutiner.StartCoroutine(LookRandomlyQuick(t));
+    }
 
-    public static PlayerEyeAnim Circle = new PlayerEyeAnim(async t =>
+    private static IEnumerator Circle(Transform t)
     {
+        Debug.Log("circle");
         if (t == null)
-            return;
+            yield break;
 
-        int angle = Random.Range(0, 36);
-        await TweenTo(t, (0, .5f).v().Rotate(angle * 10));
+        int angle = UnityEngine.Random.Range(0, 36);
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (0, .5f).v().Rotate(angle * 10)));
 
         for (int i = 0; i < 36; i++)
-            await TweenTo(t, (0, .5f).v().Rotate((angle + i) * 10), .6f);
+            yield return _coroutiner.StartCoroutine(TweenTo(t, (0, .5f).v().Rotate((angle + i) * 10), .6f));
 
-        await TweenTo(t, (0, 0).v());
-    });
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v()));
+    }
 
-    public static PlayerEyeAnim LookAtGoal = new PlayerEyeAnim(async t =>
+    private static IEnumerator LookAtGoal(Transform t)
     {
+        Debug.Log("LookAtGoal");
         if (t == null)
-            return;
+            yield break;
         
         Vector2 dir = (Coords.LevelToWorld(Main.GetRandomPlayerGoal()) - t.position).normalized * .75f;
 
         if (dir == (-1, -1).v())
-            return;
+            yield break;
 
-        await TweenTo(t, dir);
-        await 5.Seconds();
+        yield return _coroutiner.StartCoroutine(TweenTo(t, dir));
+        yield return new WaitForSeconds(5);
         if (t == null)
-            return;
-        await TweenTo(t, (0, 0).v());
-    });
+            yield break;
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v()));
+    }
 }

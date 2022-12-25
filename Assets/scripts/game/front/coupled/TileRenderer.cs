@@ -52,7 +52,8 @@ public class TileRenderer : MonoBehaviour
         if (t.Count == 0) 
             return;
 
-        _idle();
+        if (t.Any(x => x.Value.isPlayer))
+            StartCoroutine(_idle());
         
         if (t.Count == 1) 
         {
@@ -73,7 +74,7 @@ public class TileRenderer : MonoBehaviour
             }
     }
 
-    protected virtual async void _idle() { await Task.Yield(); }
+    protected virtual IEnumerator _idle() { yield break; }
 
     public void RenderTile(Tile t, Dictionary<int, Tile> T, UnderTile u, Vector2Int pos) 
     {
