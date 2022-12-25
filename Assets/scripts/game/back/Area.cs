@@ -12,12 +12,12 @@ namespace portalBan
         public Dictionary<int, PortalType> portals;
         public Vector2Int Min, Max;
         public string name;
-        public int completed, total;
+        public bool completed;
         public Tile reward;
 
         private static Area? _new;
         public static Area New => 
-            _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), 0,
+            _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), false,
                 new Tile(new Face(true, true, true, false, new Portal(0)), false), 
                 new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
             )).Value;
@@ -27,13 +27,10 @@ namespace portalBan
             if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            var ranges = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+            var ranges = s.Split();
             name = s[ranges[0]][1..^1].ToString();
 
-            var s1 = s[ranges[1]];
-            var sub = s1.Split(',');
-            completed = int.Parse(s1[sub[0]]);
-            total = int.Parse(s1[sub[1]]);
+            completed = s[ranges[1]][0].b();
 
             var s2 = s[ranges[2]];
             var Objs = s2.Split(',');
@@ -56,17 +53,15 @@ namespace portalBan
                 portals.Add(p.id, p);
             }
         }
-        public Area(string name, Vector2Int Min, Vector2Int Max, int total, Tile reward, Dictionary<int, PortalType> portals) =>
-            (this.name, this.Min, this.Max, this.completed, this.total, this.reward, this.portals) = (name, Min, Max, 0, total, reward, new(portals));
+        public Area(string name, Vector2Int Min, Vector2Int Max, bool completed, Tile reward, Dictionary<int, PortalType> portals) =>
+            (this.name, this.Min, this.Max, this.completed, this.reward, this.portals) = (name, Min, Max, completed, reward, new(portals));
 
         public void Compile(StringBuilder sb)  
         {
             sb.Append("{");
             sb.Append(name);
             sb.Append("};");
-            sb.Append(completed);
-            sb.Append(",");
-            sb.Append(total);
+            sb.Append(completed? "1" : "0");
 
             sb.Append(";");
             sb.Append(Min.x);

@@ -27,7 +27,7 @@ namespace portalBan
             if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            var Objs = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+            var Objs = s.Split();
             int w = int.Parse(s[Objs[0]]), h = int.Parse(s[Objs[1]]);
             objs = new TileStack[w, h];
             under = new UnderTile[w, h];

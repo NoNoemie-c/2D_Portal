@@ -15,7 +15,23 @@ public sealed class levels : ScriptableObject
         Levels = Levels
             .Select(x => x.version == Map.encodingVersion? 
                 x : 
-                x)
+                (
+                    x,
+                    x.lvl.AsSpan().Split()
+                ).Map(x => 
+                    new level(x.Item1.name, 
+                        "{" +
+                            x.Item1.lvl[x.Item2[0]][1..^1]
+                                .Map(x => 
+                                    (x, x.AsSpan().Split())
+                                ).Map(x =>
+                                    x.Item1[x.Item2[0]] +
+                                    ";0;" +
+                                    x.Item1[x.Item2[2].Start..]
+                                )
+                        + "};" +
+                            x.Item1.lvl[x.Item2[1]]
+                )))
                 
             // auto compression
             .Select(x => x.asLvl())

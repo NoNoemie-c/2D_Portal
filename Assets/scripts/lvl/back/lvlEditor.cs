@@ -91,8 +91,6 @@ namespace lvl
 
         private static void AddArea(Vector2Int pos, Area area)
         {
-            CurrentArea.total++;
-
             int id = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
             Main.map.currentFloor.Value.areas.Add(id, CurrentArea = area);
             CurrentAreaId = id;

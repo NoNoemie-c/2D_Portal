@@ -27,7 +27,7 @@ namespace portalBan
         {
             try
             {
-                var ranges = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+                var ranges = s.Split();
                 level = new Level(s[ranges[0]][1..^1]);
 
                 areas = new Dictionary<int, Area>();

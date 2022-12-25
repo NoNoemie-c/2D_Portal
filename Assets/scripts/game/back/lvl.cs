@@ -30,7 +30,7 @@ public struct level
             throw new FormatException($"deprecated format for '{name}'");
 
         var str = lvl.AsSpan();
-        var ranges = str.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
+        var ranges = str.Split();
 
         try 
         {
