@@ -51,6 +51,8 @@ public sealed class controller : MonoBehaviour
         });
            
         prevEquiped = new Portal[]{};
+
+        select.parent.gameObject.SetActive(false);
     }
 
     private void FixedUpdate() 
@@ -92,26 +94,6 @@ public sealed class controller : MonoBehaviour
             pickPortal(-Mathf.RoundToInt(controls.keyboard.pickPortal.ReadValue<float>()));
         else
             pickSpeed = basePickSpeed;
-
-        if (!Main.equiped.SequenceEqual(prevEquiped)) 
-        {
-            select.localPosition = (Main.selectedPortal * 100, -100, 0).v();
-            select.parent.gameObject.SetActive(Main.equiped.Count != 0);
-            foreach(Transform m in select.parent.GetComponentsInChildren<Transform>())
-                if (m.name != "select" && m.name != "selectportal")
-                    Destroy(m.gameObject);
-
-            for (int i = 0; i < Main.equiped.Count; i++) 
-            {
-                Image img = Instantiate(portalSelectPrefab, (0, 0, 0f).v(), Quaternion.identity, select.parent).GetComponent<Image>();// tween the portals menu in
-                img.transform.localPosition = (i * 100, 0, 0).v();
-                img.color = Main.portals[Main.equiped[i].type].color;
-                
-                img.enabled = true;
-            }
-
-            prevEquiped = Main.equiped.ToArray();
-        }
     }
 
     private void pickPortal(int dir) 
@@ -155,6 +137,26 @@ public sealed class controller : MonoBehaviour
         Main.OnPlayerMove(dir);
 
         winTxt.gameObject.SetActive(Main.canWin);
+
+        if (!Main.equiped.SequenceEqual(prevEquiped)) 
+        {
+            select.localPosition = (Main.selectedPortal * 100, -100, 0).v();
+            select.parent.gameObject.SetActive(Main.equiped.Count != 0);
+            foreach(Transform m in select.parent.GetComponentsInChildren<Transform>())
+                if (m.name != "select" && m.name != "selectportal")
+                    Destroy(m.gameObject);
+
+            for (int i = 0; i < Main.equiped.Count; i++) 
+            {
+                Image img = Instantiate(portalSelectPrefab, (0, 0, 0f).v(), Quaternion.identity, select.parent).GetComponent<Image>();// tween the portals menu in
+                img.transform.localPosition = (i * 100, 0, 0).v();
+                img.color = Main.portals[Main.equiped[i].type].color;
+                
+                img.enabled = true;
+            }
+
+            prevEquiped = Main.equiped.ToArray();
+        }
     }
 
     private void shoot(Vector2Int dir)

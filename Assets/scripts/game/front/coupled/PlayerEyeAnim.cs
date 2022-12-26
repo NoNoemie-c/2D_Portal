@@ -56,7 +56,7 @@ public static class PlayerEyeAnim
         Vector3 closingDelta = (0f, -.2f, 0).v(), openingDelta = (0f, .2f, 0).v();
         for (int _ = 0; _ < 2; _++) 
         {
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 10; i++)
             {
                 t.localScale += closingDelta;
                 yield return new WaitForSeconds(.02f);
@@ -65,7 +65,7 @@ public static class PlayerEyeAnim
                     yield break;
             }
             yield return new WaitForSeconds(.5f);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 10; i++)
             {
                 t.localScale += openingDelta;
                 yield return new WaitForSeconds(.02f);
@@ -82,7 +82,7 @@ public static class PlayerEyeAnim
         if (t == null)
             yield break;
 
-        yield return _coroutiner.StartCoroutine(TweenTo(t, (UnityEngine.Random.Range(-1f, 1), UnityEngine.Random.Range(-1f, 1)).v() * .75f));
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (UnityEngine.Random.Range(-1f, 1), UnityEngine.Random.Range(-1f, 1)).v().normalized * .75f));
         yield return new WaitForSeconds(3);
         yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v()));
     }
@@ -92,7 +92,7 @@ public static class PlayerEyeAnim
         if (t == null)
             yield break;
 
-        yield return _coroutiner.StartCoroutine(TweenTo(t, (UnityEngine.Random.Range(-1f, 1), UnityEngine.Random.Range(-1f, 1)).v() * .75f, .3f));
+        yield return _coroutiner.StartCoroutine(TweenTo(t, (UnityEngine.Random.Range(-1f, 1), UnityEngine.Random.Range(-1f, 1)).v().normalized * .75f, .3f));
         yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v(), .6f));
     }
 
@@ -116,7 +116,7 @@ public static class PlayerEyeAnim
         yield return _coroutiner.StartCoroutine(TweenTo(t, (0, .5f).v().Rotate(angle * 10)));
 
         for (int i = 0; i < 36; i++)
-            yield return _coroutiner.StartCoroutine(TweenTo(t, (0, .5f).v().Rotate((angle + i) * 10), .6f));
+            yield return _coroutiner.StartCoroutine(TweenTo(t, (0, .5f).v().Rotate((angle + i) * 10), .3f));
 
         yield return _coroutiner.StartCoroutine(TweenTo(t, (0, 0).v()));
     }
@@ -129,7 +129,7 @@ public static class PlayerEyeAnim
         
         Vector2 dir = (Coords.LevelToWorld(Main.GetRandomPlayerGoal()) - t.position).normalized * .75f;
 
-        if (dir == (-1, -1).v())
+        if (dir.x < 0)
             yield break;
 
         yield return _coroutiner.StartCoroutine(TweenTo(t, dir));
