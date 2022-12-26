@@ -81,7 +81,7 @@ namespace portalBan
                 .Zip(Main.underGrid.ToIEnumerable(), (a, b) => 
                     b.lvlId > 0? 
                         Main.map.currentFloor.Value.areas[b.lvlId].Map(x => 
-                            x.completed == x.total? 
+                            x.completed? 
                                 new TileStack(new Dictionary<int, Tile>{{0, x.reward.Do(x => x.ID = 100_000 + b.lvlId)}}) : 
                                 a) : 
                         a)

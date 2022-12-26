@@ -21,6 +21,8 @@ public sealed class renderManager : MonoBehaviour
         bulletPrefab = Resources.Load<GameObject>("prefabs/bullet");
 
         transform = GetComponent<Transform>();
+
+        PlayerEyeAnim._coroutiner = this;
     }
 
     public static void Setup(TileStack[,] grid, UnderTile[,] underGrid, bool editor) 

@@ -22,13 +22,13 @@ namespace portalBan
                 )).Value;
         }
     
-        public Level(string s) 
+        public Level(in ReadOnlySpan<char> s) 
         {
-            if (string.IsNullOrEmpty(s))
+            if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            string[] Objs = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
-            int w = int.Parse(Objs[0]), h = int.Parse(Objs[1]);
+            var Objs = s.Split();
+            int w = int.Parse(s[Objs[0]]), h = int.Parse(s[Objs[1]]);
             objs = new TileStack[w, h];
             under = new UnderTile[w, h];
 
@@ -41,12 +41,13 @@ namespace portalBan
                     break;
 
                 objs[x, y] = new TileStack(new Dictionary<int, Tile>());
-                string[] tiles = Objs[i].Split(',', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
+                var sI = s[Objs[i]];
+                var tiles = sI.Split(',', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
                 
-                under[x, y] = new UnderTile(tiles[0]);
+                under[x, y] = new UnderTile(sI[tiles[0]]);
 
-                foreach (string tile in tiles.Skip(1))
-                    objs[x, y].stack.Add(objs[x, y].stack.FirstAvailableIndex(), new Tile(tile));
+                foreach (var tile in tiles.Skip(1))
+                    objs[x, y].stack.Add(objs[x, y].stack.FirstAvailableIndex(), new Tile(sI[tile]));
             }
         }
         public Level(TileStack[,] objs, UnderTile[,] under) =>

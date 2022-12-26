@@ -14,9 +14,9 @@ namespace portalBan
         public int ID;
         public static int LastID;
     
-        public Tile(string s) 
+        public Tile(in ReadOnlySpan<char> s) 
         {
-            if (string.IsNullOrEmpty(s)) 
+            if (s.Length == 0) 
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();
@@ -24,16 +24,17 @@ namespace portalBan
             ID = int.Parse(s[2..closingParenthesisIndex]);
 
             faces = new Dictionary<Vector2Int, Face>();
-            string[] facesTxt = s[(closingParenthesisIndex + 2)..^1].Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (facesTxt.Length == 1)
+            var facesTxt = s[(closingParenthesisIndex + 2)..^1];
+            var faceRanges = facesTxt.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            if (faceRanges.Length == 1)
             {
-                Face f = new Face(facesTxt[0]);
+                Face f = new Face(facesTxt[faceRanges[0]]);
                 for (int i = 0; i < 4; i++)
                     faces.Add(UnityExtensions.Directions[i], f);
             }
             else
                 for (int i = 0; i < 4; i++)
-                    faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[i]));
+                    faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[faceRanges[i]]));
         }
         public Tile(bool isPlayer, Dictionary<Vector2Int, Face> faces, int ID = -1) 
         {

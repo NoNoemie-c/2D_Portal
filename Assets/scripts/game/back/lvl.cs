@@ -29,15 +29,16 @@ public struct level
         if (version != Map.encodingVersion)
             throw new FormatException($"deprecated format for '{name}'");
 
-        string[] str = lvl.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
+        var str = lvl.AsSpan();
+        var ranges = str.Split();
 
         try 
         {
-            return (new Area(str[0][1..^1]), new Level(str[1][1..^1]));
+            return (new Area(str[ranges[0]][1..^1]), new Level(str[ranges[1]][1..^1]));
         }
         catch (Exception e) 
         {
-            throw new Exception($"{e}\n ocurred during parsing (to Area, Level) of {str[0]}, {str[1]}");
+            throw new Exception($"{e}\n ocurred during parsing (to Area, Level) of {str[ranges[0]].ToString()}, {str[ranges[1]].ToString()}");
         }
     }
 

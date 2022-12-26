@@ -12,56 +12,56 @@ namespace portalBan
         public Dictionary<int, PortalType> portals;
         public Vector2Int Min, Max;
         public string name;
-        public int completed, total;
+        public bool completed;
         public Tile reward;
 
         private static Area? _new;
         public static Area New => 
-            _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), 0,
+            _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), false,
                 new Tile(new Face(true, true, true, false, new Portal(0)), false), 
                 new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
             )).Value;
     
-        public Area(string s) 
+        public Area(in ReadOnlySpan<char> s) 
         {
-            if (string.IsNullOrEmpty(s))
+            if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
-            name = S[0][1..^1];
+            var ranges = s.Split();
+            name = s[ranges[0]][1..^1].ToString();
 
-            string[] sub = S[2].Split(",");
-            completed = int.Parse(sub[0]);
-            total = int.Parse(sub[1]);
+            completed = s[ranges[1]][0].b();
 
-            string[] Objs = S[2].Split(',');
-            Min = new Vector2Int(int.Parse(Objs[0]), int.Parse(Objs[1]));
-            Objs = S[3].Split(',');
-            Max = new Vector2Int(int.Parse(Objs[0]), int.Parse(Objs[1]));
+            var s2 = s[ranges[2]];
+            var Objs = s2.Split(',');
+            Min = new Vector2Int(int.Parse(s2[Objs[0]]), int.Parse(s2[Objs[1]]));
 
-            reward = new Tile(S[4]);
+            var s3 = s[ranges[3]];
+            Objs = s3.Split(',');
+            Max = new Vector2Int(int.Parse(s3[Objs[0]]), int.Parse(s3[Objs[1]]));
 
+            reward = new Tile(s[ranges[4]]);
+
+            var s5 = s[ranges[5]][1..^1];
             portals = new Dictionary<int, PortalType>();
-            if (S[5].Length == 2)
+            if (s5.Length == 0)
                 return;
 
-            foreach (string str in S[5][1..^1].Split(",", StringSplitOptions.RemoveEmptyEntries)) 
+            foreach (var str in s5.Split(',', StringSplitOptions.RemoveEmptyEntries)) 
             {
-                PortalType p = new PortalType(str);
+                PortalType p = new PortalType(s5[str]);
                 portals.Add(p.id, p);
             }
         }
-        public Area(string name, Vector2Int Min, Vector2Int Max, int total, Tile reward, Dictionary<int, PortalType> portals) =>
-            (this.name, this.Min, this.Max, this.completed, this.total, this.reward, this.portals) = (name, Min, Max, 0, total, reward, new(portals));
+        public Area(string name, Vector2Int Min, Vector2Int Max, bool completed, Tile reward, Dictionary<int, PortalType> portals) =>
+            (this.name, this.Min, this.Max, this.completed, this.reward, this.portals) = (name, Min, Max, completed, reward, new(portals));
 
         public void Compile(StringBuilder sb)  
         {
             sb.Append("{");
             sb.Append(name);
             sb.Append("};");
-            sb.Append(completed);
-            sb.Append(",");
-            sb.Append(total);
+            sb.Append(completed? "1" : "0");
 
             sb.Append(";");
             sb.Append(Min.x);

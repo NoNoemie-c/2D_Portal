@@ -15,34 +15,39 @@ namespace portalBan
         public Area Root;
 
         public int currentId = -1;
-        public static int encodingVersion = 7;
+        public static int encodingVersion = 8;
 
         public Floor? currentFloor { get; private set; }
         public Floor? underFloor { get; private set; }
 
         public int FloorCount => _floors.Count;
 
-        public Map(string s) // string* => better perf
+        public Map(ReadOnlySpan<char> s) // string* => better perf
         {
-            if (string.IsNullOrEmpty(s))
+            if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            string[] S = s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}')).ToArray();
+            var S = s.Split();
             try
             {
-                Root = new Area(S[0][1..^1]);
+                Root = new Area(s[S[0]][1..^1]);
             } 
             catch (Exception e)
             {
                 throw new Exception($"{e}\n ocurred during parsing (to Area) of {S[0]}");
             }
            
-            _floors = S.Skip(1).Select(x => x.EndsWith("}}")? x[1..^1] : x).ToList();
+            _floors = new();
+            foreach (var r in S[1..])
+            {
+                var str = s[r];
+                _floors.Add((str.EndsWith("}}")? str[1..^1] : str).ToString());
+            }
         }
         public Map()
         {
             _floors = new List<string>();
-            Root = new Area("", (0, 0).v(), (20, 20).v(), 0, new Tile(new Face(true, true, true, false, new Portal(0)), false), 
+            Root = new Area("", (0, 0).v(), (20, 20).v(), false, new Tile(new Face(true, true, true, false, new Portal(0)), false), 
             new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}});
         }
 

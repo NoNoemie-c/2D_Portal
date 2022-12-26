@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using UnityEngine;
 
@@ -22,31 +23,28 @@ namespace portalBan
                 }).Value;
         }
 
-        public Face(string s) 
+        public Face(in ReadOnlySpan<char> s) 
         {
-            switch (s)
+            if (s.Length == 1)
             {
-                case "0":
+                if (s[0] == '0')
+                {
                     IsPushable = IsPullable = IsEnterable = false;
                     IsPortalable = false;
                     CurrentPortal = new Portal(0);
                     return;
-
-                case "1":
-                    IsPushable = IsPullable = IsEnterable = false;
-                    IsPortalable = true;
-                    CurrentPortal = new Portal(0);
-                    return;
-
-                default:
-                    IsPushable = s[0].b();
-                    IsPullable = s[1].b();
-                    IsPortalable = s[2].b();
-                    IsEnterable = s[3].b();
-                    
-                    CurrentPortal = new Portal(s[5..^1]);
-                    return;
+                } 
+                IsPushable = IsPullable = IsEnterable = false;
+                IsPortalable = true;
+                CurrentPortal = new Portal(0);
+                return;
             }
+            IsPushable = s[0].b();
+            IsPullable = s[1].b();
+            IsPortalable = s[2].b();
+            IsEnterable = s[3].b();
+            
+            CurrentPortal = new Portal(s[5..^1]);
         }
         public Face(bool IsPushable, bool IsPullable, bool IsPortalable, bool IsEnterable, Portal CurrentPortal) =>
             (this.IsPushable, this.IsPullable, this.IsPortalable, this.IsEnterable, this.CurrentPortal) = (IsPushable, IsPullable, IsPortalable, IsEnterable, CurrentPortal);

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -12,15 +13,15 @@ namespace portalBan
 
         public PortalType(int id, Color color, int simpleEnter = 0, int hardEnter = 0, int remoteEnter = 0) =>
             (this.id, this.color, this.simpleEnter, this.hardEnter, this.remoteEnter) = (id, color, simpleEnter, hardEnter, remoteEnter);
-        public PortalType(string s) 
+        public PortalType(in ReadOnlySpan<char> s) 
         {
-            string[] array = s.Replace(")", "").Split('(', StringSplitOptions.RemoveEmptyEntries);
+            var array = s.Split('(', StringSplitOptions.RemoveEmptyEntries);
 
-            id = int.Parse(array[0]);
-            color = array[1].ToColor();
-            simpleEnter = int.Parse(array[2]);
-            hardEnter = int.Parse(array[3]);
-            remoteEnter = int.Parse(array[4]);
+            id = int.Parse(s[array[0]][..^1]);
+            color = s[array[1]][..^1].ToString().ToColor();
+            simpleEnter = int.Parse(s[array[2]][..^1]);
+            hardEnter = int.Parse(s[array[3]][..^1]);
+            remoteEnter = int.Parse(s[array[4]][..^1]);
         }
 
         public Portal Enter() =>
