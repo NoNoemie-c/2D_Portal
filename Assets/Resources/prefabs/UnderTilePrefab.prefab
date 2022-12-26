@@ -612,6 +612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89c47b20052e8ac4e9c7f95776fb7466, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  checkmark: {fileID: 21300000, guid: a4ac19f9c48ebe74d90cffc729d11d25, type: 3}
 --- !u!1 &6294767784371187251
 GameObject:
   m_ObjectHideFlags: 0

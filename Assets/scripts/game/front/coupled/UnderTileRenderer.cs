@@ -12,6 +12,8 @@ public sealed class UnderTileRenderer : MonoBehaviour
     private TextMeshPro lvlTxt;
     private ParticleSystem portalPS;
 
+    [SerializeField] private Sprite checkmark;
+
     public void Awake() {
         playerGoal = transform.Find("playerGoal").GetComponent<SpriteRenderer>();
         goal = transform.Find("goal").GetComponent<LineRenderer>();
@@ -26,7 +28,17 @@ public sealed class UnderTileRenderer : MonoBehaviour
         playerGoal.enabled = u.IsPlayerGoal;
         ParticleSystem.MainModule M = portalPS.main;
         lvl.gameObject.SetActive(u.lvlId > 0);
-        lvlTxt.text = u.lvlId.ToString();
+        if (u.lvlId > 0) 
+        {
+            lvlTxt.text = u.lvlId.ToString();
+            if (Main.map.currentFloor.Value.areas[u.lvlId].completed)
+            {
+                lvl.enabled = false;
+                lvl.color = Color.white;
+                lvl.sprite = checkmark;
+                lvl.enabled = true;
+            }
+        }
         ParticleSystem.EmissionModule E = portalPS.emission;
         if (u.StartingPortal.type != 0) {
             E.enabled = true;
