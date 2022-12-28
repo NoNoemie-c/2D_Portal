@@ -43,6 +43,19 @@ namespace portalBan
             }
         }
 
+        public List<Area> GetSubAreas(Area area)
+        {
+            var floor = level.GetUnder(area);
+            var results = new List<Area>();
+
+            foreach (var x in ..floor.GetLength(0))
+                foreach (var y in ..floor.GetLength(1))
+                    if (floor[x, y].lvlId > 0)
+                        results.Add(areas[floor[x, y].lvlId]);
+
+            return results;
+        }
+
         public override string ToString() 
         {
             StringBuilder sb = new StringBuilder();

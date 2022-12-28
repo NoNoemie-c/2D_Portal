@@ -21,6 +21,8 @@ public sealed class controller : MonoBehaviour
 
     private Portal[] prevEquiped;
 
+    [SerializeField] private LvlPopup lvlPopup;
+
     private bool wasHorizontalPressedFirst;
 
     public void Awake() 
@@ -28,7 +30,7 @@ public sealed class controller : MonoBehaviour
         portalSelectPrefab = Resources.Load<GameObject>("prefabs/portal");
 
         controls = new MainControls();
-        controls.Enable();
+        controls.Enable(); 
         controls.keyboard.Do(x =>
         {
             x.reset.performed += ctx => 
@@ -156,6 +158,22 @@ public sealed class controller : MonoBehaviour
             }
 
             prevEquiped = Main.equiped.ToArray();
+        }
+
+        Vector2Int pos = Main.GetPlayers().First().V2();
+        int id = Main.underGrid[pos.x, pos.y].lvlId;
+        lvlPopup.gameObject.SetActive(false);
+        if (id > 0)
+        {
+            Area area = Main.map.currentFloor.Value.areas[id];
+
+            lvlPopup.transform.position = Coords.LevelToWorld(pos) + (0, 6, 0).v();
+            lvlPopup.Completion.enabled = area.completed;
+            lvlPopup.Name.text = area.name;
+            var subAreas = Main.map.Get(Main.map.currentId + 1).GetSubAreas(area);
+            lvlPopup.SubAreaCompletion.text = $"{subAreas.Where(x => x.completed).Count()}/{subAreas.Count}";
+
+            lvlPopup.gameObject.SetActive(true);
         }
     }
 

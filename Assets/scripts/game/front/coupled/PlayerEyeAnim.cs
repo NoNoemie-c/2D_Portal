@@ -41,7 +41,7 @@ public static class PlayerEyeAnim
 
     private static IEnumerator WaitRandom(Transform t)
     {
-        Debug.Log("Wait random");
+        //Debug.Log("Wait random");
         if (t == null)
             yield break;
 
@@ -49,7 +49,7 @@ public static class PlayerEyeAnim
     }
     private static IEnumerator Blink(Transform t)
     {
-        Debug.Log("Blink");
+        //Debug.Log("Blink");
         if (t == null)
             yield break;
 
@@ -78,7 +78,7 @@ public static class PlayerEyeAnim
 
     private static IEnumerator LookRandomly(Transform t)
     {
-        Debug.Log("Look randomly");
+        //Debug.Log("Look randomly");
         if (t == null)
             yield break;
 
@@ -88,7 +88,7 @@ public static class PlayerEyeAnim
     }
     private static IEnumerator LookRandomlyQuick(Transform t)
     {
-        Debug.Log("Look randomly quick");
+        //Debug.Log("Look randomly quick");
         if (t == null)
             yield break;
 
@@ -98,7 +98,7 @@ public static class PlayerEyeAnim
 
     private static IEnumerator Panik(Transform t)
     {
-        Debug.Log("panik");
+        //Debug.Log("panik");
         if (t == null)
             yield break;
 
@@ -108,7 +108,7 @@ public static class PlayerEyeAnim
 
     private static IEnumerator Circle(Transform t)
     {
-        Debug.Log("circle");
+        //Debug.Log("circle");
         if (t == null)
             yield break;
 
@@ -123,7 +123,7 @@ public static class PlayerEyeAnim
 
     private static IEnumerator LookAtGoal(Transform t)
     {
-        Debug.Log("LookAtGoal");
+        //Debug.Log("LookAtGoal");
         if (t == null)
             yield break;
         
