@@ -81,6 +81,9 @@ public static class UnityExtensions
 
         return pts.Select((x, i) => x * Blend(i)).Sum();
     }
+
+    public static Vector3 Sum(this IEnumerable<Vector3> list) =>
+        list.Aggregate((a, b) => a + b);
     #endregion v
 
     public static string[] alphanumeric = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"};

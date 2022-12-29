@@ -25,6 +25,8 @@ public sealed class controller : MonoBehaviour
 
     private bool wasHorizontalPressedFirst;
 
+    public static bool mobileCam = false;
+
     public void Awake() 
     {
         portalSelectPrefab = Resources.Load<GameObject>("prefabs/portal");
@@ -160,7 +162,12 @@ public sealed class controller : MonoBehaviour
             prevEquiped = Main.equiped.ToArray();
         }
 
-        Vector2Int pos = Main.GetPlayers().First().V2();
+        var players = Main.GetPlayers().Cast<Vector2Int>().ToArray();
+
+        if (mobileCam)
+            UnityExtensions.MainCamera.transform.position = players.Select( Coords.LevelToWorld ).Sum() / players.Length;
+
+        Vector2Int pos = players.First();
         int id = Main.underGrid[pos.x, pos.y].lvlId;
         lvlPopup.gameObject.SetActive(false);
         if (id > 0)
