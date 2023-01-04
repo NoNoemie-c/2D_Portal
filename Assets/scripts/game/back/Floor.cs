@@ -6,16 +6,16 @@ using UnityEngine;
 
 namespace portalBan
 {
-    public struct Floor
+    public readonly struct Floor
     {
-        public Level level;
-        public Dictionary<int, Area> areas;
+        public readonly Level level;
+        public readonly Dictionary<int, Area> areas;
 
         private static Floor? _new;
         public static Floor New => 
             _new ?? (_new = new Floor(Level.New, new Dictionary<int, Area>())).Value;
 
-        public Floor(Level level, Dictionary<int, Area> areas)
+        public Floor(in Level level, Dictionary<int, Area> areas)
         {
             if (areas is null)
                 throw new ArgumentNullException("tried to make a floor with null areas dict");
@@ -43,7 +43,7 @@ namespace portalBan
             }
         }
 
-        public List<Area> GetSubAreas(Area area)
+        public List<Area> GetSubAreas(in Area area)
         {
             var floor = level.GetUnder(area);
             var results = new List<Area>();
@@ -86,10 +86,10 @@ namespace portalBan
             }
         }
 
-        public static bool operator ==(Floor a, Floor b) =>
+        public static bool operator ==(in Floor a, in Floor b) =>
             a.level == b.level && a.areas.SequenceEqual(b.areas);
 
-        public static bool operator !=(Floor a, Floor b) =>
+        public static bool operator !=(in Floor a, in Floor b) =>
             a.level != b.level || !a.areas.SequenceEqual(b.areas);
     }
 }

@@ -7,18 +7,18 @@ using System.Linq;
 
 namespace portalBan
 {
-    public struct Area
+    public readonly struct Area
     {
-        public Dictionary<int, PortalType> portals;
-        public Vector2Int Min, Max;
-        public string name;
-        public bool completed;
-        public Tile reward;
+        public readonly Dictionary<int, PortalType> portals;
+        public readonly Vector2Int Min, Max;
+        public readonly string name;
+        public readonly bool completed;
+        public readonly Tile reward;
 
         private static Area? _new;
         public static Area New => 
             _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), false,
-                new Tile(new Face(true, true, true, false, new Portal(0)), false), 
+                new Tile(new Face(true, true, true, false, Portal.New), false), 
                 new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
             )).Value;
     
@@ -53,7 +53,7 @@ namespace portalBan
                 portals.Add(p.id, p);
             }
         }
-        public Area(string name, Vector2Int Min, Vector2Int Max, bool completed, Tile reward, Dictionary<int, PortalType> portals) =>
+        public Area(string name, in Vector2Int Min, in Vector2Int Max, bool completed, in Tile reward, Dictionary<int, PortalType> portals) =>
             (this.name, this.Min, this.Max, this.completed, this.reward, this.portals) = (name, Min, Max, completed, reward, new(portals));
 
         public void Compile(StringBuilder sb)  
@@ -82,10 +82,10 @@ namespace portalBan
             sb.Append("}");
         }
 
-        public static bool operator ==(Area l, Area r) =>
+        public static bool operator ==(in Area l, in Area r) =>
             l.name == r.name;
 
-        public static bool operator !=(Area l, Area r) =>
+        public static bool operator !=(in Area l, in Area r) =>
             l.name != r.name;
     }
 }

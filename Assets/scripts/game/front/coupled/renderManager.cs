@@ -25,7 +25,7 @@ public sealed class renderManager : MonoBehaviour
         PlayerEyeAnim._coroutiner = this;
     }
 
-    public static void Setup(TileStack[,] grid, UnderTile[,] underGrid, bool editor) 
+    public static void Setup(in TileStack[,] grid, in UnderTile[,] underGrid, bool editor) 
     {
         transform.DestroyChildren();
         
@@ -57,7 +57,7 @@ public sealed class renderManager : MonoBehaviour
         return b.die;
     }
 
-    public static void Render(TileStack[,] grid, UnderTile[,] underGrid, float inflation = 1, bool optimised = true) 
+    public static void Render(in TileStack[,] grid, in UnderTile[,] underGrid, float inflation = 1, bool optimised = true) 
     {
         foreach (TileRenderer t in renderers)
             t.cancel = true;
@@ -79,7 +79,7 @@ public sealed class renderManager : MonoBehaviour
         Main.moves.Clear();
     }
 
-    public static void RenderUnder(TileStack[,] grid, UnderTile[,] underGrid) 
+    public static void RenderUnder(in TileStack[,] grid, in UnderTile[,] underGrid) 
     {
         foreach (int x in ..underRenderers.GetLength(0))
             foreach (int y in ..underRenderers.GetLength(1))
@@ -108,7 +108,7 @@ public sealed class renderManager : MonoBehaviour
         }
     }
 
-    public static void RenderEditor(TileStack[,] grid, UnderTile[,] underGrid)
+    public static void RenderEditor(in TileStack[,] grid, in UnderTile[,] underGrid)
     {
         foreach (int x in ..renderers.GetLength(0))
             foreach (int y in ..renderers.GetLength(1))

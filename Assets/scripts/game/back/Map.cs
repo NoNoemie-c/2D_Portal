@@ -22,7 +22,7 @@ namespace portalBan
 
         public int FloorCount => _floors.Count;
 
-        public Map(ReadOnlySpan<char> s) // string* => better perf
+        public Map(in ReadOnlySpan<char> s) // string* => better perf
         {
             if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
@@ -47,11 +47,11 @@ namespace portalBan
         public Map()
         {
             _floors = new List<string>();
-            Root = new Area("", (0, 0).v(), (20, 20).v(), false, new Tile(new Face(true, true, true, false, new Portal(0)), false), 
+            Root = new Area("", (0, 0).v(), (20, 20).v(), false, new Tile(new Face(true, true, true, false, Portal.New), false), 
             new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}});
         }
 
-        private Floor setCurrent(Floor current, Floor? under)
+        private Floor setCurrent(in Floor current, in Floor? under)
         {
             currentFloor = current;
             underFloor = under;
@@ -73,13 +73,13 @@ namespace portalBan
             return setCurrent(new Floor(_floors[currentId]), currentId == 0? null : new Floor(_floors[currentId - 1]));
         }
 
-        public Floor Add(Floor floor) 
+        public Floor Add(in Floor floor) 
         {
             _floors.Add(floor.ToString());
 
             return floor;
         }
-        public Floor Add(Level level, Dictionary<int, Area> areas) 
+        public Floor Add(in Level level, Dictionary<int, Area> areas) 
         {
             Floor floor = new Floor(level, areas);
 
@@ -103,7 +103,7 @@ namespace portalBan
 
             currentFloor = new Floor(s);
         }
-        public void Update(Floor f) 
+        public void Update(in Floor f) 
         {
             _floors[currentId] = f.ToString();
 

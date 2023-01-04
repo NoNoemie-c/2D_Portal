@@ -833,8 +833,7 @@ namespace portalBan
                 if (u.StartingPortal.IsPortal()) 
                 {
                     equiped.Add(u.StartingPortal);
-                    u.StartingPortal = new Portal(0);
-                    setU(v.V2(), u);
+                    setU(v.V2(), new UnderTile(Portal.New, u.IsGoal, u.IsPlayerGoal, u.lvlId));
                     c = true;
 
                     SoundManager.play("pickup");

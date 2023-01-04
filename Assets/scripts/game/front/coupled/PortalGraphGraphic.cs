@@ -47,7 +47,7 @@ public class PortalGraphGraphic : MonoBehaviour
         }
     }
 
-    private static LinearArrowGraphic.DrawType arrowType2DrawType(GraphGenerator.ArrowType a) =>
+    private static LinearArrowGraphic.DrawType arrowType2DrawType(in GraphGenerator.ArrowType a) =>
         a switch 
         {
             GraphGenerator.ArrowType.Hard => LinearArrowGraphic.DrawType.Double,

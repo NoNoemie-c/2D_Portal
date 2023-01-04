@@ -7,20 +7,17 @@ using System.Linq;
 
 namespace portalBan 
 {
-    public struct Level
+    public readonly struct Level
     {
-        public TileStack[,] objs;
-        public UnderTile[,] under;
+        public readonly TileStack[,] objs;
+        public readonly UnderTile[,] under;
 
         private static Level? _new;
-        public static Level New
-        {
-            get => 
-                _new ?? (_new = new Level( 
-                    Enumerable.Range(0, 20 * 20).Select(a => new TileStack(new Dictionary<int, Tile>())).ToArray2D(20), 
-                    Enumerable.Range(0, 20 * 20).Select(a => new UnderTile(new Portal(0))).ToArray2D(20)
-                )).Value;
-        }
+        public static Level New =>
+            _new ?? (_new = new Level( 
+                Enumerable.Range(0, 20 * 20).Select(a => new TileStack(new Dictionary<int, Tile>())).ToArray2D(20), 
+                Enumerable.Range(0, 20 * 20).Select(a => new UnderTile(Portal.New)).ToArray2D(20)
+            )).Value;
     
         public Level(in ReadOnlySpan<char> s) 
         {
@@ -50,7 +47,7 @@ namespace portalBan
                     objs[x, y].stack.Add(objs[x, y].stack.FirstAvailableIndex(), new Tile(sI[tile]));
             }
         }
-        public Level(TileStack[,] objs, UnderTile[,] under) =>
+        public Level(in TileStack[,] objs, in UnderTile[,] under) =>
             (this.objs, this.under) = (objs.clone(), under);
 
         public void Compile(StringBuilder sb)  
@@ -78,7 +75,7 @@ namespace portalBan
             sb.Remove(sb.Length-1, 0); // optimize for lvl size
         }
 
-        public TileStack[,] GetObjs(Area area)
+        public TileStack[,] GetObjs(in Area area)
         {
             TileStack[,] result = new TileStack[area.Max.x - area.Min.x, area.Max.y - area.Min.y];
 
@@ -89,7 +86,7 @@ namespace portalBan
             return result;
         }
 
-        public UnderTile[,] GetUnder(Area area)
+        public UnderTile[,] GetUnder(in Area area)
         {
             UnderTile[,] result = new UnderTile[area.Max.x - area.Min.x, area.Max.y - area.Min.y];
 
@@ -100,33 +97,33 @@ namespace portalBan
             return result;
         }
 
-        public static void resize(ref TileStack[,] grid, ref UnderTile[,] underGrid, int minX = -1, int minY = -1, int maxX = -1, int maxY = -1) 
+        private Level _resize(int minX = -1, int minY = -1, int maxX = -1, int maxY = -1) 
         {
-            int sx = 0, sy = 0, ex = grid.GetLength(0), ey = grid.GetLength(1);
+            int sx = 0, sy = 0, ex = objs.GetLength(0), ey = objs.GetLength(1);
 
             bool check(TileStack l) =>
                 l.stack.Count == 0;
 
             for (int x = 0; x < ex; x ++)
-                if (x == minX || !Array.TrueForAll(grid.GetColumn(x), t => check(t))) 
+                if (x == minX || !Array.TrueForAll(objs.GetColumn(x), t => check(t))) 
                 {
                     sx = x;
                     break;
                 }
             for (int y = 0; y < ey; y ++)
-                if (y == minY || !Array.TrueForAll(grid.GetRow(y), t => check(t))) 
+                if (y == minY || !Array.TrueForAll(objs.GetRow(y), t => check(t))) 
                 {
                     sy = y;
                     break;
                 }
             for (int x = ex - 1; x >= 0; x --)
-                if (x == maxX || !Array.TrueForAll(grid.GetColumn(x), t => check(t))) 
+                if (x == maxX || !Array.TrueForAll(objs.GetColumn(x), t => check(t))) 
                 {
                     ex = x + 1;
                     break;
                 }
             for (int y = ey - 1; y >= 0; y --)
-                if (y == maxY || !Array.TrueForAll(grid.GetRow(y), t => check(t))) 
+                if (y == maxY || !Array.TrueForAll(objs.GetRow(y), t => check(t))) 
                 {
                     ey = y + 1;
                     break;
@@ -137,24 +134,17 @@ namespace portalBan
             for (int x = 0; x < newGrid.GetLength(0); x++)
                 for (int y = 0; y < newGrid.GetLength(1); y++) 
                 {
-                    newGrid[x, y] = new TileStack(grid[x + sx, y + sy]);
-                    newUnderGrid[x, y] = underGrid[x + sx, y + sy];
+                    newGrid[x, y] = new TileStack(objs[x + sx, y + sy]);
+                    newUnderGrid[x, y] = under[x + sx, y + sy];
                 }
 
-            grid = newGrid;
-            underGrid = newUnderGrid;
+            return new Level(newGrid, newUnderGrid);
         }
 
-        public Level Resize(Area area) 
-        {
-            resize(ref objs, ref under, area.Min.x, area.Min.y, area.Max.x, area.Max.y);
-            return this;
-        }
-        public Level Resize() 
-        {
-            resize(ref objs, ref under);
-            return this;
-        }
+        public Level Resize(in Area area) => 
+            _resize(area.Min.x, area.Min.y, area.Max.x, area.Max.y);
+        public Level Resize() => 
+            _resize();
 
         public static bool operator ==(Level a, Level b) =>
             a.objs.GetLength(0) == b.objs.GetLength(0) && a.objs.GetLength(1) == b.objs.GetLength(1) &&

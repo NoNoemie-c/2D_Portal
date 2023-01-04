@@ -5,13 +5,13 @@ using System;
 
 namespace portalBan
 {
-    public struct TileStack
+    public readonly struct TileStack
     {
-        public Dictionary<int, Tile> stack;
+        public readonly Dictionary<int, Tile> stack;
 
         public TileStack(Dictionary<int, Tile> stack) =>
             this.stack = stack is null? throw new ArgumentNullException("cant make a tileStack from a null dict") : new (stack);
-        public TileStack(TileStack t) =>
+        public TileStack(in TileStack t) =>
             this.stack = new (t.stack);
 
         public TileStack Clone() => 
@@ -20,7 +20,7 @@ namespace portalBan
         public Dictionary<int, Face> AllFacesInDir(Movement m) =>
             stack.Select(x => new KeyValuePair<int, Face>(x.Key, x.Value.faces[-m.end.dir])).ToDictionary();
 
-        public static implicit operator Dictionary<int, Tile>(TileStack t) =>
+        public static implicit operator Dictionary<int, Tile>(in TileStack t) =>
             t.stack;
     }
 }

@@ -76,7 +76,7 @@ public class TileRenderer : MonoBehaviour
 
     protected virtual IEnumerator _idle() { yield break; }
 
-    public void RenderTile(Tile t, Dictionary<int, Tile> T, UnderTile u, Vector2Int pos) 
+    public void RenderTile(in Tile t, Dictionary<int, Tile> T, in UnderTile u, in Vector2Int pos) 
     {
         player.enabled = t.isPlayer;
 
@@ -147,7 +147,7 @@ public class TileRenderer : MonoBehaviour
         edge.sortingOrder = (u.IsGoal || u.IsPlayerGoal)? 2 : 1;
     }
 
-    public void Clear(bool isNotEmpty, UnderTile u) 
+    public void Clear(bool isNotEmpty, in UnderTile u) 
     {
         edge.enabled = isNotEmpty;
         player.enabled = false;

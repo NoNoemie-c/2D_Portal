@@ -7,15 +7,15 @@ using System.Linq;
 
 namespace portalBan 
 {
-    public struct UnderTile
+    public readonly struct UnderTile
     {
-        public bool IsGoal, IsPlayerGoal;
-        public Portal StartingPortal;
-        public int lvlId;
+        public readonly bool IsGoal, IsPlayerGoal;
+        public readonly Portal StartingPortal;
+        public readonly int lvlId;
 
         private static UnderTile? _new;
         public static UnderTile New => 
-            _new ?? (_new = new UnderTile(new Portal(0))).Value;
+            _new ?? (_new = new UnderTile(Portal.New)).Value;
     
         public UnderTile(in ReadOnlySpan<char> s) 
         {
@@ -35,18 +35,18 @@ namespace portalBan
                 lvlId = S.Length > 2? int.Parse(s[S[2]][..^1]) : -1;
             }
         }
-        public UnderTile(Portal StartingPortal, bool IsGoal = false, bool IsPlayerGoal = false, int lvlId = -1) =>
+        public UnderTile(in Portal StartingPortal, bool IsGoal = false, bool IsPlayerGoal = false, int lvlId = -1) =>
             (this.IsGoal, this.StartingPortal, this.IsPlayerGoal, this.lvlId) = (IsGoal, StartingPortal, IsPlayerGoal, lvlId);
 
-        public bool hasPortal(Portal p) =>
+        public bool hasPortal(in Portal p) =>
             StartingPortal == p;
 
-        public Vector2Int getDirOf(Portal p) =>
+        public Vector2Int getDirOf(in Portal p) =>
             StartingPortal == p? 
                 (0, 0).v() :
                 throw new InvalidOperationException($"tried to get dir of {p} but didn't check hasPortal()");
 
-        public bool IsSatisfied(Tile[] t) =>
+        public bool IsSatisfied(in Tile[] t) =>
             IsGoal?
                 t.Any(p => !p.isPlayer) :
                 IsPlayerGoal?
@@ -79,10 +79,10 @@ namespace portalBan
             }
         }
 
-        public static bool operator ==(UnderTile a, UnderTile b) => 
+        public static bool operator ==(in UnderTile a, in UnderTile b) => 
             a.IsGoal == b.IsGoal && a.IsPlayerGoal == b.IsPlayerGoal && a.lvlId == b.lvlId && a.StartingPortal == b.StartingPortal;
 
-        public static bool operator !=(UnderTile a, UnderTile b) =>
+        public static bool operator !=(in UnderTile a, in UnderTile b) =>
             a.IsGoal != b.IsGoal || a.IsPlayerGoal != b.IsPlayerGoal || a.lvlId != b.lvlId || a.StartingPortal != b.StartingPortal;
     }
 }

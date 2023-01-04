@@ -82,7 +82,7 @@ namespace portalBan
                     b.lvlId > 0? 
                         Main.map.currentFloor.Value.areas[b.lvlId].Map(x => 
                             x.completed? 
-                                new TileStack(new Dictionary<int, Tile>{{0, x.reward.Do(x => x.ID = 100_000 + b.lvlId)}}) : 
+                                new TileStack(new Dictionary<int, Tile>{{0, x.reward.ChangeId(100_000 + b.lvlId)}}) : 
                                 a) : 
                         a)
                 .ToArray2D(Main.grid.GetLength(0));

@@ -7,11 +7,11 @@ using System.Linq;
 
 namespace portalBan 
 {
-    public struct Tile
+    public readonly struct Tile
     {
-        public Dictionary<Vector2Int, Face> faces;
-        public bool isPlayer;
-        public int ID;
+        public readonly Dictionary<Vector2Int, Face> faces;
+        public readonly bool isPlayer;
+        public readonly int ID;
         public static int LastID;
     
         public Tile(in ReadOnlySpan<char> s) 
@@ -51,7 +51,7 @@ namespace portalBan
             else
                 this.faces = new Dictionary<Vector2Int, Face>(faces);
         }
-        public Tile(Face f, bool isPlayer = false, int ID = -1) 
+        public Tile(in Face f, bool isPlayer = false, int ID = -1) 
         {
             this.ID = ID < 0? LastID ++ : ID;
 
@@ -62,7 +62,7 @@ namespace portalBan
                 faces.Add(UnityExtensions.Directions[i], f);
         }
 
-        public bool hasPortal(Portal p) 
+        public bool hasPortal(in Portal p) 
         {
             foreach (Face f in faces.Values)
                 if (f.CurrentPortal == p)
@@ -71,7 +71,7 @@ namespace portalBan
             return false;
         }
 
-        public List<Vector2Int> getDirOf(Portal p) 
+        public List<Vector2Int> getDirOf(in Portal p) 
         {
             List<Vector2Int> dir = new List<Vector2Int>();
 
@@ -95,6 +95,9 @@ namespace portalBan
 
             return t;
         }
+
+        public Tile ChangeId(int id) => 
+            new Tile(isPlayer, faces, id);
 
         public void Compile(StringBuilder sb)  
         {

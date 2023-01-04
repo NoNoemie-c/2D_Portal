@@ -157,9 +157,7 @@ namespace lvl
 
             willPlaceLevel = false;
 
-            next = Face.New;
-            next.IsPortalable = false;
-            next.IsEnterable = true;
+            next = new Face(false, false, false, true, Portal.New);
             enterable.isOn = false;
             nextUnder = UnderTile.New;
 
@@ -360,7 +358,7 @@ namespace lvl
                 else
                 {
                     var lvl = levels.instance.Levels[insertLvlDropDown.value - 1].asLvl();
-                    lvlEditor.This.PlaceLevel(pos, lvl.area, lvl.level);
+                    lvlEditor.This.PlaceLevel(pos, ref lvl.area, lvl.level);
 
                     insertLvlDropDown.value = 0;
                 }
@@ -415,35 +413,36 @@ namespace lvl
         }
 
         public void nextIsPushable(bool b) =>
-            next.IsPushable = b;
+            next = new Face(b, next.IsPullable, next.IsPortalable, next.IsEnterable, next.CurrentPortal);
 
         public void nextIsPullable(bool b) =>
-            next.IsPullable = b;
+            next = new Face(next.IsPushable, b, next.IsPortalable, next.IsEnterable, next.CurrentPortal);
 
         public void nextIsPortalable(bool b) =>
-            next.IsPortalable = b;
+            next = new Face(next.IsPushable, next.IsPullable, b, next.IsEnterable, next.CurrentPortal);
 
         public void NextIsPlayer(bool b) =>
             nextIsPlayer = b;
 
         public void nextUnderIsGoal(bool b) =>
-            nextUnder.IsGoal = b;
+            nextUnder = new UnderTile(nextUnder.StartingPortal, b, nextUnder.IsPlayerGoal, -1);
 
         public void nextUnderIsPlayerGoal(bool b) =>
-            nextUnder.IsPlayerGoal = b;
+            nextUnder = new UnderTile(nextUnder.StartingPortal, nextUnder.IsGoal, b, -1);
 
         public void Name(string name)
         {
             name = name.Replace("{", "").Replace("}", "");
 
-            lvlEditor.CurrentArea.name = name;
-    
+            ref var a = ref lvlEditor.CurrentArea;
+            lvlEditor.CurrentArea = new Area(name, a.Min, a.Max, false, a.reward, a.portals);
+
             lvlEditor.UpdateArea();
         }
 
         public void nextIsEnterable(bool b) 
         {
-            next.IsEnterable = !b;
+            next = new Face(next.IsPushable, next.IsPullable, next.IsPortalable, !b, next.CurrentPortal);
 
             player.interactable = pushable.interactable = pullable.interactable = portalable.interactable = b;
             goal.interactable = playerGoal.interactable = !b;
@@ -457,7 +456,9 @@ namespace lvl
 
         public void nextPortalType(int t) 
         {
-            nextUnder.StartingPortal.type = next.CurrentPortal.type = t;
+            var portal = new Portal(t);
+            next = new Face(next.IsPushable, next.IsPullable, next.IsPortalable, next.IsEnterable, portal);
+            nextUnder = new UnderTile(portal, nextUnder.IsGoal, nextUnder.IsPlayerGoal, -1);
 
             foreach (int T in portalButtons.Keys)
                 portalButtons[T].isOn = t == T;
@@ -492,11 +493,11 @@ namespace lvl
         }
         
         public void nextPortalOmega(int o) =>
-            nextUnder.StartingPortal.omegaLevel = next.CurrentPortal.omegaLevel = o;
+            nextUnder = new UnderTile(new Portal(nextUnder.StartingPortal.type, o, nextUnder.StartingPortal.infinityLevel), nextUnder.IsGoal, nextUnder.IsPlayerGoal, -1);
 
         public void nextPortalInfinity(int i) =>
-            nextUnder.StartingPortal.infinityLevel = next.CurrentPortal.infinityLevel = i;
-        
+            nextUnder = new UnderTile(new Portal(nextUnder.StartingPortal.type, nextUnder.StartingPortal.omegaLevel, i), nextUnder.IsGoal, nextUnder.IsPlayerGoal, -1);
+
         public void PlaceTile(bool b) 
         {
             if (EventSystem.current.currentSelectedGameObject is not null)

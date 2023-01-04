@@ -6,9 +6,13 @@ using System;
 
 namespace portalBan
 {
-    public struct Portal
+    public readonly struct Portal
     {
-        public int type, omegaLevel, infinityLevel;
+        public readonly int type, omegaLevel, infinityLevel;
+
+        private static Portal? _new;
+        public static Portal New => 
+            _new ?? (_new = new Portal(0)).Value;
 
         public Portal(int type, int omegaLevel = 0, int infinityLevel = 0) =>
             (this.type, this.omegaLevel, this.infinityLevel) = (type, infinityLevel, omegaLevel);
@@ -53,10 +57,10 @@ namespace portalBan
         public bool canBeRemoteEntered() =>
             type != 0 && Main.portals[type].remoteEnter != 0;
 
-        public static bool operator ==(Portal a, Portal b) => 
+        public static bool operator ==(in Portal a, in Portal b) => 
             a.type == b.type && a.omegaLevel == b.omegaLevel && a.infinityLevel == b.infinityLevel;
 
-        public static bool operator !=(Portal a, Portal b) => 
+        public static bool operator !=(in Portal a, in Portal b) => 
             a.type != b.type || a.omegaLevel != b.omegaLevel || a.infinityLevel != b.infinityLevel;
 
         public void Compile(StringBuilder sb)  {
