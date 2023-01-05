@@ -4,12 +4,12 @@ using portalBan;
 using System.Linq;
 
 [Serializable]
-public readonly struct level 
+public struct level 
 {
-    public readonly string name;
-    public readonly int version;
+    public string name;
+    public int version;
     [TextArea(0, 100)] 
-    public readonly string lvl;
+    public string lvl;
 
     public level(string name, string lvl) 
     {

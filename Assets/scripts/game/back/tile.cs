@@ -20,11 +20,23 @@ namespace portalBan
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();
-            int closingParenthesisIndex = s.IndexOf(')', ('{', '}'));
-            ID = int.Parse(s[2..closingParenthesisIndex]);
-
+            
+            ReadOnlySpan<char> facesTxt;
+            if (s[1] == '(')
+            {
+                
+                int curlyIndex = s.IndexOf(')');
+                ID = int.Parse(s[2..curlyIndex]);
+                facesTxt = s[(curlyIndex + 2)..^1];
+            }
+            else
+            {
+                int curlyIndex = s.IndexOf('{');
+                ID = int.Parse(s[1..curlyIndex]);
+                facesTxt = s[(curlyIndex + 1)..^1];
+            }
+            
             faces = new Dictionary<Vector2Int, Face>();
-            var facesTxt = s[(closingParenthesisIndex + 2)..^1];
             var faceRanges = facesTxt.Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (faceRanges.Length == 1)
             {
@@ -102,9 +114,8 @@ namespace portalBan
         public void Compile(StringBuilder sb)  
         {
             sb.Append(isPlayer? "1" : "0");
-            sb.Append("(");
             sb.Append(ID);
-            sb.Append("){");
+            sb.Append("{");
             if (faces.Values.Distinct().Count() == 1)
                 faces.Values.First().Compile(sb);
             else 

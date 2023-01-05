@@ -31,8 +31,15 @@ namespace portalBan
 
                 var S = s.Split('(');
 
-                StartingPortal = new Portal(s[S[1]][..^1]);
-                lvlId = S.Length > 2? int.Parse(s[S[2]][..^1]) : -1;
+                if (s[2] == '(')
+                {
+                    StartingPortal = new Portal(s[S[1]][..^1]);
+                    lvlId = S.Length > 2? int.Parse(s[S[2]][..^1]) : -1;
+
+                    return;
+                }
+                StartingPortal = new Portal(s[S[0]]);
+                lvlId = S.Length > 2? int.Parse(s[S[1]][..^1]) : -1;
             }
         }
         public UnderTile(in Portal StartingPortal, bool IsGoal = false, bool IsPlayerGoal = false, int lvlId = -1) =>
@@ -67,9 +74,7 @@ namespace portalBan
             sb.Append(IsGoal? "1" : "0");
             sb.Append(IsPlayerGoal? "1" : "0");
 
-            sb.Append("(");
             StartingPortal.Compile(sb);
-            sb.Append(")");
 
             if (lvlId != 0)
             {

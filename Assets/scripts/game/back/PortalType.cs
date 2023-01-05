@@ -15,13 +15,28 @@ namespace portalBan
             (this.id, this.color, this.simpleEnter, this.hardEnter, this.remoteEnter) = (id, color, simpleEnter, hardEnter, remoteEnter);
         public PortalType(in ReadOnlySpan<char> s) 
         {
-            var array = s.Split('(', StringSplitOptions.RemoveEmptyEntries);
+            if (s[0] == '(')
+            {
+                var array = s.Split('(', StringSplitOptions.RemoveEmptyEntries);
 
-            id = int.Parse(s[array[0]][..^1]);
-            color = s[array[1]][..^1].ToString().ToColor();
-            simpleEnter = int.Parse(s[array[2]][..^1]);
-            hardEnter = int.Parse(s[array[3]][..^1]);
-            remoteEnter = int.Parse(s[array[4]][..^1]);
+                id = int.Parse(s[array[0]][..^1]);
+                color = s[array[1]][..^1].ToString().ToColor();
+                simpleEnter = int.Parse(s[array[2]][..^1]);
+                hardEnter = int.Parse(s[array[3]][..^1]);
+                remoteEnter = int.Parse(s[array[4]][..^1]);
+            }
+            else
+            {
+                var array = s.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+                id = int.Parse(s[array[0]]);
+                color = s[array[1]].ToString().ToColor();
+                simpleEnter = int.Parse(s[array[2]]);
+                hardEnter = int.Parse(s[array[3]]);
+                remoteEnter = int.Parse(s[array[4]]);
+            }
+            
+            
         }
 
         public Portal Enter() =>
@@ -35,17 +50,15 @@ namespace portalBan
 
         public void Compile(StringBuilder sb)  
         {
-            sb.Append("(");
             sb.Append(id);
-            sb.Append(")(");
+            sb.Append(',');
             sb.Append(color.ToBase(16));
-            sb.Append(")(");
+            sb.Append(',');
             sb.Append(simpleEnter);
-            sb.Append(")(");
+            sb.Append(',');
             sb.Append(hardEnter);
-            sb.Append(")(");
+            sb.Append(',');
             sb.Append(remoteEnter);
-            sb.Append(")");
         }
     }
 }

@@ -36,7 +36,7 @@ namespace portalBan
             IsPortalable = s[2].b();
             IsEnterable = s[3].b();
             
-            CurrentPortal = new Portal(s[5..^1]);
+            CurrentPortal = new Portal(s[4..]);
         }
         public Face(bool IsPushable, bool IsPullable, bool IsPortalable, bool IsEnterable, in Portal CurrentPortal) =>
             (this.IsPushable, this.IsPullable, this.IsPortalable, this.IsEnterable, this.CurrentPortal) = (IsPushable, IsPullable, IsPortalable, IsEnterable, CurrentPortal);
@@ -57,9 +57,7 @@ namespace portalBan
             sb.Append(IsPullable? "1" : "0");
             sb.Append(IsPortalable? "1" : "0");
             sb.Append(IsEnterable? "1" : "0");
-            sb.Append("(");
             CurrentPortal.Compile(sb);
-            sb.Append(")");
         }
 
         public static bool operator ==(in Face a, in Face b) =>
