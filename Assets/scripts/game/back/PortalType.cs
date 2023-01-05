@@ -15,28 +15,13 @@ namespace portalBan
             (this.id, this.color, this.simpleEnter, this.hardEnter, this.remoteEnter) = (id, color, simpleEnter, hardEnter, remoteEnter);
         public PortalType(in ReadOnlySpan<char> s) 
         {
-            if (s[0] == '(')
-            {
-                var array = s.Split('(', StringSplitOptions.RemoveEmptyEntries);
+            var array = s.Split(',', StringSplitOptions.RemoveEmptyEntries);
 
-                id = int.Parse(s[array[0]][..^1]);
-                color = s[array[1]][..^1].ToString().ToColor();
-                simpleEnter = int.Parse(s[array[2]][..^1]);
-                hardEnter = int.Parse(s[array[3]][..^1]);
-                remoteEnter = int.Parse(s[array[4]][..^1]);
-            }
-            else
-            {
-                var array = s.Split(',', StringSplitOptions.RemoveEmptyEntries);
-
-                id = int.Parse(s[array[0]]);
-                color = s[array[1]].ToString().ToColor();
-                simpleEnter = int.Parse(s[array[2]]);
-                hardEnter = int.Parse(s[array[3]]);
-                remoteEnter = int.Parse(s[array[4]]);
-            }
-            
-            
+            id = int.Parse(s[array[0]]);
+            color = s[array[1]].ToString().ToColor();
+            simpleEnter = int.Parse(s[array[2]]);
+            hardEnter = int.Parse(s[array[3]]);
+            remoteEnter = int.Parse(s[array[4]]);
         }
 
         public Portal Enter() =>

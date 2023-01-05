@@ -31,13 +31,6 @@ namespace portalBan
 
                 var S = s.Split('(');
 
-                if (s[2] == '(')
-                {
-                    StartingPortal = new Portal(s[S[1]][..^1]);
-                    lvlId = S.Length > 2? int.Parse(s[S[2]][..^1]) : -1;
-
-                    return;
-                }
                 StartingPortal = new Portal(s[S[0]]);
                 lvlId = S.Length > 2? int.Parse(s[S[1]][..^1]) : -1;
             }
