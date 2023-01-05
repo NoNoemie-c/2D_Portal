@@ -13,7 +13,7 @@ public sealed class levels : ScriptableObject
     public void OnValidate() 
     {
         Levels = Levels
-            /*.Select(x => x.version == Map.encodingVersion? 
+            .Select(x => x.version == Map.encodingVersion? 
                 x : 
                 (
                     x,
@@ -31,7 +31,7 @@ public sealed class levels : ScriptableObject
                                 )
                         + "};" +
                             x.Item1.lvl[x.Item2[1]]
-                )))*/
+                )))
                 
             // auto compression
             .Select(x => x.asLvl())

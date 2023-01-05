@@ -47,11 +47,18 @@ namespace portalBan
             if (s5.Length == 0)
                 return;
 
-            foreach (var str in s5.Split(',', StringSplitOptions.RemoveEmptyEntries)) 
-            {
-                PortalType p = new PortalType(s5[str]);
-                portals.Add(p.id, p);
-            }
+            if (s5[0] == '(')
+                foreach (var str in s5.Split(',', StringSplitOptions.RemoveEmptyEntries)) 
+                {
+                    PortalType p = new PortalType(s5[str]);
+                    portals.Add(p.id, p);
+                } 
+            else
+                foreach (var str in s5.Split(';', StringSplitOptions.RemoveEmptyEntries)) 
+                {
+                    PortalType p = new PortalType(s5[str]);
+                    portals.Add(p.id, p);
+                }
         }
         public Area(string name, in Vector2Int Min, in Vector2Int Max, bool completed, in Tile reward, Dictionary<int, PortalType> portals) =>
             (this.name, this.Min, this.Max, this.completed, this.reward, this.portals) = (name, Min, Max, completed, reward, new(portals));
@@ -77,8 +84,10 @@ namespace portalBan
             foreach (var p in portals.Values) 
             {
                 p.Compile(sb);
-                sb.Append(",");
+                sb.Append(";");
             }
+            if (portals.Count > 0)
+                sb.Remove(sb.Length - 1, 1);
             sb.Append("}");
         }
 

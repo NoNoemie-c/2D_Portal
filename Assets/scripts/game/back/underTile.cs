@@ -29,10 +29,23 @@ namespace portalBan
                 IsGoal = s[0].b();
                 IsPlayerGoal = s[1].b();
 
-                var S = s.Split('(');
+                if (s[2] == '(')
+                {
+                    var other = s[3..];
+                    var S = other.Split('(', StringSplitOptions.RemoveEmptyEntries);
 
-                StartingPortal = new Portal(s[S[0]]);
-                lvlId = S.Length > 2? int.Parse(s[S[1]][..^1]) : -1;
+                    StartingPortal = new Portal(other[S[0]][..^1]);
+                    lvlId = S.Length > 2? int.Parse(other[S[1]][..^1]) : -1;
+                }
+                else
+                {
+                    var other = s[2..];
+                    var S = other.Split('(', StringSplitOptions.RemoveEmptyEntries);
+
+                    StartingPortal = new Portal(other[S[0]]);
+                    lvlId = S.Length > 2? int.Parse(other[S[1]][..^1]) : -1;
+                }
+                
             }
         }
         public UnderTile(in Portal StartingPortal, bool IsGoal = false, bool IsPlayerGoal = false, int lvlId = -1) =>

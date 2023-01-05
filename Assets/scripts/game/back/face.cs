@@ -36,7 +36,7 @@ namespace portalBan
             IsPortalable = s[2].b();
             IsEnterable = s[3].b();
             
-            CurrentPortal = new Portal(s[4..]);
+            CurrentPortal = new Portal(s[4] == '('? s[5..^1] : s[4..]);
         }
         public Face(bool IsPushable, bool IsPullable, bool IsPortalable, bool IsEnterable, in Portal CurrentPortal) =>
             (this.IsPushable, this.IsPullable, this.IsPortalable, this.IsEnterable, this.CurrentPortal) = (IsPushable, IsPullable, IsPortalable, IsEnterable, CurrentPortal);

@@ -162,7 +162,7 @@ public sealed class controller : MonoBehaviour
             prevEquiped = Main.equiped.ToArray();
         }
 
-        var players = Main.GetPlayers().Cast<Vector2Int>().ToArray();
+        var players = Main.GetPlayers().Select(x => x.V2()).ToArray();
 
         if (mobileCam)
             UnityExtensions.MainCamera.transform.position = players.Select( Coords.LevelToWorld ).Sum() / players.Length;
