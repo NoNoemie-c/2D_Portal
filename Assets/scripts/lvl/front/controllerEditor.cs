@@ -42,6 +42,7 @@ namespace lvl
         [SerializeField] private Transform background;
         [SerializeField] private SpriteRenderer selectRect;
         [SerializeField] private TMP_Dropdown insertLvlDropDown;
+        [SerializeField] private Transform resizeUp, resizeRight, resizeDown, resizeLeft;
 
         public static (UnderTile under, TileStack tiles)[,] copy;
         
@@ -101,9 +102,6 @@ namespace lvl
                     new TMP_Dropdown.OptionData[]{ new TMP_Dropdown.OptionData("null") }
                 .Concat(
                     levels.instance.Levels.Select(x => new TMP_Dropdown.OptionData(x.name))).ToList();
-
-            background.localScale = (20 * 4, 20 * 4, 1).v();
-            background.localPosition = (20 * 2, 20 * 2, -1).v();
 
             nextIsEnterable(false);
         }
@@ -180,6 +178,13 @@ namespace lvl
 
                 count ++;
             }
+
+            SetupBackground();
+
+            resizeUp   .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), floor.level.objs.GetLength(1) + 1).v()), (.5f, 1, 1f).v());
+            resizeRight.position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0) + 1, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
+            resizeDown .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), -1).v()), (.5f, 1, 1f).v());
+            resizeLeft .position = Vector3.Scale(Coords.LevelToWorld((-1, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
 
             PortalGraphGraphic.Instance.Draw(Main.portals);
 
@@ -262,37 +267,27 @@ namespace lvl
         private void moveCamera() 
         {
             UnityExtensions.MainCamera.transform.position -= Coords.MousePos - mousePos.V3();
-
-            resizeLvl();
         }
 
         private void zoomCamera(float f) 
         {
             UnityExtensions.MainCamera.orthographicSize += zoomSpeed * f;
-
-            resizeLvl();
         }
 
-        public void resizeLvl() 
+        public void resizeLvl(int dir)
         {
-            /*
-            Vector2Int min = Vector2Int.FloorToInt(UnityExtensions.MainCamera.transform.position.V2() - (UnityExtensions.MainCamera.orthographicSize, UnityExtensions.MainCamera.orthographicSize * UnityExtensions.MainCamera.aspect).v() / 2),
-                       max = Vector2Int.FloorToInt(UnityExtensions.MainCamera.transform.position.V2() + (UnityExtensions.MainCamera.orthographicSize, UnityExtensions.MainCamera.orthographicSize * UnityExtensions.MainCamera.aspect).v() / 2);
+            lvlEditor.Resize(dir);
 
-            print(min + " " + max);
-
-            loader.resize(ref lvlEditor.grid, ref lvlEditor.underGrid, min.x, min.y, max.x, max.y);
-
-            renderManager.Setup(lvlEditor.grid.Length, lvlEditor.grid[0].Length, renderManager.TileRendererEditorPrefab);
-
+            renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, editor:true);
             renderManager.Render(lvlEditor.grid, lvlEditor.underGrid);
-            
-            background.Do(x => 
-            {
-                x.localScale = (grid.GetLength(0) * 4, grid.GetLength(1) * 4, 1).v();
-                x.localPosition = (grid.GetLength(0) * 2, grid.GetLength(1) * 2, -1).v();
-            });
-            */
+            SetupBackground();
+        }
+
+        private void SetupBackground()
+        {
+            var len = (0, 1).Both(lvlEditor.grid.GetLength);
+            background.localScale = (len.Item1 * 4, len.Item2 * 4, 1).v();
+            background.localPosition = (len.Item1 * 2, len.Item2 * 2, -1).v();
         }
 
         public void Save() 

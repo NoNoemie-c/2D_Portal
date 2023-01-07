@@ -18,8 +18,7 @@ namespace portalBan
 
         public static Action<bool> Render;
         public static Action<Area> Enter;
-        public static Action RenderTime, RenderUnder;
-        public static Action<TileStack[,]> RenderReset;
+        public static Action RenderTime, RenderUnder, RenderReset;
         public static Func<Vector2Int, Vector2Int, Vector2Int, Color, Action, Action> bullet; 
 
         public static List<Action> cancelBullets;
@@ -93,10 +92,10 @@ namespace portalBan
 
                 public sealed class andDependency : dependency
                 {
-                    public andDependency(Movement move, List<Wrapper<dependency>> conditions) =>
+                    public andDependency(in Movement move, List<Wrapper<dependency>> conditions) =>
                         (this.move, this.conditions) = (move, new List<Wrapper<dependency>>(conditions.Contains(null)? 
                             throw new NullReferenceException("tried to put a null in andDependency constuctor") : conditions));
-                    public andDependency(Movement move) =>
+                    public andDependency(in Movement move) =>
                         (this.move, this.conditions) = (move, new List<Wrapper<dependency>>());
 
                     public override bool isValid() =>
@@ -128,14 +127,12 @@ namespace portalBan
                     public orDependency(List<Wrapper<dependency>> conditions) =>
                         (this.move, this.conditions) = (Movement.zero, new List<Wrapper<dependency>>(conditions.Contains(null)? 
                             throw new NullReferenceException("tried to put a null in orDependency constuctor") : conditions));
-                    public orDependency(Movement move, List<Wrapper<dependency>> conditions) =>
-                        (this.move, this.conditions) = (move, new List<Wrapper<dependency>>(conditions));
-
+                    
                     public override bool isValid() =>
                         conditions.Any(x => x.content.isValid());
 
                     public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f = null) =>
-                        new orDependency(move, conditions.Select(x => f is null ?
+                        new orDependency(conditions.Select(x => f is null ?
                             new Wrapper<dependency>(x.content.Clone()) :
                             f.Invoke(new Wrapper<dependency>(x.content.Clone(f)))).ToList());
 
@@ -185,7 +182,7 @@ namespace portalBan
                 private List<Movement> anims;
 
                 #region utility
-                private void moveT(Movement m, bool anim = false) 
+                private void moveT(in Movement m, bool anim = false) 
                 {
                     setT(m.end.next.pos.V2(), getT(m.start.pos).rotate(m.rotation));
 
@@ -196,13 +193,13 @@ namespace portalBan
                         anims.Add(m);
                 }
                 
-                private void setT(Vector2Int pos, Tile t) => 
+                private void setT(in Vector2Int pos, in Tile t) => 
                     tempGrid[pos.x, pos.y].stack.Add(tempGrid[pos.x, pos.y].stack.FirstAvailableIndex(), t);
 
-                private void removeT(Vector3Int pos) =>
+                private void removeT(in Vector3Int pos) =>
                     tempGrid[pos.x, pos.y].stack.Remove(pos.z);
 
-                private TileStack getTList(Vector2Int pos) => 
+                private TileStack getTList(in Vector2Int pos) => 
                     new(tempGrid[pos.x, pos.y]);
                 private Tile getT(Vector3Int pos) => 
                     tempGrid[pos.x, pos.y].stack[pos.z];
@@ -725,7 +722,7 @@ namespace portalBan
 
             pushStack();
 
-            RenderReset.Invoke(g);
+            RenderReset.Invoke();
             RenderUnder.Invoke();
 
             SoundManager.play("reset");
@@ -733,7 +730,7 @@ namespace portalBan
     #endregion timeline
 
     #region input
-        public static bool OnPlayerShoot(Vector2Int dir, Portal portal)
+        public static bool OnPlayerShoot(Vector2Int dir, in Portal portal)
         {
             bool b = false, cond = true;
 
@@ -870,27 +867,27 @@ namespace portalBan
     #endregion input
 
     #region utility
-        public static TileStack getT(Vector2Int pos) => 
+        public static TileStack getT(in Vector2Int pos) => 
             new TileStack(grid[pos.x, pos.y]);
-        public static TileStack getTRef(Vector2Int pos) => 
+        public static TileStack getTRef(in Vector2Int pos) => 
             grid[pos.x, pos.y];
-        public static Tile getT(Vector3Int pos) => 
+        public static Tile getT(in Vector3Int pos) => 
             grid[pos.x, pos.y].stack[pos.z];
 
-        public static UnderTile getU(Vector2Int pos) => 
+        public static UnderTile getU(in Vector2Int pos) => 
             underGrid[pos.x, pos.y];
 
-        public static void setT(Vector2Int pos, TileStack t) => 
+        public static void setT(in Vector2Int pos, in TileStack t) => 
             grid[pos.x, pos.y] = new TileStack(t);
-        public static void setT(Vector2Int pos, Tile t) => 
+        public static void setT(in Vector2Int pos, in Tile t) => 
             grid[pos.x, pos.y].stack.Add(grid[pos.x, pos.y].stack.FirstAvailableIndex(), t);
-        public static void setT(Vector3Int pos, Tile t) => 
+        public static void setT(in Vector3Int pos, in Tile t) => 
             grid[pos.x, pos.y].stack[pos.z] = t;
 
-        public static void setU(Vector2Int pos, UnderTile u) => 
+        public static void setU(in Vector2Int pos, in UnderTile u) => 
             underGrid[pos.x, pos.y] = u;
 
-        public static void moveT(Movement m) 
+        public static void moveT(in Movement m) 
         {
             setT(m.end.next.pos.V2(), getT(m.start.pos));
             removeT(m.start.pos);
@@ -898,7 +895,7 @@ namespace portalBan
             moves.Add(m);
         }
 
-        private static void removeT(Vector3Int pos) =>
+        private static void removeT(in Vector3Int pos) =>
             grid[pos.x, pos.y].stack.Remove(pos.z);
 
         public static List<Movement> GetAll(Portal p) 

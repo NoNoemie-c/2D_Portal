@@ -17,7 +17,7 @@ namespace portalBan
             public readonly Dictionary<int, Vector2> points;
             public readonly ((Vector2, Vector2), ArrowType)[] edges;
 
-            public Graph(Dictionary<int, Vector2> points, ((Vector2, Vector2), ArrowType)[] edges)
+            public Graph(Dictionary<int, Vector2> points, in ((Vector2, Vector2), ArrowType)[] edges)
             {
                 this.points = points;
                 this.edges = edges;

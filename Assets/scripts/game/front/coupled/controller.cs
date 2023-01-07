@@ -184,7 +184,7 @@ public sealed class controller : MonoBehaviour
         }
     }
 
-    private void shoot(Vector2Int dir)
+    private void shoot(in Vector2Int dir)
     {
         if (Main.equiped.Count == 0 || dir.x * dir.y != 0) 
             return;

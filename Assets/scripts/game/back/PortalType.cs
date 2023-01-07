@@ -11,7 +11,7 @@ namespace portalBan
         public Color color;
         public int id;
 
-        public PortalType(int id, Color color, int simpleEnter = 0, int hardEnter = 0, int remoteEnter = 0) =>
+        public PortalType(int id, in Color color, int simpleEnter = 0, int hardEnter = 0, int remoteEnter = 0) =>
             (this.id, this.color, this.simpleEnter, this.hardEnter, this.remoteEnter) = (id, color, simpleEnter, hardEnter, remoteEnter);
         public PortalType(in ReadOnlySpan<char> s) 
         {

@@ -40,7 +40,7 @@ namespace portalBan
             Main.Win += win;
             Main.Render += b => renderManager.Render(Main.grid, Main.underGrid, 1, b);
             Main.RenderTime += () => renderManager.Render(Main.grid, Main.underGrid, -1);
-            Main.RenderReset += t => renderManager.RenderReset(Main.grid, t, Main.underGrid);
+            Main.RenderReset += () => renderManager.RenderReset(Main.grid, Main.underGrid);
             Main.RenderUnder += () => renderManager.RenderUnder(Main.grid, Main.underGrid);
             Main.bullet = renderManager.Shoot;
             Main.Enter += a => 
@@ -68,7 +68,7 @@ namespace portalBan
             Next(Main.map.Next(), Main.map.Root);
         }
 
-        public static void Next(Floor floor, Area area, bool render = true) 
+        public static void Next(in Floor floor, in Area area, bool render = true) 
         {
             Main.stack = new ();
 
@@ -86,6 +86,8 @@ namespace portalBan
                                 a) : 
                         a)
                 .ToArray2D(Main.grid.GetLength(0));
+
+            controller.mobileCam = floor.areas.Count != 0;
             
             Main.area = area;
 

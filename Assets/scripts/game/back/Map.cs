@@ -132,7 +132,7 @@ namespace portalBan
         }
 
         public void Remove() => 
-            _floors.RemoveAt(currentId);
+            _floors.RemoveAt(currentId --);
 
         public override string ToString() 
         {

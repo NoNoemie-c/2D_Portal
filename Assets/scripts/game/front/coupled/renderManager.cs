@@ -86,7 +86,7 @@ public sealed class renderManager : MonoBehaviour
                 underRenderers[x, y]?.Render(underGrid[x, y], grid[x, y].stack.Values.ToArray(), (x, y).v());
     }
 
-    public static async void RenderReset(TileStack[,] grid, TileStack[,] prevGrid, UnderTile[,] underGrid)
+    public static async void RenderReset(TileStack[,] grid, UnderTile[,] underGrid)
     {
         foreach (TileRendererGame t in renderers)
             t.cancel = true;
@@ -96,10 +96,10 @@ public sealed class renderManager : MonoBehaviour
         fadeAll(grid);
 
         await Task.WhenAll(renders.ToArray());
-
+        
         Render(grid, underGrid, 1, false);
 
-        static void fadeAll(TileStack[,] grid)
+        static void fadeAll(in TileStack[,] grid)
         {
             foreach (int x in ..renderers.GetLength(0))
                 foreach (int y in ..renderers.GetLength(1))

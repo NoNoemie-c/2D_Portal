@@ -24,7 +24,6 @@ namespace portalBan
             ReadOnlySpan<char> facesTxt;
             if (s[1] == '(')
             {
-                
                 int curlyIndex = s.IndexOf(')');
                 ID = int.Parse(s[2..curlyIndex]);
                 facesTxt = s[(curlyIndex + 2)..^1];
