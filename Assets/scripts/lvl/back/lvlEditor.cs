@@ -221,6 +221,18 @@ namespace lvl
 
             UpdateFloor();
         }
+
+        public static void Resize(int dir)
+        {
+            if (dir > 0)
+            {
+                newGrid = new 
+            }
+            else
+            {
+
+            }
+        }
         #endregion editor
     }
 }
