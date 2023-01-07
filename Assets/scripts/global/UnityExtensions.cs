@@ -63,6 +63,11 @@ public static class UnityExtensions
 
     public static Vector2 Both(this Vector2 input, Func<float, float> map) =>
         new Vector2(map(input.x), map(input.y));
+    public static Vector2Int Both(this Vector2Int input, Func<int, int> map) =>
+        new Vector2Int(map(input.x), map(input.y));
+    
+    public static Vector2Int Abs(this Vector2Int input) =>
+        new Vector2Int(Math.Abs(input.x), Math.Abs(input.y));
 
     public static Vector2Int closestOrthogonal(this Vector2 v) =>
         Vector2Int.RoundToInt((Mathf.Abs(v.x) > Mathf.Abs(v.y)? Mathf.Sign(v.x) : 0, Mathf.Abs(v.y) > Mathf.Abs(v.x)? Mathf.Sign(v.y) : 0).v());

@@ -276,7 +276,7 @@ namespace lvl
 
         public void resizeLvl(int dir)
         {
-            lvlEditor.Resize(dir);
+            lvlEditor.Resize(UnityExtensions.Directions[dir]);
 
             renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, editor:true);
             renderManager.Render(lvlEditor.grid, lvlEditor.underGrid);

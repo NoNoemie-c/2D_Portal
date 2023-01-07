@@ -222,16 +222,21 @@ namespace lvl
             UpdateFloor();
         }
 
-        public static void Resize(int dir)
+        public static void Resize(Vector2Int delta)
         {
-            if (dir > 0)
-            {
-                newGrid = new 
-            }
-            else
-            {
+            var len = (0, 1).v().Both(grid.GetLength);
+            var newLen = len + delta.Abs();
+            var negDelta = (delta.x < 0 ? delta.x : 0, delta.y < 0 ? delta.y : 0).v();
 
-            }
+            var newGrid = new TileStack[newLen.x, newLen.y];
+            var newUnderGrid = new UnderTile[newLen.x, newLen.y];
+
+            foreach (int x in ..newLen.x)
+                foreach (int y in ..newLen.y)
+                    newGrid[x, y] = x < -negDelta.x && y < -negDelta.y? new TileStack(new ()) : grid[x + negDelta.x, y + negDelta.y];
+
+            grid = newGrid;
+            underGrid = newUnderGrid;
         }
         #endregion editor
     }
