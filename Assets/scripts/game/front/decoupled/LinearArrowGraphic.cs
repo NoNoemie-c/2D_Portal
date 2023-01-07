@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System;
 using System.Linq;
 
-[ExecuteAlways] [RequireComponent(typeof(CanvasRenderer))]
+[ExecuteAlways, RequireComponent(typeof(CanvasRenderer))]
 public sealed class LinearArrowGraphic : MaskableGraphic
 {
     [SerializeField] private Vector2 _pointA;

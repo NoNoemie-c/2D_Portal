@@ -224,8 +224,7 @@ namespace lvl
 
         public static void Resize(Vector2Int delta)
         {
-            var len = (0, 1).v().Both(grid.GetLength);
-            var newLen = len + delta.Abs();
+            var newLen = (0, 1).v().Both(grid.GetLength) + delta.Abs();
             var negDelta = (delta.x < 0 ? delta.x : 0, delta.y < 0 ? delta.y : 0).v();
 
             var newGrid = new TileStack[newLen.x, newLen.y];
@@ -233,7 +232,9 @@ namespace lvl
 
             foreach (int x in ..newLen.x)
                 foreach (int y in ..newLen.y)
-                    newGrid[x, y] = x < -negDelta.x && y < -negDelta.y? new TileStack(new ()) : grid[x + negDelta.x, y + negDelta.y];
+                    newGrid[x, y] = x < -negDelta.x && y < -negDelta.y? 
+                        new TileStack(new ()) : 
+                        grid[x + negDelta.x, y + negDelta.y];
 
             grid = newGrid;
             underGrid = newUnderGrid;
