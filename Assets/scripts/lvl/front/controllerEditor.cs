@@ -168,7 +168,7 @@ namespace lvl
 
                 t.graphic.color = Main.portals[i].color;
                 t.transform.parent.GetComponentInChildren<TextMeshProUGUI>().text = $"{i} ";
-                t.transform.parent.localPosition = (594, 271 - 100 * count, 0).v();
+                t.transform.parent.localPosition = (594, 271 - 100 * count, 0).v(); 
                 t.onValueChanged.AddListener(b => nextPortalType(b? i : 0));
 
                 foreach (var g in t.GetComponentsInChildren<Graphic>())
@@ -183,8 +183,8 @@ namespace lvl
 
             resizeUp   .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), floor.level.objs.GetLength(1) + 1).v()), (.5f, 1, 1f).v());
             resizeRight.position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0) + 1, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
-            resizeDown .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), -1).v()), (.5f, 1, 1f).v());
-            resizeLeft .position = Vector3.Scale(Coords.LevelToWorld((-1, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
+            resizeDown .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), -2).v()), (.5f, 1, 1f).v());
+            resizeLeft .position = Vector3.Scale(Coords.LevelToWorld((-2, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
 
             PortalGraphGraphic.Instance.Draw(Main.portals);
 
