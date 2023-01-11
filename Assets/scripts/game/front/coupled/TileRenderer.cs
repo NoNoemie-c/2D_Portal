@@ -45,25 +45,30 @@ public class TileRenderer : MonoBehaviour
         getObjs((0, 0).v(), transform.Find("all"));
     }
 
-    public async void Render(Dictionary<int, Tile> t, UnderTile u, Vector2Int pos) 
-    { 
+    public void Render(Dictionary<int, Tile> t, in UnderTile u, in Vector2Int pos)
+    {
         Clear(t.Count != 0, u);
 
-        if (t.Count == 0) 
+        if (t.Count == 0)
             return;
 
         if (t.Any(x => x.Value.isPlayer))
             StartCoroutine(_idle());
-        
-        if (t.Count == 1) 
+
+        if (t.Count == 1)
         {
             RenderTile(t[0], t, u, pos);
 
             return;
         }
 
+        Loop(t, u, pos);
+    }
+
+    private async Task Loop(Dictionary<int, Tile> t, UnderTile u, Vector2Int pos)
+    {
         while (true)
-            foreach (Tile v in t.Values) 
+            foreach (Tile v in t.Values)
             {
                 RenderTile(v, t, u, pos);
 
@@ -73,6 +78,7 @@ public class TileRenderer : MonoBehaviour
                     return;
             }
     }
+
 
     protected virtual IEnumerator _idle() { yield break; }
 

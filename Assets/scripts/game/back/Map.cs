@@ -120,14 +120,16 @@ namespace portalBan
                 _floors[currentId - 1] = underFloor.ToString();
             }
         }
-        public void UpdateArea(int i, Area a) 
+        public void UpdateArea(int i, in Area a) 
         {
             if (currentId == 0)
                 Root = a;
             else
             {   
-                underFloor = new Floor(_floors[currentId - 1]).Do(x => x.areas[i] = a);
-                _floors[currentId - 1] = underFloor.ToString();
+                var f = new Floor(_floors[currentId - 1]);
+                var areas = f.areas;
+                areas[i] = a;
+                _floors[currentId - 1] = (underFloor = new Floor(f.level, areas)).ToString();
             }
         }
 

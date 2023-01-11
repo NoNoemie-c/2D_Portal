@@ -129,13 +129,13 @@ namespace portalBan
             sb.Append("}");
         }
 
-        public static bool operator ==(Tile left, Tile right) =>
+        public static bool operator ==(in Tile left, in Tile right) =>
             left.ID == right.ID;
 
-        public static bool operator !=(Tile left, Tile right) =>
+        public static bool operator !=(in Tile left, in Tile right) =>
             left.ID != right.ID;
 
-        public static bool PropertiesEqual(Tile a, Tile b) =>
+        public static bool PropertiesEqual(in Tile a, in Tile b) =>
             a.isPlayer == b.isPlayer && a.faces.SequenceEqual(b.faces);
 
         public override int GetHashCode() =>

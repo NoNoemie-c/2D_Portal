@@ -328,7 +328,7 @@ namespace portalBan
                         Debug.Log($"MoveTo worked : {output}");
 
                         if (getT(m.start.pos).isPlayer)
-                            soundQueue.Add("move"); // sussus amogus, appears to play even tho not player
+                            soundQueue.Add("move"); 
 
                         return true;
                 }
@@ -813,8 +813,11 @@ namespace portalBan
 
             bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds);
             
+            bool playMoves = sounds.All(x => x == "move");
+
             foreach (var s in sounds/*.PrintAll()*/)
-                SoundManager.play(s);
+                if (playMoves || s != "move")
+                    SoundManager.play(s); 
 
             if (!result)
                 return;
@@ -822,11 +825,10 @@ namespace portalBan
             grid = newGrid;
             moves = anims;
 
-            UnderTile u;
             bool c = false;
             foreach (Vector3Int v in GetPlayers()) 
             {
-                u = getU(v.V2());
+                UnderTile u = getU(v.V2());
                 if (u.StartingPortal.IsPortal()) 
                 {
                     equiped.Add(u.StartingPortal);

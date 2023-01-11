@@ -23,12 +23,13 @@ public sealed class UnderTileRenderer : MonoBehaviour
         lvlTxt = transform.Find("lvl/lvlTxt").GetComponent<TextMeshPro>();
     }
 
-    public async void Render(UnderTile u, Tile[] t, Vector2Int pos) {
+    public void Render(in UnderTile u, in Tile[] t, in Vector2Int pos)
+    {
         goal.enabled = u.IsGoal || u.IsPlayerGoal;
         playerGoal.enabled = u.IsPlayerGoal;
         ParticleSystem.MainModule M = portalPS.main;
         lvl.gameObject.SetActive(u.lvlId > 0);
-        if (u.lvlId > 0) 
+        if (u.lvlId > 0)
         {
             lvlTxt.text = u.lvlId.ToString();
             if (Main.map.currentFloor.Value.areas[u.lvlId].completed)
@@ -40,29 +41,33 @@ public sealed class UnderTileRenderer : MonoBehaviour
             }
         }
         ParticleSystem.EmissionModule E = portalPS.emission;
-        if (u.StartingPortal.type != 0) {
+        if (u.StartingPortal.type != 0)
+        {
             E.enabled = true;
             M.startColor = portal.color = Main.portals[u.StartingPortal.type].color;
-        } else {
+        }
+        else
+        {
             E.enabled = false;
             portal.color = Color.clear;
         }
 
-        if (!u.IsPlayerGoal)
-            return;
+        if (u.IsPlayerGoal && !u.IsSatisfied(t))
+            Loop();
+    }
 
+    private async Task Loop()
+    {
         float time = 0;
-        while (goal != null) {
-            if (u.IsSatisfied(t)) {
-                time = 0;
-
-                goal.endColor = goal.startColor = playerGoal.color = new Color(.5f, .5f, .5f);
-            } else if (Main.playerGoalFlash) {
+        while (goal != null)
+        {
+            if (Main.playerGoalFlash)
+            {
                 time += .05f;
-            
+
                 goal.endColor = goal.startColor = playerGoal.color = Color.Lerp(new Color(.5f, .5f, .5f), Color.white, (Mathf.Sin(time) + 1) / 2f);
             }
-            
+
             await .05.Seconds();
         }
     }
