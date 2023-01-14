@@ -1,7 +1,8 @@
-
-
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
 
 namespace portalBan
 {
@@ -9,10 +10,89 @@ namespace portalBan
     {
         public Face Up, Right, Down, Left;
 
+        public TileFaces(in Face f) =>
+            Up = Right = Down = Left = f;
+        public TileFaces(in ReadOnlySpan<char> s)
+        {
+            var faces = s.Split();
+
+            if (s.Length == 1)
+                Up = Right = Down = Left = new Face(s);
+            else
+            {
+                Up = new Face(s[faces[0]]);
+                Right = new Face(s[faces[1]]);
+                Down = new Face(s[faces[2]]);
+                Left = new Face(s[faces[3]]);
+            }
+        }
+        public TileFaces(in Face up, in Face right, in Face down, in Face left) =>
+            (Up, Right, Down, Left) = (up, right, down, left);
+
+        public Face this[int index] =>
+            index switch 
+            {
+                0 => Up,
+                1 => Right,
+                2 => Down,
+                3 => Left,
+                _ => throw new IndexOutOfRangeException(nameof(index))
+            };
+        public Face this[Vector2Int index] =>
+            index switch 
+            {
+                (0, 1) => Up,
+                (1, 0) => Right,
+                (0, -1) => Down,
+                (-1, 0) => Left,
+                _ => throw new IndexOutOfRangeException(nameof(index))
+            };
+
         public FaceEnumerator GetEnumerator()
         {
             return new FaceEnumerator(Up, Right, Down, Left);
         }
+
+        public bool All(Func<Face, bool> predicate)
+        {
+            foreach (Face face in this)
+                if (!predicate(face))
+                    return false;
+            
+            return true;
+        }
+        public bool Any(Func<Face, bool> predicate)
+        {
+            foreach (Face face in this)
+                if (predicate(face))
+                    return true;
+            
+            return false;
+        }
+
+        public bool AreDifferent() =>
+            Up != Right && Up != Down && Up != Left;
+
+        public void Compile(StringBuilder sb)
+        {
+            if (AreDifferent())
+            {
+                Up.Compile(sb);
+                sb.Append(",");
+                Right.Compile(sb);
+                sb.Append(",");
+                Down.Compile(sb);
+                sb.Append(",");
+                Left.Compile(sb);
+            }
+            else 
+                Up.Compile(sb);
+            
+        }
+        public static bool operator ==(in TileFaces a, in TileFaces b) =>
+            a.Up == b.Up && a.Right == b.Right && a.Down == b.Down && a.Left == b.Left;
+        public static bool operator !=(in TileFaces a, in TileFaces b) =>
+            a.Up != b.Up || a.Right != b.Right || a.Down != b.Down || a.Left != b.Left;
     }
 
     public ref struct FaceEnumerator
@@ -20,7 +100,7 @@ namespace portalBan
         private Face Up, Right, Down, Left;
         private int i;
 
-        public FaceEnumerator(Face up, Face right, Face down, Face left) =>
+        public FaceEnumerator(in Face up, in Face right, in Face down, in Face left) =>
             (Up, Right, Down, Left, i) = (up, right, down, left, 0);
         
         public Face Current => 

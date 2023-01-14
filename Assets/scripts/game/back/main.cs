@@ -764,18 +764,20 @@ namespace portalBan
                 {
                     if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.IsNull()) 
                     {
-                        Dictionary<Vector2Int, Face> dict = new Dictionary<Vector2Int, Face>();
-                        foreach (Vector2Int Dir in UnityExtensions.Directions) 
-                        {
-                            if (Dir == -dir)
-                                dict.Add(Dir, new Face(t.faces[Dir].ToString().Replace("(0)", $"({portal.type})")));
-                            else 
-                                dict.Add(Dir, t.faces[Dir]);
-                        }
+                        Face setPortal(in Face f, in Portal portal) =>
+                            new Face(f.IsPushable, f.IsPullable, f.IsPortalable, f.IsEnterable, portal);
+
+                        setT((current.x, current.y, i).v(), new Tile(t.isPlayer, 
+                            -dir switch
+                            {
+                                (0 , 1) => new TileFaces(setPortal(t.faces.Up, portal),          t.faces.Right         ,          t.faces.Down         ,          t.faces.Left         ),
+                                (1 , 0) => new TileFaces(          t.faces.Up         ,setPortal(t.faces.Right, portal),          t.faces.Down         ,          t.faces.Left         ),
+                                (0 ,-1) => new TileFaces(          t.faces.Up         ,          t.faces.Right         ,setPortal(t.faces.Down, portal),          t.faces.Left         ),
+                                (-1, 0) => new TileFaces(          t.faces.Up         ,          t.faces.Right         ,          t.faces.Down         ,setPortal(t.faces.Left, portal)),
+                                _ => throw new IndexOutOfRangeException(nameof(dir))
+                            }));
 
                         b = true;
-
-                        setT((current.x, current.y, i).v(), new Tile(t.isPlayer, dict));
 
                         SoundManager.play("portalOpen");
                     } 

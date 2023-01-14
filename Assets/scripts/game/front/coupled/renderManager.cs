@@ -103,7 +103,7 @@ public sealed class renderManager : MonoBehaviour
         {
             foreach (int x in ..renderers.GetLength(0))
                 foreach (int y in ..renderers.GetLength(1))
-                    if (grid[x, y].stack.Values.Any(t => t.isPlayer || t.faces.Values.Any(f => f.IsPushable) || t.faces.Values.Any(f => f.IsPullable)))
+                    if (grid[x, y].stack.Values.Any(t => t.isPlayer || t.faces.Any(f => f.IsPushable) || t.faces.Any(f => f.IsPullable)))
                         renders.Add(((TileRendererGame)renderers[x, y]).Fade(200));
         }
     }

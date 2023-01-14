@@ -161,7 +161,16 @@ namespace lvl
             if (grid[pos.x, pos.y].stack.Count == 0)
                 grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
 
-            grid[pos.x, pos.y].stack[0].faces[dir] = f;
+            var t = grid[pos.x, pos.y].stack[0];
+            grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
+                dir switch
+                {
+                    (0 , 1) => new TileFaces(f         , t.faces.Right, t.faces.Down, t.faces.Left),
+                    (1 , 0) => new TileFaces(t.faces.Up, f            , t.faces.Down, t.faces.Left),
+                    (0 ,-1) => new TileFaces(t.faces.Up, t.faces.Right, f           , t.faces.Left),
+                    (-1, 0) => new TileFaces(t.faces.Up, t.faces.Right, t.faces.Down, f           ),
+                    _ => throw new IndexOutOfRangeException(nameof(dir))
+                });
                 
             UpdateFloor();
         }
@@ -188,7 +197,16 @@ namespace lvl
             if (grid[pos.x, pos.y].stack.Count == 0)
                 grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
 
-            grid[pos.x, pos.y].stack[0].faces[dir] = f;
+            var t = grid[pos.x, pos.y].stack[0];
+            grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
+                dir switch
+                {
+                    (0 , 1) => new TileFaces(f         , t.faces.Right, t.faces.Down, t.faces.Left),
+                    (1 , 0) => new TileFaces(t.faces.Up, f            , t.faces.Down, t.faces.Left),
+                    (0 ,-1) => new TileFaces(t.faces.Up, t.faces.Right, f           , t.faces.Left),
+                    (-1, 0) => new TileFaces(t.faces.Up, t.faces.Right, t.faces.Down, f           ),
+                    _ => throw new IndexOutOfRangeException(nameof(dir))
+                });
         }
         public static void PlaceTileNoSaving(in Vector2Int pos, in Tile t) =>
             grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, t}});

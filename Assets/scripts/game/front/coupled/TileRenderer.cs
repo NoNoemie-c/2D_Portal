@@ -37,7 +37,7 @@ public class TileRenderer : MonoBehaviour
         
         string[] str = {"01", "10", "0-1", "-10"};
         for (int i = 0; i < 4; i++)
-            getObjs(UnityExtensions.Directions[i], transform.Find(str[i]));
+            getObjs(Coords.Dirs[i], transform.Find(str[i]));
 
         if (transform.Find("all") == null)
             throw new ArgumentNullException("Invalid t");
@@ -82,25 +82,18 @@ public class TileRenderer : MonoBehaviour
 
     protected virtual IEnumerator _idle() { yield break; }
 
-    public void RenderTile(in Tile t, Dictionary<int, Tile> T, in UnderTile u, in Vector2Int pos) 
+    public void RenderTile(in Tile t, Dictionary<int, Tile> dict, in UnderTile u, in Vector2Int pos) 
     {
         player.enabled = t.isPlayer;
 
-        bool[] all = t.faces.Values.Select(x => x.IsPortalable).ToArray();
-        bool allPortalableIfSame = all.First(),
-            allSamePortalability = all.GroupBy(x => x).Count() == 1;
-
-        all = t.faces.Values.Select(x => x.IsEnterable).ToArray();
-        bool allEnterableIfSame = all.First(),
-            allSameEnterability = all.GroupBy(x => x).Count() == 1;
-
-        all = t.faces.Values.Select(x => x.IsPushable).ToArray();
-        bool allPushableIfSame = all.First(),
-            allSamePushability = all.GroupBy(x => x).Count() == 1;
-
-        all = t.faces.Values.Select(x => x.IsPullable).ToArray();
-        bool allPullableIfSame = all.First(),
-            allSamePullability = all.GroupBy(x => x).Count() == 1;
+        bool allPortalableIfSame = t.faces.Up.IsPortalable,
+             allSamePortalability = t.faces.All(x => x.IsPortalable == allPortalableIfSame),
+             allPushableIfSame = t.faces.Up.IsPushable,
+             allSamePushability = t.faces.All(x => x.IsPushable == allPushableIfSame),
+             allPullableIfSame = t.faces.Up.IsPullable,
+             allSamePullability = t.faces.All(x => x.IsPullable == allPullableIfSame),
+             allEnterableIfSame = t.faces.Up.IsEnterable,
+             allSameEnterability = t.faces.All(x => x.IsEnterable == allEnterableIfSame);
 
         if (allSameEnterability)
             objs[(0, 0).v()].portalable.enabled = !allEnterableIfSame;
@@ -117,7 +110,7 @@ public class TileRenderer : MonoBehaviour
         else
             objs[(0, 0).v()].pullable.enabled = false;
 
-        foreach (Vector2Int v in UnityExtensions.Directions) 
+        foreach (Vector2Int v in Coords.Dirs) 
         {
             if (!allSameEnterability)
                 objs[v].portalable.enabled = !t.faces[v].IsEnterable;
@@ -149,7 +142,7 @@ public class TileRenderer : MonoBehaviour
             }
         }
 
-        edge.startColor = edge.endColor = (u.IsSatisfied(T.Values.ToArray()) && (u.IsGoal || u.IsPlayerGoal))? new Color(1, 1, 0) : Color.black;
+        edge.startColor = edge.endColor = (u.IsSatisfied(dict.Values.ToArray()) && (u.IsGoal || u.IsPlayerGoal))? new Color(1, 1, 0) : Color.black;
         edge.sortingOrder = (u.IsGoal || u.IsPlayerGoal)? 2 : 1;
     }
 
@@ -160,7 +153,7 @@ public class TileRenderer : MonoBehaviour
 
         objs[(0, 0).v()].portalable.enabled = objs[(0, 0).v()].pushable.enabled = objs[(0, 0).v()].pullable.enabled = false;
             
-        foreach (Vector2Int v in UnityExtensions.Directions) 
+        foreach (Vector2Int v in Coords.Dirs) 
         {
             ParticleSystem.MainModule m = objs[v].portalPS.main;
             ParticleSystem.EmissionModule E = objs[v].portalPS.emission;

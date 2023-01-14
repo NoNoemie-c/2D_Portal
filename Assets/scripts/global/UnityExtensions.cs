@@ -9,8 +9,6 @@ using UnityEngine.SceneManagement;
 public static class UnityExtensions
 {
     #region v
-    public static Vector2Int[] Directions = {(0, 1).v(), (1, 0).v(), (0, -1).v(), (-1, 0).v()};
-
     [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector3 V3(this Vector2 v) => 
         new Vector3(v.x, v.y, 0);
@@ -31,14 +29,9 @@ public static class UnityExtensions
     [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector2Int v(this (int, int) t) => 
         new Vector2Int(t.Item1, t.Item2);
-
     [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector3Int v(this (int, int, int) t) => 
         new Vector3Int(t.Item1, t.Item2, t.Item3);
-
-   public static Vector2 Rotate(this Vector2 v, float degrees) =>
-        Quaternion.Euler(0, 0, degrees) * v;
-
     [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
     public static Vector2 v(this (float, float) t) => 
         new Vector2(t.Item1, t.Item2);
@@ -65,6 +58,12 @@ public static class UnityExtensions
         new Vector2(map(input.x), map(input.y));
     public static Vector2Int Both(this Vector2Int input, Func<int, int> map) =>
         new Vector2Int(map(input.x), map(input.y));
+
+    public static void Deconstruct(this Vector2Int input, out int x, out int y) =>
+        (x, y) = (input.x, input.y);
+
+    public static Vector2 Rotate(this Vector2 v, float degrees) =>
+        Quaternion.Euler(0, 0, degrees) * v;
     
     public static Vector2Int Abs(this Vector2Int input) =>
         new Vector2Int(Math.Abs(input.x), Math.Abs(input.y));

@@ -59,7 +59,7 @@ namespace portalBan
         public Movement next => new Movement(end.next, end.next);
         public Movement prev => new Movement(start.prev, start.prev); 
         public Movement flat => new Movement(start.flat, end.flat); 
-        public int rotation => Mathf.RoundToInt(Vector2.Angle(start.dir, end.dir)); 
+        public int rotation => Mathf.RoundToInt(Vector2.Angle(start.dir, end.dir) / 90); 
 
         public Movement(in Move start, in Move end) =>
             (this.start, this.end) = (start, end);
