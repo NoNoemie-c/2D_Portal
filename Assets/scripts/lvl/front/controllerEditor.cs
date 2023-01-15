@@ -399,7 +399,7 @@ namespace lvl
                     {   
                         Vector2Int dir = (mousePos - pos).closestOrthogonal();
                         if (lvlEditor.grid[pos.x, pos.y].stack.Count == 0 || lvlEditor.grid[pos.x, pos.y].stack[0].faces[dir] != next)
-                            lvlEditor.PlaceFace(pos, dir, next, nextIsPlayer);
+                            lvlEditor.PlaceFace(pos, dir, next);
                     }
                 }
             }

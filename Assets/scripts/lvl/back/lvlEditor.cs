@@ -156,10 +156,10 @@ namespace lvl
             UpdateFloor();
         }
 
-        public static void PlaceFace(in Vector2Int pos, in Vector2Int dir, in Face f, bool isPlayer) 
+        public static void PlaceFace(in Vector2Int pos, in Vector2Int dir, in Face f) 
         {
             if (grid[pos.x, pos.y].stack.Count == 0)
-                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New)}});
 
             var t = grid[pos.x, pos.y].stack[0];
             grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
@@ -192,10 +192,10 @@ namespace lvl
         #region NoSaving
         public static void PlaceUnderTileNoSaving(in Vector2Int pos, in UnderTile u) =>
             underGrid[pos.x, pos.y] = u;
-        public static void PlaceFaceNoSaving(in Vector2Int pos, in Vector2Int dir, in Face f, bool isPlayer) 
+        public static void PlaceFaceNoSaving(in Vector2Int pos, in Vector2Int dir, in Face f) 
         {
             if (grid[pos.x, pos.y].stack.Count == 0)
-                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New)}});
 
             var t = grid[pos.x, pos.y].stack[0];
             grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 

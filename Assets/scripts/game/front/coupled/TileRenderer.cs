@@ -10,8 +10,10 @@ public class TileRenderer : MonoBehaviour
 {
     protected SpriteRenderer player;
     private LineRenderer edge;
-    private Dictionary<Vector2Int, TileRendererObjects> objs;
-
+    private TileRendererObjects[] objs;
+    private TileRendererObjects middle;
+    
+    
     [NonSerialized] public bool cancel;
 
     private readonly struct TileRendererObjects 
@@ -25,24 +27,24 @@ public class TileRenderer : MonoBehaviour
 
     public void Awake() 
     {
-        objs = new Dictionary<Vector2Int, TileRendererObjects>();
+        objs = new TileRendererObjects[4];
 
         player = transform.Find("player").GetComponent<SpriteRenderer>();
         edge = transform.Find("edge").GetComponent<LineRenderer>();
 
-        void getObjs(Vector2Int v, Transform t) =>
-            objs.Add(v, new TileRendererObjects(t.Find("portalable").GetComponent<SpriteRenderer>(), 
+       TileRendererObjects getObjs(Transform t) =>
+            new TileRendererObjects(t.Find("portalable").GetComponent<SpriteRenderer>(), 
             t.Find("pushable").GetComponent<SpriteRenderer>(), t.Find("pullable").GetComponent<SpriteRenderer>(),
-            t.Find("portal").GetComponent<SpriteRenderer>(), t.Find("portal/particles").GetComponent<ParticleSystem>()));
+            t.Find("portal").GetComponent<SpriteRenderer>(), t.Find("portal/particles").GetComponent<ParticleSystem>());
         
         string[] str = {"01", "10", "0-1", "-10"};
         for (int i = 0; i < 4; i++)
-            getObjs(Coords.Dirs[i], transform.Find(str[i]));
+            objs[i] = getObjs(transform.Find(str[i]));
 
         if (transform.Find("all") == null)
             throw new ArgumentNullException("Invalid t");
 
-        getObjs((0, 0).v(), transform.Find("all"));
+       middle = getObjs(transform.Find("all"));
     }
 
     public void Render(Dictionary<int, Tile> t, in UnderTile u, in Vector2Int pos)
@@ -96,49 +98,53 @@ public class TileRenderer : MonoBehaviour
              allSameEnterability = t.faces.All(x => x.IsEnterable == allEnterableIfSame);
 
         if (allSameEnterability)
-            objs[(0, 0).v()].portalable.enabled = !allEnterableIfSame;
+            middle.portalable.enabled = !allEnterableIfSame;
+        else
+            middle.portalable.enabled = false;
         if (allSamePortalability)
-            objs[(0, 0).v()].portalable.color = allPortalableIfSame? Color.white: Color.black;
-        else if (!allSameEnterability)
-            objs[(0, 0).v()].portalable.enabled = false;
+            middle.portalable.color = allPortalableIfSame? Color.white: Color.black;
+        else 
+            middle.portalable.enabled = false;
         if (allSamePushability)
-            objs[(0, 0).v()].pushable.enabled = allPushableIfSame;
+            middle.pushable.enabled = allPushableIfSame;
         else
-            objs[(0, 0).v()].pushable.enabled = false;
+            middle.pushable.enabled = false;
         if (allSamePullability)
-            objs[(0, 0).v()].pullable.enabled = allPullableIfSame;
+            middle.pullable.enabled = allPullableIfSame;
         else
-            objs[(0, 0).v()].pullable.enabled = false;
+            middle.pullable.enabled = false;
 
-        foreach (Vector2Int v in Coords.Dirs) 
+        for (int i = 0; i < 4; i++) 
         {
             if (!allSameEnterability)
-                objs[v].portalable.enabled = !t.faces[v].IsEnterable;
-            if (!allSamePortalability) 
-                objs[v].portalable.color = t.faces[v].IsPortalable? Color.white: Color.black;
-            else if (allSameEnterability)
-                objs[v].portalable.enabled = false;
-            if (!allSamePushability)
-                objs[v].pushable.enabled = t.faces[v].IsPushable;
+                objs[i].portalable.enabled = !t.faces[i].IsEnterable;
             else
-                objs[v].pushable.enabled = false;
+                objs[i].portalable.enabled = false;
+            if (!allSamePortalability) 
+                objs[i].portalable.color = t.faces[i].IsPortalable? Color.white: Color.black;
+            else
+                objs[i].portalable.enabled = false;
+            if (!allSamePushability)
+                objs[i].pushable.enabled = t.faces[i].IsPushable;
+            else
+                objs[i].pushable.enabled = false;
             if (!allSamePullability)
-                objs[v].pullable.enabled = t.faces[v].IsPullable;
+                objs[i].pullable.enabled = t.faces[i].IsPullable;
             else 
-                objs[v].pullable.enabled = false;
+                objs[i].pullable.enabled = false;
 
-            ParticleSystem.MainModule m = objs[v].portalPS.main;
-            ParticleSystem.EmissionModule E = objs[v].portalPS.emission;
-            if (t.faces[v].CurrentPortal.type == 0 || Main.DontShow.Contains((pos, v))) 
+            ParticleSystem.MainModule m = objs[i].portalPS.main;
+            ParticleSystem.EmissionModule E = objs[i].portalPS.emission;
+            if (t.faces[i].CurrentPortal.type == 0 || Main.DontShow.Contains((pos, Coords.Dirs[i]))) 
             {
                 E.enabled = false;
-                objs[v].portal.enabled = false;
+                objs[i].portal.enabled = false;
             } 
             else 
             {
                 E.enabled = true;
-                objs[v].portal.enabled = true;
-                m.startColor = objs[v].portal.color = Main.portals[t.faces[v].CurrentPortal.type].color;
+                objs[i].portal.enabled = true;
+                m.startColor = objs[i].portal.color = Main.portals[t.faces[i].CurrentPortal.type].color;
             }
         }
 
@@ -151,13 +157,13 @@ public class TileRenderer : MonoBehaviour
         edge.enabled = isNotEmpty;
         player.enabled = false;
 
-        objs[(0, 0).v()].portalable.enabled = objs[(0, 0).v()].pushable.enabled = objs[(0, 0).v()].pullable.enabled = false;
-            
-        foreach (Vector2Int v in Coords.Dirs) 
+        middle.portalable.enabled = middle.pushable.enabled = middle.pullable.enabled = false;
+
+        for (int i = 0; i < 4; i++) 
         {
-            ParticleSystem.MainModule m = objs[v].portalPS.main;
-            ParticleSystem.EmissionModule E = objs[v].portalPS.emission;
-            E.enabled = objs[v].portal.enabled = objs[v].portalable.enabled = objs[v].pushable.enabled = objs[v].pullable.enabled = false;
+            ParticleSystem.MainModule m = objs[i].portalPS.main;
+            ParticleSystem.EmissionModule E = objs[i].portalPS.emission;
+            E.enabled = objs[i].portal.enabled = objs[i].portalable.enabled = objs[i].pushable.enabled = objs[i].pullable.enabled = false;
         }
 
         edge.startColor = edge.endColor = Color.black;

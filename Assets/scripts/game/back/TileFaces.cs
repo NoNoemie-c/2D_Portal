@@ -14,9 +14,9 @@ namespace portalBan
             Up = Right = Down = Left = f;
         public TileFaces(in ReadOnlySpan<char> s)
         {
-            var faces = s.Split();
+            var faces = s.Split(',');
 
-            if (s.Length == 1)
+            if (faces.Length == 1)
                 Up = Right = Down = Left = new Face(s);
             else
             {
