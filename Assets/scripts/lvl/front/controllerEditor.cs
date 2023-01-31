@@ -179,12 +179,7 @@ namespace lvl
                 count ++;
             }
 
-            SetupBackground();
-
-            resizeUp   .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), floor.level.objs.GetLength(1) + 1).v()), (.5f, 1, 1f).v());
-            resizeRight.position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0) + 1, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
-            resizeDown .position = Vector3.Scale(Coords.LevelToWorld((floor.level.objs.GetLength(0), -2).v()), (.5f, 1, 1f).v());
-            resizeLeft .position = Vector3.Scale(Coords.LevelToWorld((-2, floor.level.objs.GetLength(1)).v()), (1, .5f, 1f).v());
+            SetupBackgroundAndResizeButtons(lvlEditor.grid.GetLength(0), lvlEditor.grid.GetLength(1));
 
             PortalGraphGraphic.Instance.Draw(Main.portals);
 
@@ -279,15 +274,20 @@ namespace lvl
             lvlEditor.Resize(Coords.Dirs[dir]);
 
             renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, editor:true);
-            renderManager.Render(lvlEditor.grid, lvlEditor.underGrid);
-            SetupBackground();
+            renderManager.Render(lvlEditor.grid, lvlEditor.underGrid, new Movement[0], 1, false);
+            SetupBackgroundAndResizeButtons(lvlEditor.grid.GetLength(0), lvlEditor.grid.GetLength(1));
         }
 
-        private void SetupBackground()
+        private void SetupBackgroundAndResizeButtons(int w, int h)
         {
             var len = (0, 1).Both(lvlEditor.grid.GetLength);
             background.localScale = (len.Item1 * 4, len.Item2 * 4, 1).v();
             background.localPosition = (len.Item1 * 2, len.Item2 * 2, -1).v();
+
+            resizeUp   .position = Vector3.Scale(Coords.LevelToWorld((w, h + 1).v()), (.5f, 1, 1f).v());
+            resizeRight.position = Vector3.Scale(Coords.LevelToWorld((w + 1, h).v()), (1, .5f, 1f).v());
+            resizeDown .position = Vector3.Scale(Coords.LevelToWorld((w, -2).v()), (.5f, 1, 1f).v());
+            resizeLeft .position = Vector3.Scale(Coords.LevelToWorld((-2, h).v()), (1, .5f, 1f).v());
         }
 
         public void Save() 

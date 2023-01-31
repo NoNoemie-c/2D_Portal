@@ -159,7 +159,7 @@ namespace lvl
         public static void PlaceFace(in Vector2Int pos, in Vector2Int dir, in Face f) 
         {
             if (grid[pos.x, pos.y].stack.Count == 0)
-                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New)}});
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(new Face(false, false, false, true, Portal.New))}});
 
             var t = grid[pos.x, pos.y].stack[0];
             grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
@@ -195,7 +195,7 @@ namespace lvl
         public static void PlaceFaceNoSaving(in Vector2Int pos, in Vector2Int dir, in Face f) 
         {
             if (grid[pos.x, pos.y].stack.Count == 0)
-                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New)}});
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(new Face(false, false, false, true, Portal.New))}});
 
             var t = grid[pos.x, pos.y].stack[0];
             grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
@@ -242,7 +242,8 @@ namespace lvl
 
         public static void Resize(in Vector2Int delta)
         {
-            var newLen = (0, 1).v().Both( grid.GetLength ) + delta.Abs();
+            var len = (0, 1).v().Both( grid.GetLength );
+            var newLen = len + delta.Abs();
             var negDelta = (delta.x < 0 ? delta.x : 0, delta.y < 0 ? delta.y : 0).v();
 
             var newGrid = new TileStack[newLen.x, newLen.y];
@@ -250,12 +251,27 @@ namespace lvl
 
             foreach (int x in ..newLen.x)
                 foreach (int y in ..newLen.y)
-                    newGrid[x, y] = x < -negDelta.x && y < -negDelta.y? 
-                        new TileStack(new ()) : 
+                {
+                    print("x: " + x + " y: " + y + " oldX: " + (x + negDelta.x) + " oldY: " + (y + negDelta.y));
+                    newGrid[x, y] = x < -negDelta.x || x > len.x-1 - negDelta.x || y < -negDelta.y || y > len.y-1 - negDelta.y ? 
+                        new TileStack(new Dictionary<int, Tile>()) : 
                         grid[x + negDelta.x, y + negDelta.y];
+                    newUnderGrid[x, y] = x < -negDelta.x || x > len.x-1 - negDelta.x || y < -negDelta.y || y > len.y-1 - negDelta.y ? 
+                        UnderTile.New : 
+                        underGrid[x + negDelta.x, y + negDelta.y];
+                }
+        
+            // add - negDelta to all areas corners
+            Dictionary<int, Area> updates = new();
+            foreach (var pair in Main.map.currentFloor.Value.areas)
+                updates.Add(pair.Key, new Area(pair.Value.name, pair.Value.Min - negDelta, pair.Value.Max - negDelta, pair.Value.completed, pair.Value.reward, pair.Value.portals));
+            foreach (var pair in updates)
+                Main.map.UpdateArea(pair.Key, pair.Value);
 
             grid = newGrid;
             underGrid = newUnderGrid;
+
+            UpdateFloor();
         }
         #endregion editor
     }

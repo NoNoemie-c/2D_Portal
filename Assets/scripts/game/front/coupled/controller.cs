@@ -99,6 +99,11 @@ public sealed class controller : MonoBehaviour
         else
             pickSpeed = basePickSpeed;
     }
+  
+    private void SkipLevel()
+    {
+        Main.SkipLvl();
+    }
 
     private void pickPortal(int dir) 
     { 

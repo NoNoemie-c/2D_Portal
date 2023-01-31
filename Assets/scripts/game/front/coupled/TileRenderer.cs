@@ -13,7 +13,6 @@ public class TileRenderer : MonoBehaviour
     private TileRendererObjects[] objs;
     private TileRendererObjects middle;
     
-    
     [NonSerialized] public bool cancel;
 
     private readonly struct TileRendererObjects 
@@ -32,7 +31,7 @@ public class TileRenderer : MonoBehaviour
         player = transform.Find("player").GetComponent<SpriteRenderer>();
         edge = transform.Find("edge").GetComponent<LineRenderer>();
 
-       TileRendererObjects getObjs(Transform t) =>
+        TileRendererObjects getObjs(Transform t) =>
             new TileRendererObjects(t.Find("portalable").GetComponent<SpriteRenderer>(), 
             t.Find("pushable").GetComponent<SpriteRenderer>(), t.Find("pullable").GetComponent<SpriteRenderer>(),
             t.Find("portal").GetComponent<SpriteRenderer>(), t.Find("portal/particles").GetComponent<ParticleSystem>());
@@ -94,15 +93,13 @@ public class TileRenderer : MonoBehaviour
              allSamePushability = t.faces.All(x => x.IsPushable == allPushableIfSame),
              allPullableIfSame = t.faces.Up.IsPullable,
              allSamePullability = t.faces.All(x => x.IsPullable == allPullableIfSame),
-             allEnterableIfSame = t.faces.Up.IsEnterable,
-             allSameEnterability = t.faces.All(x => x.IsEnterable == allEnterableIfSame);
+             allSolid = t.faces.All(x => !x.IsEnterable);
 
-        if (allSameEnterability)
-            middle.portalable.enabled = !allEnterableIfSame;
-        else
-            middle.portalable.enabled = false;
-        if (allSamePortalability)
+        if (allSamePortalability && allSolid) 
+        {
             middle.portalable.color = allPortalableIfSame? Color.white: Color.black;
+            middle.portalable.enabled = true;
+        }
         else 
             middle.portalable.enabled = false;
         if (allSamePushability)
@@ -116,14 +113,27 @@ public class TileRenderer : MonoBehaviour
 
         for (int i = 0; i < 4; i++) 
         {
-            if (!allSameEnterability)
-                objs[i].portalable.enabled = !t.faces[i].IsEnterable;
+            if (!allSolid)
+            {
+                if (t.faces[i].IsEnterable)
+                    objs[i].portalable.enabled = false;
+                else
+                {
+                    objs[i].portalable.color = t.faces[i].IsPortalable? Color.white: Color.black;
+                    objs[i].portalable.enabled = true;
+                }
+            }
             else
-                objs[i].portalable.enabled = false;
-            if (!allSamePortalability) 
-                objs[i].portalable.color = t.faces[i].IsPortalable? Color.white: Color.black;
-            else
-                objs[i].portalable.enabled = false;
+            {
+                if (!allSamePortalability) 
+                {
+                    objs[i].portalable.color = t.faces[i].IsPortalable? Color.white: Color.black;
+                    objs[i].portalable.enabled = true;
+                }
+                else
+                    objs[i].portalable.enabled = false;
+            }
+            
             if (!allSamePushability)
                 objs[i].pushable.enabled = t.faces[i].IsPushable;
             else
