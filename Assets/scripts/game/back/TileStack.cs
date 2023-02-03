@@ -7,7 +7,7 @@ namespace portalBan
 {
     public readonly struct TileStack
     {
-        public readonly Dictionary<int, Tile> stack;
+        public readonly Dictionary<int, Tile> stack; // readonly dict
 
         public TileStack(Dictionary<int, Tile> stack) =>
             this.stack = stack is null? throw new ArgumentNullException("cant make a tileStack from a null dict") : new (stack);
