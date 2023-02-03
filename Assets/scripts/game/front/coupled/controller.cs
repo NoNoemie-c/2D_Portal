@@ -50,6 +50,8 @@ public sealed class controller : MonoBehaviour
             };
             x.enter.performed += ctx => 
                 Main.OnEnter();
+            x.skip.performed += ctx =>
+                Main.SkipLvl();
             x.shoot.performed += ctx => 
                 shoot(Vector2Int.RoundToInt(ctx.ReadValue<Vector2>()));
         });
@@ -98,11 +100,6 @@ public sealed class controller : MonoBehaviour
             pickPortal(-Mathf.RoundToInt(controls.keyboard.pickPortal.ReadValue<float>()));
         else
             pickSpeed = basePickSpeed;
-    }
-  
-    private void SkipLevel()
-    {
-        Main.SkipLvl();
     }
 
     private void pickPortal(int dir) 

@@ -144,9 +144,7 @@ namespace portalBan
                 controller.Enable();
 
                 transition(-.02f);
-            }  
-            else 
-                SceneManager.LoadScene("level editor");
+            }
         }
 
         public static void Back() 
