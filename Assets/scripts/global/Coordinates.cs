@@ -12,7 +12,7 @@ public static class Coords
         return _mousePos;
     } }
 
-     private static float _lastLevelMousePosUpdateTime;
+    private static float _lastLevelMousePosUpdateTime;
     private static Vector2Int _levelMousePos;
     public static Vector2Int LevelMousePos { get {
         if (_lastLevelMousePosUpdateTime != Time.time)
@@ -29,4 +29,6 @@ public static class Coords
 
     public static Vector2 WorldToLevelFloat(Vector3 v) => 
         v / 4 - (.5f, .5f, 0).v();
+
+    public static Vector2Int[] Dirs = {(0, 1).v(), (1, 0).v(), (0, -1).v(), (-1, 0).v()};
 }

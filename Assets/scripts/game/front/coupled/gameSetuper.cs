@@ -38,8 +38,8 @@ namespace portalBan
 
             recursion = new List<(Area, Vector2Int)>();
             Main.Win += win;
-            Main.Render += b => renderManager.Render(Main.grid, Main.underGrid, 1, b);
-            Main.RenderTime += () => renderManager.Render(Main.grid, Main.underGrid, -1);
+            Main.Render += b => renderManager.Render(Main.grid, Main.underGrid, Main.moves, 1, b);
+            Main.RenderTime += () => renderManager.Render(Main.grid, Main.underGrid, Main.moves, -1);
             Main.RenderReset += () => renderManager.RenderReset(Main.grid, Main.underGrid);
             Main.RenderUnder += () => renderManager.RenderUnder(Main.grid, Main.underGrid);
             Main.bullet = renderManager.Shoot;
@@ -99,7 +99,7 @@ namespace portalBan
 
             Main.prevSatisfied = new Vector2Int[0];
 
-            Main.moves = new List<Movement>();
+            Main.moves = new Movement[0];
 
             recursion.Add((area, (1, 1).v()));
 
@@ -133,6 +133,8 @@ namespace portalBan
 
             SoundManager.play("win");
 
+            Back();
+
             await transition(.02f);
 
             if (!maps.instance.temp.HasValue) 
@@ -142,9 +144,7 @@ namespace portalBan
                 controller.Enable();
 
                 transition(-.02f);
-            }  
-            else 
-                SceneManager.LoadScene("level editor");
+            }
         }
 
         public static void Back() 

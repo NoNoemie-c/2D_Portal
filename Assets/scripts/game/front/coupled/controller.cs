@@ -50,6 +50,8 @@ public sealed class controller : MonoBehaviour
             };
             x.enter.performed += ctx => 
                 Main.OnEnter();
+            x.skip.performed += ctx =>
+                Main.SkipLvl();
             x.shoot.performed += ctx => 
                 shoot(Vector2Int.RoundToInt(ctx.ReadValue<Vector2>()));
         });

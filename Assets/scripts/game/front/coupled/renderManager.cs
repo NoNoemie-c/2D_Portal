@@ -57,26 +57,25 @@ public sealed class renderManager : MonoBehaviour
         return b.die;
     }
 
-    public static void Render(in TileStack[,] grid, in UnderTile[,] underGrid, float inflation = 1, bool optimised = true) 
+    public static void Render(in TileStack[,] grid, in UnderTile[,] underGrid, in Movement[] moves, float inflation = 1, bool optimised = true) 
     {
         foreach (TileRenderer t in renderers)
             t.cancel = true;
 
+        // hashset ?
         foreach (int x in ..renderers.GetLength(0))
             foreach (int y in ..renderers.GetLength(1))
             {
                 var r = renderers[x, y];
                 var v = (x, y).v();
     
-                if (!optimised || Main.moves.Exists(m => m.start.pos.V2() == v || m.end.next.pos.V2() == v))
+                if (!optimised || moves.Any(m => m.start.pos.V2() == v || m.end.next.pos.V2() == v))
                     r.Render(grid[x, y], underGrid[x, y], v);
            
-                Movement m = Main.moves.Find(m => m.end.next.pos.V2() == v);
+                Movement m = moves.DefaultIfEmpty(Movement.zero).FirstOrDefault(m => m.end.next.pos.V2() == v);
                 if (m != default(Movement))
                     ((TileRendererGame) r).Anim(m, 40, inflation, grid[x, y].stack.Values.Any(t => t.isPlayer)? "player anim" : "anim");
             };
-
-        Main.moves.Clear();
     }
 
     public static void RenderUnder(in TileStack[,] grid, in UnderTile[,] underGrid) 
@@ -93,19 +92,19 @@ public sealed class renderManager : MonoBehaviour
 
         renders = new List<Task>();
 
-        fadeAll(grid);
+        _fadeAll(grid);
 
         await Task.WhenAll(renders.ToArray());
         
-        Render(grid, underGrid, 1, false);
+        Render(grid, underGrid, new Movement[0], 1, false);
+    }
 
-        static void fadeAll(in TileStack[,] grid)
-        {
-            foreach (int x in ..renderers.GetLength(0))
-                foreach (int y in ..renderers.GetLength(1))
-                    if (grid[x, y].stack.Values.Any(t => t.isPlayer || t.faces.Values.Any(f => f.IsPushable) || t.faces.Values.Any(f => f.IsPullable)))
-                        renders.Add(((TileRendererGame)renderers[x, y]).Fade(200));
-        }
+    private static void _fadeAll(in TileStack[,] grid)
+    {
+        foreach (int x in ..renderers.GetLength(0))
+            foreach (int y in ..renderers.GetLength(1))
+                if (grid[x, y].stack.Values.Any(t => t.isPlayer || t.faces.Any(f => f.IsPushable) || t.faces.Any(f => f.IsPullable)))
+                    renders.Add(((TileRendererGame)renderers[x, y]).Fade(200));
     }
 
     public static void RenderEditor(in TileStack[,] grid, in UnderTile[,] underGrid)

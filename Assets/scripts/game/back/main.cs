@@ -27,7 +27,7 @@ namespace portalBan
 
         public static Vector2Int[] prevSatisfied;
 
-        public static List<Movement> moves;
+        public static Movement[] moves;
 
         public static int selectedPortal;
         public static List<Portal> equiped;
@@ -56,7 +56,7 @@ namespace portalBan
         {
             private static BinaryTree<possibility> possibilities;
             private static bool[] current;
-            private static List<Movement> anims;
+            private static Movement[] anims;
             private static TileStack[,] grid;
             private static Dictionary<(int, Movement), bool> outcomes;
 
@@ -328,7 +328,7 @@ namespace portalBan
                         Debug.Log($"MoveTo worked : {output}");
 
                         if (getT(m.start.pos).isPlayer)
-                            soundQueue.Add("move"); // sussus amogus, appears to play even tho not player
+                            soundQueue.Add("move"); 
 
                         return true;
                 }
@@ -597,7 +597,7 @@ namespace portalBan
 
                     grid = tempGrid;
                     sounds = soundQueue.ToArray();
-                    MoveResolver.anims = anims;
+                    MoveResolver.anims = anims.ToArray();
 
                     return validator.content.isValid();
                 }
@@ -610,7 +610,7 @@ namespace portalBan
                 //current = current.Append(false).ToArray(); hhhhmmmmmmmmmmmmmmmmmmmmmmmm
             }
 
-            public static bool Try(List<Movement> m, out List<Movement> Anims, ref TileStack[,] newGrid, out string[] sounds) 
+            public static bool Try(List<Movement> m, out Movement[] Anims, ref TileStack[,] newGrid, out string[] sounds) 
             {
                 Anims = null;
 
@@ -633,7 +633,7 @@ namespace portalBan
                 bool Do() 
                 {
                     grid = nGrid;
-                    anims = new List<Movement>();
+                    anims = new Movement[0];
 
                     Debug.Log("current before : " + current.Select(x => x? "1" : "0").DefaultIfEmpty("").Aggregate());
 
@@ -689,7 +689,7 @@ namespace portalBan
 
             grid = stack[stackPos].Item1.clone();
             equiped = new List<Portal>(stack[stackPos].Item2);
-            moves = new List<Movement>(stack[stackPos + 1].Item3.Select(m => new Movement(-m.start.next, -m.end.next)));
+            moves = stack[stackPos + 1].Item3.Select(m => new Movement(-m.start.next, -m.end.next)).ToArray();
 
             RenderTime.Invoke();
 
@@ -705,7 +705,7 @@ namespace portalBan
            
             grid = stack[stackPos].Item1.clone();
             equiped = new List<Portal>(stack[stackPos].Item2);
-            moves = new List<Movement>(stack[stackPos].Item3);
+            moves = stack[stackPos].Item3;
 
             RenderTime.Invoke();
 
@@ -764,21 +764,23 @@ namespace portalBan
                 {
                     if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.IsNull()) 
                     {
-                        Dictionary<Vector2Int, Face> dict = new Dictionary<Vector2Int, Face>();
-                        foreach (Vector2Int Dir in UnityExtensions.Directions) 
-                        {
-                            if (Dir == -dir)
-                                dict.Add(Dir, new Face(t.faces[Dir].ToString().Replace("(0)", $"({portal.type})")));
-                            else 
-                                dict.Add(Dir, t.faces[Dir]);
-                        }
+                        Face setPortal(in Face f, in Portal portal) =>
+                            new Face(f.IsPushable, f.IsPullable, f.IsPortalable, f.IsEnterable, portal);
+
+                        setT((current.x, current.y, i).v(), new Tile(t.isPlayer, 
+                            -dir switch
+                            {
+                                (0 , 1) => new TileFaces(setPortal(t.faces.Up, portal),          t.faces.Right         ,          t.faces.Down         ,          t.faces.Left         ),
+                                (1 , 0) => new TileFaces(          t.faces.Up         ,setPortal(t.faces.Right, portal),          t.faces.Down         ,          t.faces.Left         ),
+                                (0 ,-1) => new TileFaces(          t.faces.Up         ,          t.faces.Right         ,setPortal(t.faces.Down, portal),          t.faces.Left         ),
+                                (-1, 0) => new TileFaces(          t.faces.Up         ,          t.faces.Right         ,          t.faces.Down         ,setPortal(t.faces.Left, portal)),
+                                _ => throw new IndexOutOfRangeException(nameof(dir))
+                            }));
 
                         b = true;
 
-                        setT((current.x, current.y, i).v(), new Tile(t.isPlayer, dict));
-
                         SoundManager.play("portalOpen");
-                    } 
+                    }
                     
                     i ++;
                 }
@@ -811,10 +813,13 @@ namespace portalBan
 
             TileStack[,] newGrid = grid.clone();
 
-            bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out List<Movement> anims, ref newGrid, out string[] sounds);
+            bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out Movement[] anims, ref newGrid, out string[] sounds);
             
+            bool playMoves = sounds.All(x => x == "move");
+
             foreach (var s in sounds/*.PrintAll()*/)
-                SoundManager.play(s);
+                if (playMoves || s != "move")
+                    SoundManager.play(s); 
 
             if (!result)
                 return;
@@ -822,11 +827,10 @@ namespace portalBan
             grid = newGrid;
             moves = anims;
 
-            UnderTile u;
             bool c = false;
             foreach (Vector3Int v in GetPlayers()) 
             {
-                u = getU(v.V2());
+                UnderTile u = getU(v.V2());
                 if (u.StartingPortal.IsPortal()) 
                 {
                     equiped.Add(u.StartingPortal);
@@ -849,7 +853,7 @@ namespace portalBan
 
         public static void OnEnter() 
         {
-            int id = GetPlayers().Select(x => getU(x.V2()).lvlId).Where(x => x > 0).DefaultIfEmpty(0).Single();
+            int id = GetPlayers().Select(x => getU(x.V2()).lvlId).Where(x => x > 0).SingleOrDefault();
 
             Debug.Log(map.currentFloor);
 
@@ -862,7 +866,12 @@ namespace portalBan
         public static void OnTryWin() 
         {
             if (canWin)
+            {
+                var Area = new Area(area.name, area.Min, area.Max, true, area.reward, area.portals);
+                map.UpdateArea(map.Get(map.currentId-1).areas.FindIndex(x => x.Value == area), Area);
+                
                 Win.Invoke();
+            }
         }
     #endregion input
 
@@ -886,14 +895,6 @@ namespace portalBan
 
         public static void setU(in Vector2Int pos, in UnderTile u) => 
             underGrid[pos.x, pos.y] = u;
-
-        public static void moveT(in Movement m) 
-        {
-            setT(m.end.next.pos.V2(), getT(m.start.pos));
-            removeT(m.start.pos);
-
-            moves.Add(m);
-        }
 
         private static void removeT(in Vector3Int pos) =>
             grid[pos.x, pos.y].stack.Remove(pos.z);
@@ -968,6 +969,12 @@ namespace portalBan
                 return (-1, -1).v();
                 
             return poses[UnityEngine.Random.Range(0, poses.Count)];
+        }
+
+        public static void SkipLvl()
+        {
+            canWin = true;
+            OnTryWin();
         }
         #endregion utility
     }

@@ -22,5 +22,7 @@ namespace portalBan
 
         public static implicit operator Dictionary<int, Tile>(in TileStack t) =>
             t.stack;
+
+        // dict lookup optis
     }
 }

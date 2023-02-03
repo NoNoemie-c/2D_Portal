@@ -51,7 +51,7 @@ namespace lvl
             Open(Main.map.Next());
         }
 
-        public void Open(Floor floor)
+        public void Open(in Floor floor)
         { 
             Main.portals = new(CurrentArea.portals);
             Main.area = CurrentArea;
@@ -89,7 +89,7 @@ namespace lvl
         public static void UpdateArea() =>
             Main.map.UpdateArea(CurrentAreaId, CurrentArea);
 
-        private static void AddArea(Vector2Int pos, Area area)
+        private static void AddArea(in Vector2Int pos, in Area area)
         {
             int id = Main.map.currentFloor.Value.areas.FirstAvailableIndex(0);
             Main.map.currentFloor.Value.areas.Add(id, CurrentArea = area);
@@ -97,7 +97,7 @@ namespace lvl
             underGrid[pos.x, pos.y] = new UnderTile(Portal.New, false, false, id);
         }
 
-        private void Next(Vector2Int pos)
+        private void Next(in Vector2Int pos)
         {
             UpdateFloor();
 
@@ -106,7 +106,7 @@ namespace lvl
             Open(Main.map.Next());
         }
 
-        public void PlaceLevel(Vector2Int pos)
+        public void PlaceLevel(in Vector2Int pos)
         {
             RemoveTile(pos);
 
@@ -117,7 +117,7 @@ namespace lvl
 
             Next(pos);
         }
-        public void PlaceLevel(Vector2Int pos, ref Area area, in Level level)
+        public void PlaceLevel(in Vector2Int pos, ref Area area, in Level level)
         {
             RemoveTile(pos);
 
@@ -149,31 +149,40 @@ namespace lvl
             DrawAreas();
         }
 
-        public static void PlaceUnderTile(Vector2Int pos, in UnderTile u)
+        public static void PlaceUnderTile(in Vector2Int pos, in UnderTile u)
         {
             underGrid[pos.x, pos.y] = u;
 
             UpdateFloor();
         }
 
-        public static void PlaceFace(Vector2Int pos, Vector2Int dir, Face f, bool isPlayer) 
+        public static void PlaceFace(in Vector2Int pos, in Vector2Int dir, in Face f) 
         {
             if (grid[pos.x, pos.y].stack.Count == 0)
-                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(new Face(false, false, false, true, Portal.New))}});
 
-            grid[pos.x, pos.y].stack[0].faces[dir] = f;
+            var t = grid[pos.x, pos.y].stack[0];
+            grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
+                dir switch
+                {
+                    (0 , 1) => new TileFaces(f         , t.faces.Right, t.faces.Down, t.faces.Left),
+                    (1 , 0) => new TileFaces(t.faces.Up, f            , t.faces.Down, t.faces.Left),
+                    (0 ,-1) => new TileFaces(t.faces.Up, t.faces.Right, f           , t.faces.Left),
+                    (-1, 0) => new TileFaces(t.faces.Up, t.faces.Right, t.faces.Down, f           ),
+                    _ => throw new IndexOutOfRangeException(nameof(dir))
+                });
                 
             UpdateFloor();
         }
 
-        public static void PlaceTile(Vector2Int pos, in Tile t) 
+        public static void PlaceTile(in Vector2Int pos, in Tile t) 
         {
             grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, t}});
                 
             UpdateFloor();
         }
 
-        public static void RemoveTile(Vector2Int pos)
+        public static void RemoveTile(in Vector2Int pos)
         {
             grid[pos.x, pos.y].stack.Clear();
 
@@ -181,22 +190,31 @@ namespace lvl
         }
 
         #region NoSaving
-        public static void PlaceUnderTileNoSaving(Vector2Int pos, in UnderTile u) =>
+        public static void PlaceUnderTileNoSaving(in Vector2Int pos, in UnderTile u) =>
             underGrid[pos.x, pos.y] = u;
-        public static void PlaceFaceNoSaving(Vector2Int pos, Vector2Int dir, in Face f, bool isPlayer) 
+        public static void PlaceFaceNoSaving(in Vector2Int pos, in Vector2Int dir, in Face f) 
         {
             if (grid[pos.x, pos.y].stack.Count == 0)
-                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(Face.New, isPlayer)}});
+                grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, new Tile(new Face(false, false, false, true, Portal.New))}});
 
-            grid[pos.x, pos.y].stack[0].faces[dir] = f;
+            var t = grid[pos.x, pos.y].stack[0];
+            grid[pos.x, pos.y].stack[0] = new Tile(t.isPlayer, 
+                dir switch
+                {
+                    (0 , 1) => new TileFaces(f         , t.faces.Right, t.faces.Down, t.faces.Left),
+                    (1 , 0) => new TileFaces(t.faces.Up, f            , t.faces.Down, t.faces.Left),
+                    (0 ,-1) => new TileFaces(t.faces.Up, t.faces.Right, f           , t.faces.Left),
+                    (-1, 0) => new TileFaces(t.faces.Up, t.faces.Right, t.faces.Down, f           ),
+                    _ => throw new IndexOutOfRangeException(nameof(dir))
+                });
         }
-        public static void PlaceTileNoSaving(Vector2Int pos, in Tile t) =>
+        public static void PlaceTileNoSaving(in Vector2Int pos, in Tile t) =>
             grid[pos.x, pos.y] = new TileStack(new Dictionary<int, Tile>{{0, t}});
-        public static void RemoveTileNoSaving(Vector2Int pos) =>
+        public static void RemoveTileNoSaving(in Vector2Int pos) =>
             grid[pos.x, pos.y].stack.Clear();
         #endregion NoSaving
 
-        public static void SetAreaMin(Vector2Int min) 
+        public static void SetAreaMin(in Vector2Int min) 
         {
             ref var a = ref CurrentArea;
             CurrentArea = new Area(a.name, (Mathf.Min(min.x, a.Max.x - 1), Mathf.Min(min.y, a.Max.y - 1)).v(), a.Max, false, a.reward, a.portals);
@@ -205,7 +223,7 @@ namespace lvl
 
             DrawAreas();
         }
-        public static void SetAreaMax(Vector2Int max) 
+        public static void SetAreaMax(in Vector2Int max) 
         {
             ref var a = ref CurrentArea;
             CurrentArea = new Area(a.name, a.Min, (Mathf.Max(max.x, a.Min.x + 1), Mathf.Max(max.y, a.Min.y + 1)).v(), false, a.reward, a.portals);
@@ -215,16 +233,17 @@ namespace lvl
             DrawAreas();
         }
 
-        public static void RemoveLevel(Vector2Int pos)
+        public static void RemoveLevel(in Vector2Int pos)
         {
             underGrid[pos.x, pos.y] = new UnderTile(Portal.New, false, false, -1);
 
             UpdateFloor();
         }
 
-        public static void Resize(Vector2Int delta)
+        public static void Resize(in Vector2Int delta)
         {
-            var newLen = (0, 1).v().Both(grid.GetLength) + delta.Abs();
+            var len = (0, 1).v().Both( grid.GetLength );
+            var newLen = len + delta.Abs();
             var negDelta = (delta.x < 0 ? delta.x : 0, delta.y < 0 ? delta.y : 0).v();
 
             var newGrid = new TileStack[newLen.x, newLen.y];
@@ -232,12 +251,27 @@ namespace lvl
 
             foreach (int x in ..newLen.x)
                 foreach (int y in ..newLen.y)
-                    newGrid[x, y] = x < -negDelta.x && y < -negDelta.y? 
-                        new TileStack(new ()) : 
+                {
+                    print("x: " + x + " y: " + y + " oldX: " + (x + negDelta.x) + " oldY: " + (y + negDelta.y));
+                    newGrid[x, y] = x < -negDelta.x || x > len.x-1 - negDelta.x || y < -negDelta.y || y > len.y-1 - negDelta.y ? 
+                        new TileStack(new Dictionary<int, Tile>()) : 
                         grid[x + negDelta.x, y + negDelta.y];
+                    newUnderGrid[x, y] = x < -negDelta.x || x > len.x-1 - negDelta.x || y < -negDelta.y || y > len.y-1 - negDelta.y ? 
+                        UnderTile.New : 
+                        underGrid[x + negDelta.x, y + negDelta.y];
+                }
+        
+            // add - negDelta to all areas corners
+            Dictionary<int, Area> updates = new();
+            foreach (var pair in Main.map.currentFloor.Value.areas)
+                updates.Add(pair.Key, new Area(pair.Value.name, pair.Value.Min - negDelta, pair.Value.Max - negDelta, pair.Value.completed, pair.Value.reward, pair.Value.portals));
+            foreach (var pair in updates)
+                Main.map.UpdateArea(pair.Key, pair.Value);
 
             grid = newGrid;
             underGrid = newUnderGrid;
+
+            UpdateFloor();
         }
         #endregion editor
     }

@@ -43,9 +43,9 @@ public struct level
         }
     }
 
-    public static bool operator ==(level l, level r) =>
+    public static bool operator ==(in level l, in level r) =>
         l.name == r.name && l.lvl == r.lvl;
 
-    public static bool operator !=(level l, level r) =>
+    public static bool operator !=(in level l, in level r) =>
         l.name != r.name || l.lvl != r.lvl;
 }

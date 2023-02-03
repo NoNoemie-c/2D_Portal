@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startAt: 0
   volume: 1
-  clip: {fileID: 8300000, guid: b4213ce3c7192cb4c803b623135bc34d, type: 3}
+  clip: {fileID: 8300000, guid: 718e25d895843614bb6dc9cd5aa46625, type: 3}

@@ -9,7 +9,7 @@ namespace portalBan
 {
     public readonly struct Tile
     {
-        public readonly Dictionary<Vector2Int, Face> faces;
+        public readonly TileFaces faces;
         public readonly bool isPlayer;
         public readonly int ID;
         public static int LastID;
@@ -35,32 +35,14 @@ namespace portalBan
                 facesTxt = s[(curlyIndex + 1)..^1];
             }
             
-            faces = new Dictionary<Vector2Int, Face>();
-            var faceRanges = facesTxt.Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (faceRanges.Length == 1)
-            {
-                Face f = new Face(facesTxt[faceRanges[0]]);
-                for (int i = 0; i < 4; i++)
-                    faces.Add(UnityExtensions.Directions[i], f);
-            }
-            else
-                for (int i = 0; i < 4; i++)
-                    faces.Add(UnityExtensions.Directions[i], new Face(facesTxt[faceRanges[i]]));
+            faces = new TileFaces(facesTxt);
         }
-        public Tile(bool isPlayer, Dictionary<Vector2Int, Face> faces, int ID = -1) 
+        public Tile(bool isPlayer, in TileFaces faces, int ID = -1) 
         {
             this.ID = ID < 0? LastID ++ : ID;
 
             this.isPlayer = isPlayer;
-            if (faces == null) 
-            {
-                this.faces = new Dictionary<Vector2Int, Face>();
-
-                for (int i = 0; i < 4; i++)
-                    this.faces.Add(UnityExtensions.Directions[i], Face.New);
-            } 
-            else
-                this.faces = new Dictionary<Vector2Int, Face>(faces);
+            this.faces = faces;
         }
         public Tile(in Face f, bool isPlayer = false, int ID = -1) 
         {
@@ -68,14 +50,12 @@ namespace portalBan
 
             this.isPlayer = isPlayer;
 
-            faces = new Dictionary<Vector2Int, Face>();
-            for (int i = 0; i < 4; i++)
-                faces.Add(UnityExtensions.Directions[i], f);
+            faces = new TileFaces(f);
         }
 
         public bool hasPortal(in Portal p) 
         {
-            foreach (Face f in faces.Values)
+            foreach (Face f in faces)
                 if (f.CurrentPortal == p)
                     return true;
 
@@ -86,25 +66,25 @@ namespace portalBan
         {
             List<Vector2Int> dir = new List<Vector2Int>();
 
-            foreach (Vector2Int v in faces.Keys)
+            foreach (Vector2Int v in Coords.Dirs)
                 if (faces[v].CurrentPortal == p)
                     dir.Add(v);
 
             return dir;
         } 
 
-        public Tile rotate(float f) 
+        public Tile rotate(int theta) 
         {
-            if (f == 0) 
+            theta %= 4;
+            if (theta == 0) 
                 return this;
 
-            f = Mathf.Round(f / 90) * 90;
-            Tile t = new Tile(Face.New, isPlayer);
-
-            for (int i = 0; i < faces.Count; i++)
-                t.faces[Vector2Int.RoundToInt(UnityExtensions.Directions[i].V2().Rotate(f))] = faces[UnityExtensions.Directions[i]];
-
-            return t;
+            return theta switch 
+            {
+                3 => new Tile(isPlayer, new TileFaces(faces.Right, faces.Down, faces.Left, faces.Up)),
+                1 => new Tile(isPlayer, new TileFaces(faces.Left, faces.Up, faces.Right, faces.Down)),
+                _ => new Tile(isPlayer, new TileFaces(faces.Down, faces.Left, faces.Up, faces.Right))
+            };
         }
 
         public Tile ChangeId(int id) => 
@@ -115,28 +95,18 @@ namespace portalBan
             sb.Append(isPlayer? "1" : "0");
             sb.Append(ID);
             sb.Append("{");
-            if (faces.Values.Distinct().Count() == 1)
-                faces.Values.First().Compile(sb);
-            else 
-            {
-                foreach (Face f in faces.Values) 
-                {
-                    f.Compile(sb);
-                    sb.Append(",");
-                }
-                sb.Remove(sb.Length-1, 1);
-            }
+            faces.Compile(sb);
             sb.Append("}");
         }
 
-        public static bool operator ==(Tile left, Tile right) =>
+        public static bool operator ==(in Tile left, in Tile right) =>
             left.ID == right.ID;
 
-        public static bool operator !=(Tile left, Tile right) =>
+        public static bool operator !=(in Tile left, in Tile right) =>
             left.ID != right.ID;
 
-        public static bool PropertiesEqual(Tile a, Tile b) =>
-            a.isPlayer == b.isPlayer && a.faces.SequenceEqual(b.faces);
+        public static bool PropertiesEqual(in Tile a, in Tile b) =>
+            a.isPlayer == b.isPlayer && a.faces == b.faces;
 
         public override int GetHashCode() =>
             ID;
