@@ -10,7 +10,7 @@ namespace portalBan
 {
     public class Map
     {
-        private List<string> _floors;
+        private List<char[]> _floors;
 
         public Area Root;
 
@@ -41,12 +41,12 @@ namespace portalBan
             foreach (var r in S[1..])
             {
                 var str = s[r];
-                _floors.Add((str.EndsWith("}}")? str[1..^1] : str).ToString());
+                _floors.Add((str.EndsWith("}}")? str[1..^1] : str).ToArray());
             }
         }
         public Map()
         {
-            _floors = new List<string>();
+            _floors = new List<char[]>();
             Root = new Area("", (0, 0).v(), (20, 20).v(), false, new Tile(new Face(true, true, true, false, Portal.New), false), 
             new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}});
         }
@@ -75,7 +75,7 @@ namespace portalBan
 
         public Floor Add(in Floor floor) 
         {
-            _floors.Add(floor.ToString());
+            _floors.Add(floor.ToString().ToCharArray());
 
             return floor;
         }
@@ -83,13 +83,13 @@ namespace portalBan
         {
             Floor floor = new Floor(level, areas);
 
-            _floors.Add(floor.ToString());
+            _floors.Add(floor.ToString().ToCharArray());
 
             return floor;
         }
-        public Floor Add(string floor) 
+        public Floor Add(in ReadOnlySpan<char> floor) 
         {
-            _floors.Add(floor);
+            _floors.Add(floor.ToArray());
 
             return new Floor(floor);
         }
@@ -97,15 +97,15 @@ namespace portalBan
         public Floor Get(int i) => 
             new Floor(_floors[i]);
 
-        public void Update(string s) 
+        public void Update(in ReadOnlySpan<char> s) 
         {
-            _floors[currentId] = s;
+            _floors[currentId] = s.ToArray();
 
             currentFloor = new Floor(s);
         }
         public void Update(in Floor f) 
         {
-            _floors[currentId] = f.ToString();
+            _floors[currentId] = f.ToString().ToCharArray();
 
             currentFloor = f;
         }
@@ -117,7 +117,7 @@ namespace portalBan
             else
             {   
                 underFloor = new Floor(_floors[currentId - 1]).Do(x => x.areas[i] = new Area(s));
-                _floors[currentId - 1] = underFloor.ToString();
+                _floors[currentId - 1] = underFloor.ToString().ToCharArray();
             }
         }
         public void UpdateArea(int i, in Area a) 
@@ -129,7 +129,7 @@ namespace portalBan
                 var f = new Floor(_floors[currentId - 1]);
                 var areas = f.areas;
                 areas[i] = a;
-                _floors[currentId - 1] = (underFloor = new Floor(f.level, areas)).ToString();
+                _floors[currentId - 1] = (underFloor = new Floor(f.level, areas)).ToString().ToCharArray();
             }
         }
 
@@ -144,7 +144,7 @@ namespace portalBan
             Root.Compile(sb);
             sb.Append("}");
 
-            foreach (string floor in _floors) {
+            foreach (char[] floor in _floors) {
                 sb.Append(";{");
                 sb.Append(floor);
                 sb.Append("}");

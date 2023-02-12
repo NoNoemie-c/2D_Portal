@@ -199,12 +199,12 @@ namespace portalBan
                 private void removeT(in Vector3Int pos) =>
                     tempGrid[pos.x, pos.y].stack.Remove(pos.z);
 
-                private TileStack getTList(in Vector2Int pos) => 
-                    new(tempGrid[pos.x, pos.y]);
+                private ref TileStack getTList(in Vector2Int pos) => 
+                    ref tempGrid[pos.x, pos.y];
                 private Tile getT(Vector3Int pos) => 
                     tempGrid[pos.x, pos.y].stack[pos.z];
                     
-                private Movement[] GetAll(Portal p) 
+                private List<Movement> GetAll(Portal p) 
                 {
                     var result = new List<Movement>();
 
@@ -214,7 +214,7 @@ namespace portalBan
                                 foreach (Vector2Int v in t.Value.getDirOf(p))
                                     result.Add(Movement.Simple((x, y, t.Key).v(), v));
 
-                    return result.ToArray();
+                    return result;
                 }
 
                 private void Enter(Wrapper<dependency> prev, Movement m, string sfx, out Wrapper<dependency> d) 
@@ -876,15 +876,13 @@ namespace portalBan
     #endregion input
 
     #region utility
-        public static TileStack getT(in Vector2Int pos) => 
-            new TileStack(grid[pos.x, pos.y]);
-        public static TileStack getTRef(in Vector2Int pos) => 
-            grid[pos.x, pos.y];
+        public static ref TileStack getT(in Vector2Int pos) => 
+            ref grid[pos.x, pos.y];
         public static Tile getT(in Vector3Int pos) => 
             grid[pos.x, pos.y].stack[pos.z];
 
-        public static UnderTile getU(in Vector2Int pos) => 
-            underGrid[pos.x, pos.y];
+        public static ref UnderTile getU(in Vector2Int pos) => 
+            ref underGrid[pos.x, pos.y];
 
         public static void setT(in Vector2Int pos, in TileStack t) => 
             grid[pos.x, pos.y] = new TileStack(t);
