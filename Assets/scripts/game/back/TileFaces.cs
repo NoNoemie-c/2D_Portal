@@ -70,12 +70,14 @@ namespace portalBan
             return false;
         }
 
-        public bool AreDifferent() =>
-            Up != Right && Up != Down && Up != Left;
+        public bool AreEqual() =>
+            Up == Right && Up == Down && Up == Left;
 
         public void Compile(StringBuilder sb)
         {
-            if (AreDifferent())
+            if (AreEqual())
+                Up.Compile(sb);
+            else
             {
                 Up.Compile(sb);
                 sb.Append(",");
@@ -85,9 +87,7 @@ namespace portalBan
                 sb.Append(",");
                 Left.Compile(sb);
             }
-            else 
-                Up.Compile(sb);
-            
+
         }
         public static bool operator ==(in TileFaces a, in TileFaces b) =>
             a.Up == b.Up && a.Right == b.Right && a.Down == b.Down && a.Left == b.Left;

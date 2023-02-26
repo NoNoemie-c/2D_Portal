@@ -18,7 +18,7 @@ namespace portalBan
         private static Area? _new;
         public static Area New => 
             _new ?? (_new = new Area("", (0, 0).v(), (20, 20).v(), false,
-                new Tile(new Face(true, true, true, false, Portal.New), false), 
+                new Tile(new Face(true, true, true, false, Portal.New), false, true), 
                 new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}}
             )).Value;
     

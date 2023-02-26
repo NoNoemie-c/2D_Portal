@@ -11,8 +11,7 @@ namespace portalBan
     {
         public readonly TileFaces faces;
         public readonly bool isPlayer;
-        public readonly int ID;
-        public static int LastID;
+        public readonly bool fromLvl; 
     
         public Tile(in ReadOnlySpan<char> s) 
         {
@@ -20,36 +19,19 @@ namespace portalBan
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();
-            
-            ReadOnlySpan<char> facesTxt;
-            if (s[1] == '(')
-            {
-                int curlyIndex = s.IndexOf(')');
-                ID = int.Parse(s[2..curlyIndex]);
-                facesTxt = s[(curlyIndex + 2)..^1];
-            }
-            else
-            {
-                int curlyIndex = s.IndexOf('{');
-                ID = int.Parse(s[1..curlyIndex]);
-                facesTxt = s[(curlyIndex + 1)..^1];
-            }
-            
-            faces = new TileFaces(facesTxt);
+            fromLvl = s[1].b();
+            faces = new TileFaces(s[3..^1]);
         }
-        public Tile(bool isPlayer, in TileFaces faces, int ID = -1) 
+        public Tile(bool isPlayer, in TileFaces faces, bool fromLvl = false) 
         {
-            this.ID = ID < 0? LastID ++ : ID;
-
+            this.fromLvl = fromLvl;
             this.isPlayer = isPlayer;
             this.faces = faces;
         }
-        public Tile(in Face f, bool isPlayer = false, int ID = -1) 
+        public Tile(in Face f, bool isPlayer = false, bool fromLvl = false) 
         {
-            this.ID = ID < 0? LastID ++ : ID;
-
+            this.fromLvl = fromLvl;
             this.isPlayer = isPlayer;
-
             faces = new TileFaces(f);
         }
 
@@ -87,28 +69,22 @@ namespace portalBan
             };
         }
 
-        public Tile ChangeId(int id) => 
-            new Tile(isPlayer, faces, id);
-
         public void Compile(StringBuilder sb)  
         {
             sb.Append(isPlayer? "1" : "0");
-            sb.Append(ID);
+            sb.Append(fromLvl? "1" : "0");
             sb.Append("{");
             faces.Compile(sb);
             sb.Append("}");
         }
 
         public static bool operator ==(in Tile left, in Tile right) =>
-            left.ID == right.ID;
+            ReferenceEquals(left, right);
 
         public static bool operator !=(in Tile left, in Tile right) =>
-            left.ID != right.ID;
+            !ReferenceEquals(left, right);
 
         public static bool PropertiesEqual(in Tile a, in Tile b) =>
             a.isPlayer == b.isPlayer && a.faces == b.faces;
-
-        public override int GetHashCode() =>
-            ID;
     }
 }

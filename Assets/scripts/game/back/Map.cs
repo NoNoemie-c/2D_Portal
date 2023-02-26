@@ -15,7 +15,7 @@ namespace portalBan
         public Area Root;
 
         public int currentId = -1;
-        public static int encodingVersion = 8;
+        public static int encodingVersion = 9;
 
         public Floor? currentFloor { get; private set; }
         public Floor? underFloor { get; private set; }

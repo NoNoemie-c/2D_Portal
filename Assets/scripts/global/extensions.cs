@@ -126,7 +126,7 @@ public static class meta
         x + n - (x % n);
 
     public static IEnumerable<int> IndexesOf(this string s, char c) =>
-        s.Select((x, i) => i).Where(i => s[i] == c);
+        Enumerable.Range(0, s.Length).Where(i => s[i] == c);
 
     public static int FindIndex<T>(this IEnumerable<T> t, Predicate<T> predicate) => 
         t.Select((x, i) => predicate(x)? i : -1).Where(x => x != -1).DefaultIfEmpty(-1).First();
@@ -194,6 +194,21 @@ public static class meta
         return -1;
     }
 
+    public static int NthIndexOf(this ReadOnlySpan<char> s, char of, int N) 
+    {
+        int n = 0;
+        for (int i = 0; i < s.Length; i ++) 
+        {
+            if (s[i] == of)
+                n ++;
+
+            if (n == N)
+                return i;
+        }
+
+        return -1;
+    }
+
     public static bool Contains(this string s, char contain, params (char, char)[] ignoreBetween) 
     {
         int currentVal = 0;
@@ -226,6 +241,20 @@ public static class meta
         foreach (string S in s)
             sb.Append(S);
 
+        return sb.ToString();
+    }
+    public static string Aggregate(this IEnumerable<string> s, string join)
+    {
+        StringBuilder sb = new StringBuilder();
+
+        sb.Append(s.First());
+        
+        foreach (string S in s.Skip(1))
+        {
+            sb.Append(join);
+            sb.Append(S);
+        }
+           
         return sb.ToString();
     }
     public static string Aggregate(this IEnumerable<char> s) 

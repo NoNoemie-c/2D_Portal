@@ -47,10 +47,10 @@ namespace portalBan
             {
                 Main.map.Update(new Floor(new Level(
                         Main.grid.ToIEnumerable()
-                            .Select(x => x.stack
-                                .Where(x => x.Value.ID < 100_000)
-                                .ToDictionary())
-                            .Select(x => new TileStack(x))
+                            .Select(x => new TileStack(
+                                x.stack
+                                    .Where(x => !x.Value.fromLvl)
+                                    .ToDictionary()))
                             .ToArray2D(Main.grid.GetLength(0))
                         , Main.underGrid), 
                     new(Main.map.currentFloor.Value.areas)).ToString()); 
@@ -82,7 +82,7 @@ namespace portalBan
                     b.lvlId > 0? 
                         Main.map.currentFloor.Value.areas[b.lvlId].Map(x => 
                             x.completed? 
-                                new TileStack(new Dictionary<int, Tile>{{0, x.reward.ChangeId(100_000 + b.lvlId)}}) : 
+                                new TileStack(a.stack.Append(new KeyValuePair<int, Tile>(0, x.reward)).ToDictionary()) : // slightly bad but avoids closure
                                 a) : 
                         a)
                 .ToArray2D(Main.grid.GetLength(0));
