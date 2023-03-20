@@ -6,9 +6,9 @@ using System.Collections;
 using System.Threading.Tasks;
 using System.Linq;
 
-public sealed class TileRendererGame : TileRenderer
+public sealed class TileRendererGame : TileRenderer // mark some as static
 {
-    public async Task Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16) 
+    public override async Task Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16) 
     {
         Vector2 dir = -m.end.dir, scale = (1 + .5f * (inflation * Mathf.Abs(dir.x) - .5f), 1 + .5f * (inflation * Mathf.Abs(dir.y) - .5f)).v();
         Vector3 Pos = m.end.pos * 4 + (2, 2, 0).v(), Next = m.end.next.pos * 4 + (2, 2, 0).v();

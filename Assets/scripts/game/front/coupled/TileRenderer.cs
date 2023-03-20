@@ -179,4 +179,6 @@ public class TileRenderer : MonoBehaviour
         edge.startColor = edge.endColor = Color.black;
         edge.sortingOrder = 1;
     }
+
+    public virtual async Task Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16)  {}
 }

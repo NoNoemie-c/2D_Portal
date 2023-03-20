@@ -4,6 +4,7 @@ using portalBan;
 using System;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Diagnostics;
 
 public sealed class renderManager : MonoBehaviour 
 {
@@ -62,6 +63,9 @@ public sealed class renderManager : MonoBehaviour
         foreach (TileRenderer t in renderers)
             t.cancel = true;
 
+        //var sw = new Stopwatch();
+        //sw.Start();
+
         // hashset ?
         foreach (int x in ..renderers.GetLength(0))
             foreach (int y in ..renderers.GetLength(1))
@@ -74,8 +78,12 @@ public sealed class renderManager : MonoBehaviour
            
                 Movement m = moves.DefaultIfEmpty(Movement.zero).FirstOrDefault(m => m.end.next.pos.V2() == v);
                 if (m != default(Movement))
-                    ((TileRendererGame) r).Anim(m, 40, inflation, grid[x, y].stack.Values.Any(t => t.isPlayer)? "player anim" : "anim");
+                    r.Anim(m, 40, inflation, grid[x, y].stack.Values.Any(t => t.isPlayer)? "player anim" : "anim");
             };
+        
+    
+        //sw.Stop();
+        //print(sw.ElapsedMilliseconds);
     }
 
     public static void RenderUnder(in TileStack[,] grid, in UnderTile[,] underGrid) 
