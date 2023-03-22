@@ -43,41 +43,5 @@ public static class LvlTextureGenerator
             }
                 
         return tex;
-
-        void drawCorner(Vector2Int pos, int quadrant, int rad, int width)
-        {
-            int xsign = quadrant switch {
-                0 or 3 => 1,
-                _ => -1
-            }, ysign = quadrant switch {
-                0 or 1 => 1,
-                _ => -1
-            };
-
-            int xpos = pos.x + quadrant switch {
-                0 or 3 => resolution,
-                _ => 0
-            }, ypos = pos.y + quadrant switch {
-                2 or 3 => resolution,
-                _ => 0
-            };
-
-            var conversion = rad*Mathf.PI/2;
-            foreach (var t in ..rad)
-            {
-                var theta = t/conversion;
-                int x = (int) (Mathf.Cos(theta) * rad) * xsign;
-                int y = (int) (Mathf.Sin(theta) * rad) * ysign;
-
-                foreach (int i in ..width)
-                {
-                    var ratio = i/(float)width;
-                    tex.SetPixel( 
-                        xpos + x + (int) (x * ratio),
-                        ypos + y + (int) (y * ratio),
-                        Color.black);
-                }
-            }
-        }
     }
 }
