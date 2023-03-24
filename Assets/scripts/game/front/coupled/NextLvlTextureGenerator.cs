@@ -8,13 +8,14 @@ public static class NextLvlTextureGenerator
 {
     public static Texture2D Make(ref Tile?[,] grid, ref UnderTile[,] under, int resolution, int width, int rad)
     {
+        var borders = new List<List<Vector2Int>>();
         int w = grid.GetLength(0), h = grid.GetLength(1);
 
         int texw = w * resolution, texh = h * resolution;
         var tex = new Texture2D(texw, texh, TextureFormat.RGBA32, false);
         
-        foreach (var x in ..grid.GetLength(0))
-            foreach (var y in ..grid.GetLength(1))
+        foreach (var x in ..w)
+            foreach (var y in ..h)
             {
                 var T = grid[x, y];
 
@@ -23,10 +24,16 @@ public static class NextLvlTextureGenerator
 
                 var t = T.Value;
 
-                // draw da tile
+                drawTile(t, under[x, y], x, y);
+                // add to the borders : find a border with 2 common corners, then insert the 2 other pts in between, or add a new border to the list
             }
                 
         return tex;
+
+        void drawTile(in Tile t, in UnderTile u, int x, int y)
+        {
+
+        }
  
         void drawBorder(List<Vector2Int> nodes, List<Color> colors) // inside or outside
         {
