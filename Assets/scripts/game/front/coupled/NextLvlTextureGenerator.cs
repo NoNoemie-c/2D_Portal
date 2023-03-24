@@ -2,9 +2,11 @@ using UnityEngine;
 using portalBan;
 using System.Collections.Generic;
 
+// todo: wallportals, groundportals, goal, playergoal, player // also portalability
+// ez way : abstract, interesting way, symbols, hopefully thematic
 public static class NextLvlTextureGenerator
 {
-    public static Texture2D Make(ref Tile?[,] grid, ref UnderTile[,] under, int resolution, int lineWidth)
+    public static Texture2D Make(ref Tile?[,] grid, ref UnderTile[,] under, int resolution, int width, int rad)
     {
         int w = grid.GetLength(0), h = grid.GetLength(1);
 
@@ -25,80 +27,155 @@ public static class NextLvlTextureGenerator
             }
                 
         return tex;
-
-        void drawBorder(List<Vector2Int> nodes)
+ 
+        void drawBorder(List<Vector2Int> nodes, List<Color> colors) // inside or outside
         {
-            // the zero case
-            for (int i = 1; i < nodes.Count; i++)
+            drawLine(nodes[0], nodes[1], colors[0]);
+            drawCorner(nodes[0], getQuadrant(nodes[0], nodes[^1], nodes[1]));
+            for (int i = 1; i < nodes.Count-1; i++)
             {
-                
+                drawLine(nodes[i], nodes[i+1], colors[i]);
+                drawCorner(nodes[i], getQuadrant(nodes[i], nodes[i-1], nodes[i+1]));
             }
-            // the last
-        }      
+            drawLine(nodes[^1], nodes[0], colors[^1]);
+            drawCorner(nodes[^1], getQuadrant(nodes[^1], nodes[^2], nodes[0]));
 
-        int getQuadrant(Vector2Int p, Vector2Int a, Vector2Int b)
-        {
-            var pa = a-p;
-            var pb = b-p;
-            if (pa.x == 0)
-            { 
-                if (pa.y < 0)
-                    return pb.x > 0 ? 3 : 2;
+            int getQuadrant(Vector2Int p, Vector2Int a, Vector2Int b)
+            {
+                var pa = a-p;
+                var pb = b-p;
+                if (pa.x == 0)
+                { 
+                    if (pa.y < 0)
+                        return pb.x > 0 ? 3 : 2;
+                    else
+                        return pb.x > 0 ? 0 : 1;
+                }
                 else
-                    return pb.x > 0 ? 0 : 1;
-            }
-            else
-            {
-                if (pa.x < 0)
-                    return pb.y > 0 ? 1 : 2;
-                else
-                    return pb.y > 0 ? 0 : 3;
-            }
-
-        }
-
-        void drawLine(Vector2Int a, Vector2Int b, int rad, int width) // parameter : direction
-        {
-            if (a.x == b.x)
-                tex.SetPixels(a.x, rad + a.y, width, b.y - a.y -2*rad, new []{Color.black});
-            else
-                tex.SetPixels(rad + a.x, a.y, b.x - a.x -2*rad, width, new []{Color.black});
-        }        
-
-        void drawCorner(Vector2Int pos, int quadrant, int rad, int width)
-        {
-            int xsign = quadrant switch {
-                0 or 3 => 1,
-                _ => -1
-            }, ysign = quadrant switch {
-                0 or 1 => 1,
-                _ => -1
-            };
-
-            int xpos = pos.x + quadrant switch {
-                0 or 3 => resolution,
-                _ => 0
-            }, ypos = pos.y + quadrant switch {
-                2 or 3 => resolution,
-                _ => 0
-            };
-
-            var conversion = rad*Mathf.PI/2;
-            foreach (var t in ..rad)
-            {
-                var theta = t/conversion;
-                int x = (int) Mathf.Cos(theta) * rad * xsign;
-                int y = (int) Mathf.Sin(theta) * rad * ysign;
-
-                foreach (int i in ..width)
                 {
-                    var ratio = i/(float)width;
-                    tex.SetPixel( 
-                        xpos + x + (int) (x * ratio),
-                        ypos + y + (int) (y * ratio), 
-                        Color.black);
+                    if (pa.x < 0)
+                        return pb.y > 0 ? 1 : 2;
+                    else
+                        return pb.y > 0 ? 0 : 3;
+                }
+
+            }
+
+            void drawLine(Vector2Int a, Vector2Int b, Color col) // parameter : direction
+            {
+                if (a.x == b.x)
+                    tex.SetPixels(a.x, rad + a.y, width, b.y - a.y -2*rad, new []{col});
+                else
+                    tex.SetPixels(rad + a.x, a.y, b.x - a.x -2*rad, width, new []{col});
+            }        
+
+            void drawCorner(Vector2Int pos, int quadrant)
+            {
+                int xsign = quadrant switch {
+                    0 or 3 => 1,
+                    _ => -1
+                }, ysign = quadrant switch {
+                    0 or 1 => 1,
+                    _ => -1
+                };
+
+                int xpos = pos.x + quadrant switch {
+                    0 or 3 => resolution,
+                    _ => 0
+                }, ypos = pos.y + quadrant switch {
+                    2 or 3 => resolution,
+                    _ => 0
+                };
+
+                var conversion = rad*Mathf.PI/2;
+                foreach (var t in ..rad)
+                {
+                    var theta = t/conversion;
+                    int x = (int) fastCos(theta, 6) * rad * xsign;
+                    int y = (int) fastSin(theta, 6) * rad * ysign;
+
+                    foreach (int i in ..width)
+                    {
+                        var ratio = i/(float)width;
+                        tex.SetPixel( 
+                            xpos + x + (int) (x * ratio),
+                            ypos + y + (int) (y * ratio), 
+                            Color.black);
+                    }
                 }
             }
+        }  
+
+        void drawTriangle(Vector2Int pos, Vector2Int dir, int height, Color col)
+        {
+            var h = pos;
+            var norm = (dir.y, dir.x).v();
+            for (int i = 0; i < height; i++)
+            {
+                var v = h;
+                var nv = h;
+                for (int j = i; j < height; j ++)
+                {
+                    tex.SetPixel(v.x, v.y, col);
+                    tex.SetPixel(nv.x, nv.y, col);
+
+                    v += norm;
+                    nv -= norm;
+                }
+
+                h += dir;
+            }
+        }
+
+        void drawCircle(Vector2Int pos, int r, Color col)
+        {
+            var perimeter = r*2*Mathf.PI;
+            for (int i = 0; i < perimeter; i ++)
+            {
+                var theta = i/perimeter;
+                int x = (int) fastCos(theta, 6);
+                int y = (int) fastSin(theta, 6);
+
+                for (int j = 0; i < r; i ++)
+                {
+                    var ratio = j/(float) r;
+                    tex.SetPixel( 
+                        pos.x + (int) (x * ratio),
+                        pos.y + (int) (y * ratio), 
+                        col);
+                }
+            }
+        }
+        
+        float fastCos(float x, int precision)
+        {
+            var sum = 1f;
+            var currentPow = 1f;
+            var currentFac = 1;
+
+            for (int k = 2; k < precision*2; k+=2)
+            {
+                currentPow *= x*x;
+                currentFac *= k*(k-1);
+                sum += currentPow / currentFac * (k % 4 == 0? 1 : -1);
+            }
+
+            return sum;
+        }
+        float fastSin(float x, int precision)
+        {
+            var sum = x;
+            var currentPow = x;
+            var currentFac = 1;
+            
+            for (int k = 3; k < precision*2+1; k+=2)
+            {
+                currentPow *= x;
+                currentFac *= k*(k+1);
+                sum += currentPow / currentFac * (k-1 % 4 == 0? 1 : -1);
+            }
+
+            return sum;
         }
     }
 } 
