@@ -52,6 +52,7 @@ namespace portalBan
          normal soko w/ 1-ways, pull and the like 
         */
 
+        // most of these classes should be ref structs for stackallocation
         public static class MoveResolver
         {
             private static BinaryTree<possibility> possibilities;

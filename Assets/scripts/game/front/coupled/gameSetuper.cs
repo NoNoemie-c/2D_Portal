@@ -26,45 +26,46 @@ namespace portalBan
 
         public static List<(Area, Vector2Int)> recursion;
 
-        void Awake() 
+        void Awake()
         {
             Text = text;
             Transition = trans;
             Tuto = tuto;
             background = Background;
 
-            levels.instance = Resources.Load<levels>("levels");
-            maps.instance = Resources.Load<maps>("maps");
+            levels.Setup();
+            maps.Setup();
 
             recursion = new List<(Area, Vector2Int)>();
             Main.Win += win;
-            Main.Render += b => renderManager.Render(Main.grid, Main.underGrid, Main.moves, 1, b);
-            Main.RenderTime += () => renderManager.Render(Main.grid, Main.underGrid, Main.moves, -1);
+            Main.Render += b => renderManager.Render(ref Main.grid, ref Main.underGrid, Main.moves, 1, b);
+            Main.RenderTime += () => renderManager.Render(ref Main.grid, ref Main.underGrid, Main.moves, -1);
             Main.RenderReset += () => renderManager.RenderReset(Main.grid, Main.underGrid);
-            Main.RenderUnder += () => renderManager.RenderUnder(Main.grid, Main.underGrid);
+            Main.RenderUnder += () => renderManager.RenderUnder(ref Main.grid, ref Main.underGrid);
             Main.bullet = renderManager.Shoot;
-            Main.Enter += a => 
+            Main.Enter += a =>
             {
-                Main.map.Update(new Floor(new Level(
-                        Main.grid.ToIEnumerable()
+                var v = Main.grid.ToIEnumerable()
                             .Select(x => new TileStack(
                                 x.stack
                                     .Where(x => !x.Value.fromLvl)
                                     .ToDictionary()))
-                            .ToArray2D(Main.grid.GetLength(0))
-                        , Main.underGrid), 
-                    new(Main.map.currentFloor.Value.areas)).ToString()); 
+                            .ToArray2D(Main.grid.GetLength(0));
+
+                Main.map.Update(new Floor(new Level(
+                        ref v, ref Main.underGrid),
+                    new(Main.map.currentFloor.Value.areas)).ToString());
                 Next(Main.map.Next(), a);
             };
 
             Main.map = new Map(
-                sample is not null && sample != ""?
+                sample is not null && sample != "" ?
                     sample :
-                    maps.instance.temp is not null?
-                        maps.instance.temp.Value.lvl.Print() :
+                    maps.instance.temp is not null ?
+                        maps.instance.temp.Value.lvl :
                         levels.instance.overworld
             );
-            
+
             Next(Main.map.Next(), Main.map.Root);
         }
 
@@ -116,7 +117,7 @@ namespace portalBan
 
             // keep old screen
 
-            renderManager.Setup(Main.grid, Main.underGrid, false); // keep trans and fade in
+            renderManager.Setup(ref Main.grid, ref Main.underGrid, false); // keep trans and fade in
 
             Main.Render.Invoke(false);
 

@@ -59,4 +59,9 @@ public sealed class levels : ScriptableObject
             })
             .ToList();
     } 
+
+    public static void Setup()
+    {
+        instance ??= Resources.Load<levels>("levels");
+    }
 }

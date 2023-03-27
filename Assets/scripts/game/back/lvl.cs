@@ -48,4 +48,7 @@ public struct level
 
     public static bool operator !=(in level l, in level r) =>
         l.name != r.name || l.lvl != r.lvl;
+
+    public override string ToString() =>
+        $"name: {name}, lvl: {lvl}";
 }

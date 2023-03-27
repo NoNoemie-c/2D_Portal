@@ -84,7 +84,7 @@ namespace lvl
 
         #region editor
         public static void UpdateFloor() =>
-            Main.map.Update(new Floor(new Level(grid, underGrid), Main.map.currentFloor.Value.areas));
+            Main.map.Update(new Floor(new Level(ref grid, ref underGrid), Main.map.currentFloor.Value.areas));
             
         public static void UpdateArea() =>
             Main.map.UpdateArea(CurrentAreaId, CurrentArea);

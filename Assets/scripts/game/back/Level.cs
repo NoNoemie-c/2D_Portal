@@ -13,11 +13,24 @@ namespace portalBan
         public readonly UnderTile[,] under;
 
         private static Level? _new;
-        public static Level New =>
-            _new ?? (_new = new Level( 
-                Enumerable.Range(0, 20 * 20).Select(a => new TileStack(new Dictionary<int, Tile>())).ToArray2D(20), 
-                Enumerable.Range(0, 20 * 20).Select(a => new UnderTile(Portal.New)).ToArray2D(20)
-            )).Value;
+        public static Level New 
+        {
+            get 
+            {
+                if (_new is not null)
+                    return _new.Value;
+
+                var ie = Enumerable.Range(0, 20 * 20).Select(a => new TileStack(new Dictionary<int, Tile>()));
+
+                var objs = ie.ToArray2D(20);
+                var under = ie.Select(a => new UnderTile(Portal.New)).ToArray2D(20);
+
+                var l =  new Level(ref objs, ref under);
+
+                _new = l; 
+                return l;
+            }
+        }
     
         public Level(in ReadOnlySpan<char> s) 
         {
@@ -47,7 +60,7 @@ namespace portalBan
                     objs[x, y].stack.Add(objs[x, y].stack.FirstAvailableIndex(), new Tile(sI[tile]));
             }
         }
-        public Level(in TileStack[,] objs, in UnderTile[,] under) =>
+        public Level(ref TileStack[,] objs, ref UnderTile[,] under) =>
             (this.objs, this.under) = (objs.clone(), under);
 
         public void Compile(StringBuilder sb)  
@@ -138,7 +151,7 @@ namespace portalBan
                     newUnderGrid[x, y] = under[x + sx, y + sy];
                 }
 
-            return new Level(newGrid, newUnderGrid);
+            return new Level(ref newGrid, ref newUnderGrid);
         }
 
         public Level Resize(in Area area) => 
@@ -146,14 +159,14 @@ namespace portalBan
         public Level Resize() => 
             _resize();
 
-        public static bool operator ==(Level a, Level b) =>
+        public static bool operator ==(in Level a, in Level b) =>
             a.objs.GetLength(0) == b.objs.GetLength(0) && a.objs.GetLength(1) == b.objs.GetLength(1) &&
-                a.under.GetAllIndices().All(v => a.under[v.x, v.y] == b.under[v.x, v.y]) &&
-                a.objs.GetAllIndices().All(v => a.objs[v.x, v.y].stack.SequenceEqual(b.objs[v.x, v.y].stack));
+                a.under.ToIEnumerable().SequenceEqual(b.under.ToIEnumerable()) &&
+                a.objs.ToIEnumerable().SequenceEqual(b.objs.ToIEnumerable());
 
         public static bool operator !=(Level a, Level b) =>
             a.objs.GetLength(0) != b.objs.GetLength(0) || a.objs.GetLength(1) != b.objs.GetLength(1) ||
-                a.under.GetAllIndices().Any(v => a.under[v.x, v.y] != b.under[v.x, v.y]) ||
-                a.objs.GetAllIndices().Any(v => !a.objs[v.x, v.y].stack.SequenceEqual(b.objs[v.x, v.y].stack));
+                !a.under.ToIEnumerable().SequenceEqual(b.under.ToIEnumerable()) ||
+                !a.objs.ToIEnumerable().SequenceEqual(b.objs.ToIEnumerable());
     }
 }

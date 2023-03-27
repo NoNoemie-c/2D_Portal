@@ -56,7 +56,7 @@ public sealed class lineGraphic : MaskableGraphic
 
     private void drawVertices(VertexHelper vh, Vector2 prev, Vector2 next) 
     {
-        UIVertex vertex = UIVertex.simpleVert;
+        var vertex = UIVertex.simpleVert;
 
         vertex.color = color;
 
@@ -66,8 +66,8 @@ public sealed class lineGraphic : MaskableGraphic
             next = transform.InverseTransformPoint(next);
         }
 
-        Vector2 dir = (next - prev).normalized;
-        Vector2 normal = new Vector2(-dir.y, dir.x);
+        var dir = (next - prev).normalized;
+        var normal = new Vector2(-dir.y, dir.x);
 
         vertex.position = prev + (-dir + normal) * thickness * thickCurve.Evaluate(length / totalLength);
         vh.AddVert(vertex);

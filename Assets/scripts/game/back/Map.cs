@@ -138,7 +138,7 @@ namespace portalBan
 
         public override string ToString() 
         {
-            StringBuilder sb = new StringBuilder();
+            var sb = new StringBuilder();
 
             sb.Append("{");
             Root.Compile(sb);

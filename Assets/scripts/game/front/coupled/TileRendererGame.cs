@@ -62,7 +62,7 @@ public sealed class TileRendererGame : TileRenderer // mark some as static
         }
     }
 
-    public async Task Fade(int time, int detail = 20) 
+    public override async Task Fade(int time, int detail = 20) 
     { 
         SpriteRenderer[] spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
         LineRenderer[] lineRenderers = GetComponentsInChildren<LineRenderer>();

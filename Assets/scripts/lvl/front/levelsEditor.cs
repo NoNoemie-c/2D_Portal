@@ -1,21 +1,26 @@
 using UnityEditor;
 using UnityEngine;
+using UnityEditor.SceneManagement; // reverse remove last abc
+using System.Threading.Tasks;
+using System;
 using lvl;
-using System.Collections.Generic;
 using portalBan;
-using UnityEngine.SceneManagement;
 
-
-//[CustomEditor(typeof(levels))]
+[CustomEditor(typeof(levels))]
 public sealed class LevelsEditor : Editor 
 {
     private levels comp;
-    private static bool showTxt = false;
+    private static bool[] showTxt;
 
     public void OnEnable()
     {
         comp = (levels)target;
         comp.Levels ??= new();
+
+        showTxt = new bool[comp.Levels.Count];
+
+        maps.Setup();
+        levels.Setup();
     }
 
     public override void OnInspectorGUI()
@@ -30,27 +35,30 @@ public sealed class LevelsEditor : Editor
 
             if (GUILayout.Button("Play"))
             {
-                maps.instance.temp = lvl;
-                SceneManager.LoadScene("game");
+                var s = EditorSceneManager.OpenScene("Assets/Scenes/game.unity");
+                Array.Find(s.GetRootGameObjects(), x => x.name == "grid").GetComponent<gameSetuper>().sample = lvl.lvl;
+                EditorApplication.EnterPlaymode();
             }
              
             else if (GUILayout.Button("Edit"))
             {
-                maps.instance.temp = lvl;
-                SceneManager.LoadScene("level editor");
+                var s = EditorSceneManager.OpenScene("Assets/Scenes/level editor.unity");
+                Array.Find(s.GetRootGameObjects(), x => x.name == "editor").GetComponent<lvlEditor>().sample = lvl.lvl;
+                EditorApplication.EnterPlaymode();
             }
  
             EditorGUILayout.EndHorizontal();
 
-            showTxt = EditorGUILayout.Foldout(showTxt, "lvl");
+            showTxt[i] = EditorGUILayout.Foldout(showTxt[i], "lvl");
     
-            if (showTxt)
+            if (showTxt[i])
                 lvl.lvl = EditorGUILayout.TextArea(lvl.lvl);
         }
 
         EditorGUILayout.Space();
 
-        comp.overworld = EditorGUILayout.TextArea(comp.overworld, "Overworld");
+        GUILayout.Label("Overworld");
+        comp.overworld = EditorGUILayout.TextArea(comp.overworld);
 
         EditorUtility.SetDirty(comp);
     }

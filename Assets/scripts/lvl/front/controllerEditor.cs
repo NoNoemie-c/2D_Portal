@@ -48,10 +48,8 @@ namespace lvl
         
         private void Awake() 
         {
-            levels.instance = Resources.Load<levels>("levels");
-            maps.instance = Resources.Load<maps>("maps");
-
-            maps.instance.temp = null;
+            levels.Setup();
+            maps.Setup();
 
             controls = new Leveleditor();
             controls.Enable();
@@ -183,7 +181,7 @@ namespace lvl
 
             PortalGraphGraphic.Instance.Draw(Main.portals);
 
-            renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, true);
+            renderManager.Setup(ref lvlEditor.grid, ref lvlEditor.underGrid, true);
             Render();
         }
         
@@ -273,8 +271,8 @@ namespace lvl
         {
             lvlEditor.Resize(Coords.Dirs[dir]);
 
-            renderManager.Setup(lvlEditor.grid, lvlEditor.underGrid, editor:true);
-            renderManager.Render(lvlEditor.grid, lvlEditor.underGrid, new Movement[0], 1, false);
+            renderManager.Setup(ref lvlEditor.grid, ref lvlEditor.underGrid, editor:true);
+            renderManager.Render(ref lvlEditor.grid, ref lvlEditor.underGrid, new Movement[0], 1, false);
             SetupBackgroundAndResizeButtons(lvlEditor.grid.GetLength(0), lvlEditor.grid.GetLength(1));
         }
 
@@ -574,7 +572,7 @@ namespace lvl
         }
 
         private static void Render() =>
-            renderManager.RenderEditor(lvlEditor.grid, lvlEditor.underGrid);
+            renderManager.RenderEditor(ref lvlEditor.grid, ref lvlEditor.underGrid);
 
         public void Delete()
         {    

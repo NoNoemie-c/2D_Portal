@@ -180,5 +180,9 @@ public class TileRenderer : MonoBehaviour
         edge.sortingOrder = 1;
     }
 
-    public virtual async Task Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16)  {}
+    public virtual async Task Anim(Movement m, int time, float inflation = 1, string layer = "anim", int detail = 16)  
+    { await Task.Yield(); throw new UnreachableException("called anim on a non-game tilerenderer"); }
+
+    public virtual async Task Fade(int time, int detail = 20) 
+    { await Task.Yield(); throw new UnreachableException("called anim on a non-game tilerenderer"); }
 }

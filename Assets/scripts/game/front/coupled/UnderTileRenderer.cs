@@ -23,7 +23,7 @@ public sealed class UnderTileRenderer : MonoBehaviour
         lvlTxt = transform.Find("lvl/lvlTxt").GetComponent<TextMeshPro>();
     }
 
-    public void Render(in UnderTile u, in Tile[] t, in Vector2Int pos)
+    public void Render(in UnderTile u, ref Tile[] t, in Vector2Int pos)
     {
         goal.enabled = u.IsGoal || u.IsPlayerGoal;
         playerGoal.enabled = u.IsPlayerGoal;

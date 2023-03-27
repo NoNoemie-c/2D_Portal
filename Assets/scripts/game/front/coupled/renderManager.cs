@@ -12,8 +12,7 @@ public sealed class renderManager : MonoBehaviour
     public static new Transform transform;
     private static TileRenderer[,] renderers;
     private static UnderTileRenderer[,] underRenderers;
-    private static List<Task> renders = new List<Task>();
-
+    
     public void Awake() 
     {
         TileRendererGamePrefab = Resources.Load<GameObject>("prefabs/TileRendererGamePrefab");
@@ -26,7 +25,7 @@ public sealed class renderManager : MonoBehaviour
         PlayerEyeAnim._coroutiner = this;
     }
 
-    public static void Setup(in TileStack[,] grid, in UnderTile[,] underGrid, bool editor) 
+    public static void Setup(ref TileStack[,] grid, ref UnderTile[,] underGrid, bool editor) 
     {
         transform.DestroyChildren();
         
@@ -43,7 +42,7 @@ public sealed class renderManager : MonoBehaviour
                     underRenderers[x, y] = Instantiate(underTilePrefab, Coords.LevelToWorld((x, y).v()), Quaternion.identity, transform).GetComponent<UnderTileRenderer>();
             }
 
-        RenderUnder(grid, underGrid);
+        RenderUnder(ref grid, ref underGrid);
     }
     
     public static Action Shoot(Vector2Int pos, Vector2Int dir, Vector2Int end, Color c, Action a) 
@@ -58,13 +57,15 @@ public sealed class renderManager : MonoBehaviour
         return b.die;
     }
 
-    public static void Render(in TileStack[,] grid, in UnderTile[,] underGrid, in Movement[] moves, float inflation = 1, bool optimised = true) 
+    public static void Render(ref TileStack[,] grid, ref UnderTile[,] underGrid, IEnumerable<Movement> moves, float inflation = 1, bool optimised = true) 
     {
         foreach (TileRenderer t in renderers)
             t.cancel = true;
 
         //var sw = new Stopwatch();
         //sw.Start();
+
+        moves = moves.DefaultIfEmpty(Movement.zero);
 
         // hashset ?
         foreach (int x in ..renderers.GetLength(0))
@@ -76,7 +77,7 @@ public sealed class renderManager : MonoBehaviour
                 if (!optimised || moves.Any(m => m.start.pos.V2() == v || m.end.next.pos.V2() == v))
                     r.Render(grid[x, y], underGrid[x, y], v);
            
-                Movement m = moves.DefaultIfEmpty(Movement.zero).FirstOrDefault(m => m.end.next.pos.V2() == v);
+                Movement m = moves.FirstOrDefault(m => m.end.next.pos.V2() == v);
                 if (m != default(Movement))
                     r.Anim(m, 40, inflation, grid[x, y].stack.Values.Any(t => t.isPlayer)? "player anim" : "anim");
             };
@@ -86,11 +87,14 @@ public sealed class renderManager : MonoBehaviour
         //print(sw.ElapsedMilliseconds);
     }
 
-    public static void RenderUnder(in TileStack[,] grid, in UnderTile[,] underGrid) 
+    public static void RenderUnder(ref TileStack[,] grid, ref UnderTile[,] underGrid) 
     {
         foreach (int x in ..underRenderers.GetLength(0))
             foreach (int y in ..underRenderers.GetLength(1))
-                underRenderers[x, y]?.Render(underGrid[x, y], grid[x, y].stack.Values.ToArray(), (x, y).v());
+            {
+                var v = grid[x, y].stack.Values.ToArray();
+                underRenderers[x, y]?.Render(underGrid[x, y], ref v, (x, y).v());
+            }
     }
 
     public static async void RenderReset(TileStack[,] grid, UnderTile[,] underGrid)
@@ -98,24 +102,22 @@ public sealed class renderManager : MonoBehaviour
         foreach (TileRendererGame t in renderers)
             t.cancel = true;
 
-        renders = new List<Task>();
+        _fadeAll(ref grid);
 
-        _fadeAll(grid);
-
-        await Task.WhenAll(renders.ToArray());
+        await 200.Milliseconds();
         
-        Render(grid, underGrid, new Movement[0], 1, false);
+        Render(ref grid, ref underGrid, Enumerable.Empty<Movement>(), 1, false);
     }
 
-    private static void _fadeAll(in TileStack[,] grid)
+    private static void _fadeAll(ref TileStack[,] grid)
     {
         foreach (int x in ..renderers.GetLength(0))
             foreach (int y in ..renderers.GetLength(1))
                 if (grid[x, y].stack.Values.Any(t => t.isPlayer || t.faces.Any(f => f.IsPushable) || t.faces.Any(f => f.IsPullable)))
-                    renders.Add(((TileRendererGame)renderers[x, y]).Fade(200));
+                    renderers[x, y].Fade(200);
     }
 
-    public static void RenderEditor(in TileStack[,] grid, in UnderTile[,] underGrid)
+    public static void RenderEditor(ref TileStack[,] grid, ref UnderTile[,] underGrid)
     {
         foreach (int x in ..renderers.GetLength(0))
             foreach (int y in ..renderers.GetLength(1))
@@ -125,7 +127,8 @@ public sealed class renderManager : MonoBehaviour
                 var t = grid[x, y];
 
                 renderers[x, y].Render(t, u, v);
-                underRenderers[x, y].Render(u, t.stack.Values.ToArray(), v);
+                var tiles = t.stack.Values.ToArray();
+                underRenderers[x, y].Render(u, ref tiles, v);
             }
     }
 }

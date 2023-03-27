@@ -200,9 +200,15 @@ public static class UnityExtensions
     public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<T, string> messageSelector) =>
         L.Do(x => Debug.Log(L.Select( messageSelector ).Aggregate((a, b) => a + ", " + b)));
 
-    public static T Print<T>(this T L) =>
-        L.Do(X => Debug.Log(X));
-    public static T Print<T>(this T L, Func<T, string> messageSelector) =>
-        L.Do(X => Debug.Log(messageSelector(X)));
+    public static T Print<T>(this T L)
+    {
+        Debug.Log(L);
+        return L;
+    }
+    public static T Print<T>(this T L, Func<T, string> messageSelector)
+    {
+        Debug.Log(messageSelector(L));
+        return L;
+    }
 
 }

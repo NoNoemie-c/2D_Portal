@@ -298,4 +298,7 @@ public static class meta
 
     public static float ToThe(this float a, int b) =>
         b == 0 ? 1 : Enumerable.Range(0, b).Select(x => a).Product();
+
+    public static int Abs(this int i) =>
+        i < 0? -i : i;
 }

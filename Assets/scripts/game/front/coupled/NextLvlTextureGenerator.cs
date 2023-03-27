@@ -4,9 +4,11 @@ using System.Collections.Generic;
 
 // todo: wallportals, groundportals, goal, playergoal, player // also portalability
 // ez way : abstract, interesting way, symbols, hopefully thematic
+
+//drawing a mesh directly is more efficient (not sure if by a lot tho)
 public static class NextLvlTextureGenerator
 {
-    public static Texture2D Make(ref Tile?[,] grid, ref UnderTile[,] under, int resolution, int width, int rad)
+    public static Texture2D Make(ref Tile?[,] grid, ref UnderTile[,] under, int resolution, int width, int rad, int dotlen)
     {
         var borders = new List<List<Vector2Int>>();
         int w = grid.GetLength(0), h = grid.GetLength(1);
@@ -32,7 +34,17 @@ public static class NextLvlTextureGenerator
 
         void drawTile(in Tile t, in UnderTile u, int x, int y)
         {
+            if (t.faces.AreEqual())
+            {
 
+                return;
+            }
+
+            // if adj borders are full, corner
+            foreach (var f in t.faces)
+            {
+
+            }
         }
  
         void drawBorder(List<Vector2Int> nodes, List<Color> colors) // inside or outside
@@ -75,6 +87,28 @@ public static class NextLvlTextureGenerator
                 else
                     tex.SetPixels(rad + a.x, a.y, b.x - a.x -2*rad, width, new []{col});
             }        
+
+            void drawDottedLine(Vector2Int a, Vector2Int b, Color col) // parameter : direction
+            {
+                if (a.x == b.x)
+                {
+                    int pos = rad;
+                    while (pos < (b.y - a.y).Abs() -rad)
+                    {
+                        tex.SetPixels(a.x, pos+ a.y, width, dotlen, new []{col});
+                        pos += 2*dotlen;
+                    }
+                }
+                else
+                {
+                    int pos = rad;
+                    while (pos < (b.x - a.x).Abs() -rad)
+                    {
+                        tex.SetPixels(pos+ a.x, a.y, dotlen, width, new []{col});
+                        pos += 2*dotlen;
+                    }
+                }
+            }
 
             void drawCorner(Vector2Int pos, int quadrant)
             {

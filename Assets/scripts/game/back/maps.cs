@@ -6,7 +6,7 @@ using System.Linq;
 public sealed class maps : ScriptableObject, ISerializationCallbackReceiver 
 {
     public List<level> Maps;
-    public Nullable<level> temp;
+    public level? temp;
     public static maps instance;
 
     public void OnBeforeSerialize() {}
@@ -17,4 +17,9 @@ public sealed class maps : ScriptableObject, ISerializationCallbackReceiver
             .Select(x => new level(x.Root.name, x.ToString()))
             .ToList();
     } 
+
+    public static void Setup()
+    {
+        instance ??= Resources.Load<maps>("maps");
+    }
 }
