@@ -1,6 +1,7 @@
 using UnityEngine;
 using portalBan;
 using System.Collections.Generic;
+using System;
 
 // todo: wallportals, groundportals, goal, playergoal, player // also portalability
 // ez way : abstract, interesting way, symbols, hopefully thematic
@@ -21,18 +22,25 @@ public static class NextLvlTextureGenerator
             {
                 var T = grid[x, y];
 
+                drawUnderTile(under[x, y], x, y);
+
                 if (!T.HasValue) 
                     continue; // leave pixels transparent
 
                 var t = T.Value;
 
-                drawTile(t, under[x, y], x, y);
+                drawTile(t, x, y);
                 // add to the borders : find a border with 2 common corners, then insert the 2 other pts in between, or add a new border to the list
             }
                 
         return tex;
 
-        void drawTile(in Tile t, in UnderTile u, int x, int y)
+        void drawUnderTile(in UnderTile u, int x, int y)
+        {
+
+        }
+
+        void drawTile(in Tile t, int x, int y)
         {
             if (t.faces.AreEqual())
             {
@@ -47,17 +55,23 @@ public static class NextLvlTextureGenerator
             }
         }
  
-        void drawBorder(List<Vector2Int> nodes, List<Color> colors) // inside or outside
+        void drawBorder(List<Vector2Int> nodes, List<Color> colors, List<bool> isEnterable) // inside or outside
         {
-            drawLine(nodes[0], nodes[1], colors[0]);
-            drawCorner(nodes[0], getQuadrant(nodes[0], nodes[^1], nodes[1]));
+            drawNode(0, 1, ^1);
             for (int i = 1; i < nodes.Count-1; i++)
             {
-                drawLine(nodes[i], nodes[i+1], colors[i]);
-                drawCorner(nodes[i], getQuadrant(nodes[i], nodes[i-1], nodes[i+1]));
+                drawNode(i, i+1, i-1);
             }
-            drawLine(nodes[^1], nodes[0], colors[^1]);
-            drawCorner(nodes[^1], getQuadrant(nodes[^1], nodes[^2], nodes[0]));
+            drawNode(^1, 0, ^2);
+
+            void drawNode(Index first, Index second, Index prev)
+            {
+                if (isEnterable[first])
+                    drawDottedLine(nodes[first], nodes[second], colors[first]);
+                else
+                    drawLine(nodes[first], nodes[second], colors[first]);
+                drawCorner(nodes[first], getQuadrant(nodes[first], nodes[prev], nodes[second]));
+            }
 
             int getQuadrant(Vector2Int p, Vector2Int a, Vector2Int b)
             {
@@ -83,7 +97,7 @@ public static class NextLvlTextureGenerator
             void drawLine(Vector2Int a, Vector2Int b, Color col) // parameter : direction
             {
                 if (a.x == b.x)
-                    tex.SetPixels(a.x, rad + a.y, width, b.y - a.y -2*rad, new []{col});
+                    tex.SetPixels(a.x, rad + a.y, width, b.y - a.y -2*rad, new []{col}); // neg are not supported
                 else
                     tex.SetPixels(rad + a.x, a.y, b.x - a.x -2*rad, width, new []{col});
             }        
@@ -128,10 +142,10 @@ public static class NextLvlTextureGenerator
                     _ => 0
                 };
 
-                var conversion = rad*Mathf.PI/2;
+                var conversion = 2 / (rad*Mathf.PI);
                 foreach (var t in ..rad)
                 {
-                    var theta = t/conversion;
+                    var theta = t*conversion;
                     int x = (int) fastCos(theta, 6) * rad * xsign;
                     int y = (int) fastSin(theta, 6) * rad * ysign;
 
@@ -142,6 +156,46 @@ public static class NextLvlTextureGenerator
                             xpos + x + (int) (x * ratio),
                             ypos + y + (int) (y * ratio), 
                             Color.black);
+                    }
+                }
+            }
+
+            void drawDottedCorner(Vector2Int pos, int quadrant)
+            {
+                int xsign = quadrant switch {
+                    0 or 3 => 1,
+                    _ => -1
+                }, ysign = quadrant switch {
+                    0 or 1 => 1,
+                    _ => -1
+                };
+
+                int xpos = pos.x + quadrant switch {
+                    0 or 3 => resolution,
+                    _ => 0
+                }, ypos = pos.y + quadrant switch {
+                    2 or 3 => resolution,
+                    _ => 0
+                };
+
+                var conversion = 2 / (rad*Mathf.PI);
+                for (int t = 0; t < rad; t += dotlen)
+                {
+                    var alpha = t*conversion;
+                    for (int j = 0; j < dotlen; j++)
+                    {
+                        var theta = alpha + j*conversion;
+                        int x = (int) fastCos(theta, 6) * rad * xsign;
+                        int y = (int) fastSin(theta, 6) * rad * ysign;
+
+                        foreach (int i in ..width)
+                        {
+                            var ratio = i/(float)width;
+                            tex.SetPixel( 
+                                xpos + x + (int) (x * ratio),
+                                ypos + y + (int) (y * ratio), 
+                                Color.black);
+                        }
                     }
                 }
             }
