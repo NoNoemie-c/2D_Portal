@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Collections;
 using sfx;
+using System.Text;
 
 namespace portalBan 
 {
@@ -51,7 +52,8 @@ namespace portalBan
          normal soko w/ 1-ways, pull and the like 
         */
 
-        // most of these classes should be ref structs for stackallocation
+        // most of these classes should be ref structs for stackallocation (instead of classes, use function injection, and instantiate 1 of each type, then copy each as needed)
+        //silde go meh again (yay)
         public static class MoveResolver
         {
             private static BinaryTree<possibility> possibilities;
@@ -66,7 +68,7 @@ namespace portalBan
                 public abstract class dependency
                 {
                     public Movement move;
-                    public dependency next {get => Clone().Do(x => x.move = x.move.next);}
+                    public dependency next => Clone().Do(x => x.move = x.move.next);
                     public List<Wrapper<dependency>> conditions;
                     public bool implied = false;
 
@@ -210,16 +212,17 @@ namespace portalBan
 
                     foreach (int x in ..tempGrid.GetLength(0))
                         foreach (int y in ..tempGrid.GetLength(1))
-                            foreach (var t in tempGrid[x, y].stack.Where(T => T.Value.hasPortal(p)))
+                            foreach (var t in tempGrid[x, y].stack.Where(T => T.Value.hasPortal(p))) 
                                 foreach (Vector2Int v in t.Value.getDirOf(p))
                                     result.Add(Movement.Simple((x, y, t.Key).v(), v));
-
                     return result;
                 }
 
                 private void Enter(Wrapper<dependency> prev, Movement m, string sfx, out Wrapper<dependency> d) 
                 {
                     d = new(new andDependency(m));
+
+                    Debug.Log($"Entering {m}");
                     
                     if (!getT(m.end.pos).faces[-m.end.dir].IsPushable)
                         return;

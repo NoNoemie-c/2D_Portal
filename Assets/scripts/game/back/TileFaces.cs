@@ -101,7 +101,7 @@ namespace portalBan
         private int i;
 
         public FaceEnumerator(in Face up, in Face right, in Face down, in Face left) =>
-            (Up, Right, Down, Left, i) = (up, right, down, left, 0);
+            (Up, Right, Down, Left, i) = (up, right, down, left, -1);
         
         public Face Current => 
             i switch 
