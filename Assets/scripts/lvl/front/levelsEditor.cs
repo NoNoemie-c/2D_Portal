@@ -25,6 +25,9 @@ public sealed class LevelsEditor : Editor
 
     public override void OnInspectorGUI()
     {
+        if (showTxt.Length != comp.Levels.Count)
+            showTxt = new bool[comp.Levels.Count];
+            
         for (int i = 0; i < comp.Levels.Count; i++)
         {
             level lvl = comp.Levels[i];

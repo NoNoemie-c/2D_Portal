@@ -518,6 +518,7 @@ namespace lvl
 
         public void StartSelect(Vector2Int v)
         {
+            selectRect.gameObject.SetActive(true);
             Selecting = true;
             selectA.Clamp(lvlEditor.CurrentArea.Min, lvlEditor.CurrentArea.Max); 
             selectA = v;
