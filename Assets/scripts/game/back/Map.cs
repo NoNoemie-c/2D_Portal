@@ -38,7 +38,7 @@ namespace portalBan
             }
            
             _floors = new();
-            foreach (var r in S[1..])
+            foreach (var r in S.Skip(1))
             {
                 var str = s[r];
                 _floors.Add((str.EndsWith("}}")? str[1..^1] : str).ToArray());

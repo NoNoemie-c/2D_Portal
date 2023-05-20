@@ -142,9 +142,9 @@ public static class meta
     public static bool IsEmpty<T>(this IEnumerable<T> L) =>
         L.Count() == 0;
 
-    public static Range[] Split(this ReadOnlySpan<char> s) =>
+    public static List<Range> Split(this ReadOnlySpan<char> s) =>
         s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
-    public static Range[] Split(this ReadOnlySpan<char> s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
+    public static List<Range> Split(this ReadOnlySpan<char> s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
     {
         List<Range> ranges = new();
 
@@ -177,7 +177,45 @@ public static class meta
         if (lastSeparatorI < s.Length || options == StringSplitOptions.None)
             ranges.Add(lastSeparatorI..);
 
-        return ranges.ToArray();
+        return ranges;
+    }
+    public static void Split(this ReadOnlySpan<char> s, ref Span<Range> output, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
+    {
+        int currentVal = 0, lastSeparatorI = 0;
+        int outId = 0;
+        for (int i = 0; i < s.Length; i++) 
+        {
+            char c = s[i];
+            
+            for (int j = 0; j < ignoreBetween.Length; j++) 
+            {
+                if (c == ignoreBetween[j].Item1)
+                    currentVal ++;
+                else if (c == ignoreBetween[j].Item2) 
+                {
+                    currentVal --;
+                    if (currentVal < 0)
+                        currentVal = 0;
+                }
+            }
+
+            if (currentVal == 0 && c == split) 
+            {
+                if (lastSeparatorI != i || options == StringSplitOptions.None)
+                {
+                    output[outId] = lastSeparatorI..i; 
+                    outId ++;
+                }
+                    
+                lastSeparatorI = i + 1;
+            }
+        }
+
+        if (lastSeparatorI < s.Length || options == StringSplitOptions.None)
+        {
+            output[outId] = lastSeparatorI..;
+            outId ++;
+        }
     }
 
     public static int IndexOf(this ReadOnlySpan<char> s, char of, params (char, char)[] ignoreBetween) 

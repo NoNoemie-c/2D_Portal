@@ -31,7 +31,7 @@ namespace portalBan
                 level = new Level(s[ranges[0]][1..^1]);
 
                 areas = new Dictionary<int, Area>();
-                if (ranges.Length == 1)
+                if (ranges.Count == 1)
                     return;
                     
                 foreach (var S in ranges.Skip(1))

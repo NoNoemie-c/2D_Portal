@@ -42,8 +42,8 @@ namespace portalBan
             objs = new TileStack[w, h];
             under = new UnderTile[w, h];
 
-            Objs = Objs[2..];
-            for (int i = 0; i < Objs.Length; i += 1) 
+            Objs.RemoveRange(0, 2);
+            for (int i = 0; i < Objs.Count; i += 1) 
             {
                 int x = Mathf.FloorToInt((float) i / objs.GetLength(1)), y = i % objs.GetLength(1);
 

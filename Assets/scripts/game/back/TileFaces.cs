@@ -16,7 +16,7 @@ namespace portalBan
         {
             var faces = s.Split(',');
 
-            if (faces.Length == 1)
+            if (faces.Count == 1)
                 Up = Right = Down = Left = new Face(s);
             else
             {

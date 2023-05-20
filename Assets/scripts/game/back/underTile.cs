@@ -35,7 +35,7 @@ namespace portalBan
                     var S = other.Split('(', StringSplitOptions.RemoveEmptyEntries);
 
                     StartingPortal = new Portal(other[S[0]][..^1]);
-                    lvlId = S.Length > 2? int.Parse(other[S[1]][..^1]) : -1;
+                    lvlId = S.Count > 2? int.Parse(other[S[1]][..^1]) : -1;
                 }
                 else
                 {
@@ -43,7 +43,7 @@ namespace portalBan
                     var S = other.Split('(', StringSplitOptions.RemoveEmptyEntries);
 
                     StartingPortal = new Portal(other[S[0]]);
-                    lvlId = S.Length > 2? int.Parse(other[S[1]][..^1]) : -1;
+                    lvlId = S.Count > 2? int.Parse(other[S[1]][..^1]) : -1;
                 }
                 
             }
