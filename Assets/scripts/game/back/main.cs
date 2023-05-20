@@ -54,7 +54,6 @@ namespace portalBan
 
         // most of these classes should be ref structs for stackallocation (instead of classes, use function injection, and instantiate 1 of each type, then copy each as needed)
         //silde go meh again (yay)
-        // aider aux toilettes, couches, chaumiere, cuisinieres, fosse sceptique
         public static class MoveResolver
         {
             private static BinaryTree<possibility> possibilities;
