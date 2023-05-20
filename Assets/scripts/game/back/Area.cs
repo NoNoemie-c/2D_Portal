@@ -27,7 +27,8 @@ namespace portalBan
             if (s.Length == 0)
                 throw new ArgumentNullException("s was empty lol wat");
 
-            var ranges = s.Split();
+            Span<Range> ranges = stackalloc Range[6];
+            s.Split(ref ranges);
             name = s[ranges[0]][1..^1].ToString();
 
             completed = s[ranges[1]][0].b();

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public sealed class BinaryTree<T> 
+public sealed class BinaryTree<T> : IDisposable
 {
     private BinaryTree<T> branch0, branch1;
     public T content { get; }
@@ -90,5 +90,17 @@ public sealed class BinaryTree<T>
         return Enumerable.Concat(
             branch0.GetLeavesId(new bool[]{false}),
             branch1.GetLeavesId(new bool[]{true }));
+    }
+
+    public void Dispose()
+    {
+        branch0?.Dispose();
+        branch0 = null;
+        branch1?.Dispose();
+        branch0 = null;
+
+        (content as IDisposable)?.Dispose();
+
+        GC.SuppressFinalize(this);
     }
 }

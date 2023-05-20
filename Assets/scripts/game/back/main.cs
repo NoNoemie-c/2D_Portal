@@ -707,8 +707,8 @@ namespace portalBan
                 
                 bool b = Do();
 
+                possibilities.Dispose();
                 possibilities = null;
-
                 sounds = soundsCopy;
 
                 Anims = anims;

@@ -179,6 +179,8 @@ public static class meta
 
         return ranges;
     }
+    public static void Split(this ReadOnlySpan<char> s, ref Span<Range> output) =>
+        s.Split(ref output, ';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
     public static void Split(this ReadOnlySpan<char> s, ref Span<Range> output, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 
     {
         int currentVal = 0, lastSeparatorI = 0;

@@ -32,18 +32,20 @@ namespace portalBan
                 if (s[2] == '(')
                 {
                     var other = s[3..];
-                    var S = other.Split('(', StringSplitOptions.RemoveEmptyEntries);
+                    Span<Range> S = stackalloc Range[2];
+                    other.Split(ref S, '(', StringSplitOptions.RemoveEmptyEntries);
 
                     StartingPortal = new Portal(other[S[0]][..^1]);
-                    lvlId = S.Count > 2? int.Parse(other[S[1]][..^1]) : -1;
+                    lvlId = S[1].Equals(default(Range))? int.Parse(other[S[1]][..^1]) : -1;
                 }
                 else
                 {
                     var other = s[2..];
-                    var S = other.Split('(', StringSplitOptions.RemoveEmptyEntries);
+                    Span<Range> S = stackalloc Range[2];
+                    other.Split(ref S, '(', StringSplitOptions.RemoveEmptyEntries);
 
                     StartingPortal = new Portal(other[S[0]]);
-                    lvlId = S.Count > 2? int.Parse(other[S[1]][..^1]) : -1;
+                    lvlId = S[1].Equals(default(Range))? int.Parse(other[S[1]][..^1]) : -1;
                 }
                 
             }

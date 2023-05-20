@@ -17,7 +17,8 @@ namespace portalBan
         {
             if (s[0] == '(')
             {
-                var array = s.Split('(', StringSplitOptions.RemoveEmptyEntries);
+                Span<Range> array = stackalloc Range[5];
+                s.Split(ref array, '(', StringSplitOptions.RemoveEmptyEntries);
 
                 id = int.Parse(s[array[0]][..^1]);
                 color = s[array[1]][..^1].ToString().ToColor();
@@ -27,7 +28,8 @@ namespace portalBan
             }
             else
             {
-                var array = s.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                Span<Range> array = stackalloc Range[5];
+                s.Split(ref array, ',', StringSplitOptions.RemoveEmptyEntries);
 
                 id = int.Parse(s[array[0]]);
                 color = s[array[1]].ToString().ToColor();
