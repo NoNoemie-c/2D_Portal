@@ -84,6 +84,9 @@ namespace portalBan
         public override bool Equals(object obj) =>
             obj is Movement && (Movement)obj == this;
 
+        public bool isSimple() =>
+            start == end;
+
         public override int GetHashCode() =>
             base.GetHashCode();
     }

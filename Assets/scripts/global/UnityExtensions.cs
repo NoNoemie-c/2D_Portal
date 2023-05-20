@@ -195,10 +195,10 @@ public static class UnityExtensions
                 yield return ((x, y).v(), a[x, y]);
     }
 
-    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L) =>
-        L.Do(x => Debug.Log(L.Select(X => X.ToString()).Aggregate()));
-    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<T, string> messageSelector) =>
-        L.Do(x => Debug.Log(L.Select( messageSelector ).Aggregate((a, b) => a + ", " + b)));
+    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<string, string> decorator) =>
+        L.Do(x => Debug.Log(decorator(x.IsEmpty()? "" : x.Select(X => X.ToString()).Aggregate())));
+    public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<T, string> messageSelector, Func<string, string> decorator) =>
+        L.Do(x => Debug.Log(decorator(x.IsEmpty()? "" : x.Select( messageSelector ).Aggregate((a, b) => a + ", " + b))));
 
     public static T Print<T>(this T L)
     {
@@ -210,5 +210,4 @@ public static class UnityExtensions
         Debug.Log(messageSelector(L));
         return L;
     }
-
 }

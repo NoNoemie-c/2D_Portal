@@ -36,7 +36,7 @@ public static class PlayerEyeAnim
             4 => Circle,
             5 => LookAtGoal,
             6 => WaitRandom,
-            _ => throw new System.Exception("RandomAnim index out of range")
+            _ => throw new UnreachableException("RandomAnim index out of range")
         };
 
     private static IEnumerator WaitRandom(Transform t)

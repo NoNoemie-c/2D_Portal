@@ -131,6 +131,17 @@ public static class meta
     public static int FindIndex<T>(this IEnumerable<T> t, Predicate<T> predicate) => 
         t.Select((x, i) => predicate(x)? i : -1).Where(x => x != -1).DefaultIfEmpty(-1).First();
 
+    public static IEnumerable<T> SkipLastWhile<T>(this IEnumerable<T> l, Predicate<T> pred)
+    {
+        while (!l.IsEmpty() && pred(l.Last()))
+            l = l.SkipLast(1);
+
+        return l;
+    }
+
+    public static bool IsEmpty<T>(this IEnumerable<T> L) =>
+        L.Count() == 0;
+
     public static Range[] Split(this ReadOnlySpan<char> s) =>
         s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));
     public static Range[] Split(this ReadOnlySpan<char> s, char split, StringSplitOptions options = StringSplitOptions.None, params (char, char)[] ignoreBetween) 

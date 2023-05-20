@@ -74,7 +74,7 @@ public sealed class renderManager : MonoBehaviour
                 var r = renderers[x, y];
                 var v = (x, y).v();
     
-                if (!optimised || moves.Any(m => m.start.pos.V2() == v || m.end.next.pos.V2() == v))
+                if (!optimised || moves.Any(m => m.start.pos.V2() == v || m.start.next.pos.V2() == v || m.end.pos.V2() == v|| m.end.next.pos.V2() == v))
                     r.Render(grid[x, y], underGrid[x, y], v);
            
                 Movement m = moves.FirstOrDefault(m => m.end.next.pos.V2() == v);

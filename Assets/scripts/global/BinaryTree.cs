@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -14,14 +15,14 @@ public sealed class BinaryTree<T>
     {
         get =>
             id.Length > 0? (
-                id[0] == 0? branch0[id[1..]] : branch1[id[1..]]
+                id[0] == 0? branch1[id[1..]] : branch0[id[1..]]
             ) : this;
     }
     public BinaryTree<T> this[IEnumerable<int> id] 
     {
         get =>
             id.Count() > 0? (
-                id.First() == 0? branch0[id.Skip(1)] : branch1[id.Skip(1)]
+                id.First() == 0? branch1[id.Skip(1)] : branch0[id.Skip(1)]
             ) : this;
     }
 
@@ -29,19 +30,22 @@ public sealed class BinaryTree<T>
     {
         get =>
             id is not null && id.Length > 0? (
-                id[0]? branch0[id[1..]] : branch1[id[1..]]
+                id[0]? branch1[id[1..]] : branch0[id[1..]]
             ) : this;
     }
     public BinaryTree<T> this[IEnumerable<bool> id] 
     {
         get =>
             id is not null && id.Count() > 0? (
-                id.First()? branch0[id.Skip(1)] : branch1[id.Skip(1)]
+                id.First()? branch1[id.Skip(1)] : branch0[id.Skip(1)]
             ) : this;
     }
 
     public BinaryTree<T> Add(BinaryTree<T> l, BinaryTree<T> r) 
     {
+        if (l is null || r is null)
+            throw new ArgumentNullException();
+            
         (branch0, branch1) = (l, r);
 
         return this;
@@ -56,29 +60,35 @@ public sealed class BinaryTree<T>
     public void Delete() =>
         branch0 = branch1 = null;
 
-    public IEnumerable<T> GetLeavesEnumerable() =>
+    public IEnumerable<bool> NextLeafIndex(params bool[] id) =>
+        id.SkipLastWhile(x => x).Map(x => x.IsEmpty()? throw new ArgumentOutOfRangeException() : x).SkipLast(1).Append(true);
+    public IEnumerable<bool> NextLeafIndex(IEnumerable<bool> id) =>
+        id.SkipLastWhile(x => x).Map(x => x.IsEmpty()? throw new ArgumentOutOfRangeException() : x).SkipLast(1).Append(true);
+
+
+    public IEnumerable<T> GetLeaves() =>
         branch0 is null && branch1 is null? 
             new T[]{content} : 
             Enumerable.Concat(
-                branch0?.GetLeavesEnumerable() ?? Enumerable.Empty<T>(), 
-                branch1?.GetLeavesEnumerable() ?? Enumerable.Empty<T>());
+                branch0.GetLeaves(), 
+                branch1.GetLeaves());
 
-    public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable(IEnumerable<bool> path) 
+    public IEnumerable<IEnumerable<bool>> GetLeavesId(IEnumerable<bool> path) 
     {
         if (branch0 is null && branch1 is null)
             return new bool[][]{path.ToArray()};
         
         return Enumerable.Concat(
-            branch0?.GetLeavesIdEnumerable(path.Append(false)) ?? Enumerable.Empty<IEnumerable<bool>>(),
-            branch1?.GetLeavesIdEnumerable(path.Append(true )) ?? Enumerable.Empty<IEnumerable<bool>>());
+            branch0.GetLeavesId(path.Append(false)),
+            branch1.GetLeavesId(path.Append(true )));
     }
-    public IEnumerable<IEnumerable<bool>> GetLeavesIdEnumerable() 
+    public IEnumerable<IEnumerable<bool>> GetLeavesId() 
     {
         if (branch0 is null && branch1 is null)
             return new bool[0][];
         
         return Enumerable.Concat(
-            branch0?.GetLeavesIdEnumerable(new bool[]{false}) ?? Enumerable.Empty<IEnumerable<bool>>(),
-            branch1?.GetLeavesIdEnumerable(new bool[]{true }) ?? Enumerable.Empty<IEnumerable<bool>>());
+            branch0.GetLeavesId(new bool[]{false}),
+            branch1.GetLeavesId(new bool[]{true }));
     }
 }
