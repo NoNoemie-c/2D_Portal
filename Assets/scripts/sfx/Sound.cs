@@ -6,6 +6,18 @@ using System.Collections;
 
 namespace sfx 
 {
+    public enum Sfx
+    {
+        Move,
+        Push,
+        Pull,
+        Enter,
+        Eat,
+        Slide,
+        BlockedPortal,
+        Blocked
+    }
+
     [CreateAssetMenu(fileName="new sound", menuName="Sound")]
     public sealed class Sound : ScriptableObject
     {

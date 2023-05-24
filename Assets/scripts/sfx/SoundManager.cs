@@ -31,5 +31,7 @@ namespace sfx
 
             _instance.StartCoroutine(sounds[s].play(audioSourcePrefab, UnityExtensions.MainCamera.transform));
         }
+        public static void play(Sfx s, bool interuptOthers = false) =>
+            play(s.ToString());
     }
 }

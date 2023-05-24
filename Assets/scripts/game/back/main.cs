@@ -201,7 +201,7 @@ namespace portalBan
 
                 public Wrapper<dependency> validator;
 
-                public List<string> soundQueue;
+                public List<Sfx> soundQueue;
 
                 private List<Movement> anims;
 
@@ -241,7 +241,7 @@ namespace portalBan
                     return result;
                 }
 
-                private void Enter(Wrapper<dependency> prev, Movement m, string sfx, out Wrapper<dependency> d) 
+                private void Enter(Wrapper<dependency> prev, Movement m, Sfx sfx, out Wrapper<dependency> d) 
                 {
                     d = new(new andDependency(m));
 
@@ -268,14 +268,14 @@ namespace portalBan
                     other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
                     other.soundQueue = new(soundQueue);
-                    other.soundQueue.Add("slide");
+                    other.soundQueue.Add(Sfx.Slide);
 
                     ExpandTree(this, other); // slide
                     
                     soundQueue.Add(sfx);
                 }
 
-                private void Eat(Wrapper<dependency> prev, Movement m, string sfx, out Wrapper<dependency> d) 
+                private void Eat(Wrapper<dependency> prev, Movement m, Sfx sfx, out Wrapper<dependency> d) 
                 {
                     d = new(new andDependency(m));
 
@@ -302,7 +302,7 @@ namespace portalBan
                     other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
                     other.soundQueue = new(soundQueue);
-                    other.soundQueue.Add("slide");
+                    other.soundQueue.Add(Sfx.Slide);
 
                     ExpandTree(this, other); // slide
                     
@@ -346,7 +346,7 @@ namespace portalBan
                             output.content.conditions.Add(
                                 new(new andDependency(Movement.Simple((m.end.next.pos.x, m.end.next.pos.y, i).v(), m.end.dir))));
 
-                            soundQueue.Add("push");
+                            soundQueue.Add(Sfx.Push);
                         }
                             
                         // pull
@@ -361,7 +361,7 @@ namespace portalBan
 
                         Debug.Log($"MoveTo failed : {output}");
 
-                        soundQueue.Add("blocked");
+                        soundQueue.Add(Sfx.Blocked);
 
                         return false;
 
@@ -374,13 +374,13 @@ namespace portalBan
                                         new List<Wrapper<dependency>> { output }
                                     ).Do(x => x.implied = true)));
 
-                                soundQueue.Add("pull");
+                                soundQueue.Add(Sfx.Pull);
                             }
 
                         Debug.Log($"MoveTo worked : {output}");
 
                         if (getT(m.start.pos).isPlayer)
-                            soundQueue.Add("move"); 
+                            soundQueue.Add(Sfx.Move); 
 
                         return true;
                 }
@@ -428,7 +428,7 @@ namespace portalBan
                         other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).ToList();// moves are the valid() leaves of rootMoves
                         other.validator = next;
                         other.soundQueue = new(soundQueue);
-                        other.soundQueue.Add("blockedPortal");
+                        other.soundQueue.Add(Sfx.BlockedPortal);
 
                         ExpandTree(this, other); // complete portal failure
                     } 
@@ -444,7 +444,7 @@ namespace portalBan
 
                             foreach (Movement M in GetAll(portals[F.CurrentPortal.type].Enter())) 
                             {
-                                Enter(dep, m.start & M.end, "enter", out Wrapper<dependency> d);
+                                Enter(dep, m.start & M.end, Sfx.Enter, out Wrapper<dependency> d);
                                 D.Add(d);
                             }
                                     
@@ -470,7 +470,7 @@ namespace portalBan
 
                         foreach (Movement M in GetAll(portals[face.CurrentPortal.type].Enter())) 
                         {
-                            Eat(dep, -m.start.next & M.end, "eat", out Wrapper<dependency> d);
+                            Eat(dep, -m.start.next & M.end, Sfx.Eat, out Wrapper<dependency> d);
                             D.Add(d);
                         }
                                 
@@ -487,11 +487,11 @@ namespace portalBan
                     return dep;
                 }
 
-                public bool Try(out string[] sounds) 
+                public bool Try(out Sfx[] sounds) 
                 {
                     anims = new();
 
-                    sounds = new string[0];
+                    sounds = new Sfx[0];
                     var This = this;
                     moves = moves.Where(move => // filter players moving one after the other
                     {
@@ -660,7 +660,7 @@ namespace portalBan
                 current.PrintAll(x => x? "1" : "0", s => $"current now: [{s}]");
             }
 
-            public static bool Try(List<Movement> m, out Movement[] Anims, ref TileStack[,] newGrid, out string[] sounds) 
+            public static bool Try(List<Movement> m, out Movement[] Anims, ref TileStack[,] newGrid, out Sfx[] sounds) 
             {
                 Anims = null;
 
@@ -679,7 +679,7 @@ namespace portalBan
 
                 TileStack[,] nGrid = newGrid.clone();
 
-                string[] soundsCopy;
+                Sfx[] soundsCopy;
 
                 bool Do() 
                 {
@@ -864,12 +864,12 @@ namespace portalBan
 
             TileStack[,] newGrid = grid.clone();
 
-            bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out Movement[] anims, ref newGrid, out string[] sounds);
+            bool result = MoveResolver.Try(GetPlayers().Select(v => Movement.Simple(v, dir)).ToList(), out Movement[] anims, ref newGrid, out Sfx[] sounds);
             
-            bool playMoves = sounds.All(x => x == "move");
+            bool playMoves = sounds.All(x => x == Sfx.Move);
 
             foreach (var s in sounds/*.PrintAll()*/)
-                if (playMoves || s != "move")
+                if (playMoves || s != Sfx.Move)
                     SoundManager.play(s); 
 
             if (!result)
