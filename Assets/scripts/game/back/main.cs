@@ -53,7 +53,6 @@ namespace portalBan
         */
 
         // most of these classes should be ref structs for stackallocation (instead of classes, use function injection, and instantiate 1 of each type, then copy each as needed)
-        //silde go meh again (yay)
         public static class MoveResolver
         {
             private static BinaryTree<possibility> possibilities;
@@ -62,7 +61,7 @@ namespace portalBan
             private static TileStack[,] grid;
             private static Dictionary<(int, Movement), bool> outcomes;
 
-            private class possibility 
+            private struct possibility 
             {
                 #region dependency
                 public abstract class dependency
@@ -440,7 +439,7 @@ namespace portalBan
                     {
                         if (F.CurrentPortal.canBeSimpleEntered()) 
                         {
-                            List<Wrapper<dependency>> D = new List<Wrapper<dependency>>();
+                            var D = new List<Wrapper<dependency>>();
 
                             foreach (Movement M in GetAll(portals[F.CurrentPortal.type].Enter())) 
                             {
@@ -456,7 +455,7 @@ namespace portalBan
                     {
                         Debug.Log(dep.content + " enter to " + output);
                         dep.content = output;
-                        return dep; // for now, cant eat and enter simultaneously
+                        return dep; // for now, cant eat and enter simultaneously actually, shut up its fine as it is
                     }
 
                     // eat
@@ -466,7 +465,7 @@ namespace portalBan
                         if (!nextTiles.stack.Values.All(t3 => t3.faces[-m.end.dir].IsPushable || t3.faces[-m.end.dir].IsPullable)) 
                             return dep;
                         
-                        List<Wrapper<dependency>> D = new List<Wrapper<dependency>>();
+                        var D = new List<Wrapper<dependency>>();
 
                         foreach (Movement M in GetAll(portals[face.CurrentPortal.type].Enter())) 
                         {
@@ -631,7 +630,7 @@ namespace portalBan
 
                     tempGrid = grid.clone();
                     
-                    List<List<Movement>> Out = new List<List<Movement>>();
+                    var Out = new List<List<Movement>>();
                     foreach (Wrapper<dependency> w in rootMoves.Where(x => x.content.isFinishedValid()))
                         w.content.putIn(Out, 0);
 
@@ -783,7 +782,7 @@ namespace portalBan
     #region input
         public static bool OnPlayerShoot(Vector2Int dir, in Portal portal)
         {
-            bool b = false, cond = true;
+            bool b = false;
 
             cancelBullets.ForEach(x => x());
 
@@ -795,7 +794,8 @@ namespace portalBan
 
                 SoundManager.play("shoot");
 
-                while (cond) {
+                do
+                {
                     if (target.stack.Count != 0 && (portals = new(target.stack.Where(T => T.Value.faces[-dir].CurrentPortal.IsPortal()).ToDictionary())).stack.Count != 0) 
                     {
                         Portal p = new Portal(portals.stack[0].faces[-dir].CurrentPortal.type);
@@ -807,8 +807,9 @@ namespace portalBan
                     current += dir;
                     target = getT(current);
 
-                    cond = target.stack.Count == 0 || target.stack.All(T => T.Value.faces[-dir].IsEnterable);
+                    // check for infinity
                 }
+                while (target.stack.Count == 0 || target.stack.All(T => T.Value.faces[-dir].IsEnterable));
 
                 int i = 0;
                 foreach (Tile t in target.stack.Values) 
@@ -825,7 +826,7 @@ namespace portalBan
                                 (1 , 0) => new TileFaces(          t.faces.Up         ,setPortal(t.faces.Right, portal),          t.faces.Down         ,          t.faces.Left         ),
                                 (0 ,-1) => new TileFaces(          t.faces.Up         ,          t.faces.Right         ,setPortal(t.faces.Down, portal),          t.faces.Left         ),
                                 (-1, 0) => new TileFaces(          t.faces.Up         ,          t.faces.Right         ,          t.faces.Down         ,setPortal(t.faces.Left, portal)),
-                                _ => throw new IndexOutOfRangeException(nameof(dir))
+                                _ => throw new ArgumentOutOfRangeException(nameof(dir))
                             }));
 
                         b = true;
