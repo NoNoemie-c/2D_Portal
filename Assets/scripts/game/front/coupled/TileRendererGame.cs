@@ -32,13 +32,13 @@ public sealed class TileRendererGame : TileRenderer // mark some as static
         {
             squish(i, true);
 
-            await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
+            await Mathf.FloorToInt(time / (detail / 2f)).Milliseconds();
         }
         for (int i = 1; i < detail / 2 + 1; i ++) 
         {
             squish(i, false);
 
-            await Mathf.RoundToInt(time / (detail / 2f)).Milliseconds();
+            await Mathf.FloorToInt(time / (detail / 2f)).Milliseconds();
         }
 
         foreach (Renderer s in renderers)
