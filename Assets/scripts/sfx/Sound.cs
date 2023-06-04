@@ -6,7 +6,7 @@ using System.Collections;
 
 namespace sfx 
 {
-    public enum Sfx
+    public enum Sfx : byte
     {
         Move,
         Push,
