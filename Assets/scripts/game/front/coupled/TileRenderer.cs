@@ -49,6 +49,7 @@ public class TileRenderer : MonoBehaviour
     public void Render(Dictionary<int, Tile> t, in UnderTile u, in Vector2Int pos)
     {
         Clear(t.Count != 0, u);
+        StopCoroutine("_idle");
 
         if (t.Count == 0)
             return;
