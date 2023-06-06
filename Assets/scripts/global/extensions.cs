@@ -326,6 +326,21 @@ public static class meta
         return i;
     }
 
+    public static IDictionary<int, TValue> Lower<TValue>(this IDictionary<int, TValue> dict) 
+    {
+        for (int i = 0; i < dict.Count; i++)
+            if (!dict.ContainsKey(i))
+            {
+                int j = i;
+                while (!dict.ContainsKey(j))
+                    j ++;
+                dict.Add(i, dict[j]);
+                dict.Remove(j);
+            }
+
+        return dict;
+    }
+
     public static TaskAwaiter GetAwaiter(this TimeSpan span) => 
         Task.Delay(span).GetAwaiter();
 

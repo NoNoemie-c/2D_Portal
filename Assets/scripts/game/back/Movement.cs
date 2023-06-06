@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace portalBan 
@@ -20,9 +21,17 @@ namespace portalBan
         public Move prev => new Move((pos.V2() - dir).V3(), dir, space);
         public Move flat => new Move(pos.V2().V3(), dir,  space);
 
-        public Move(in Vector3Int pos, in Vector2Int dir, in Space space = Space.NORMAL) =>
+        public Move(in Vector3Int pos, in Vector2Int dir, in Space space = Space.NORMAL)
+        {
             (this.pos, this.dir, this.space) = (pos, dir, space);
 
+            if (Mathf.Abs(dir.x) + Mathf.Abs(dir.y) > 1)
+                throw new ArgumentException(nameof(dir));
+            
+            if (pos.x < 0 || pos.y < 0 || pos.z < 0)
+                throw new ArgumentException(nameof(pos));
+        }
+        
         public override string ToString() =>
             $"{pos.x} {pos.y} {pos.z} => {dir.x} {dir.y}{(space != Space.NORMAL? $" ({space})" : "")}";
 

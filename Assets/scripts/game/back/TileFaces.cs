@@ -46,7 +46,7 @@ namespace portalBan
                 (1, 0) => Right,
                 (0, -1) => Down,
                 (-1, 0) => Left,
-                _ => throw new IndexOutOfRangeException(nameof(index))
+                _ => throw new ArgumentOutOfRangeException(nameof(index), index.ToString())
             };
 
         public FaceEnumerator GetEnumerator()

@@ -80,7 +80,6 @@ public class TileRenderer : MonoBehaviour
             }
     }
 
-
     protected virtual IEnumerator _idle() { yield break; }
 
     public void RenderTile(in Tile t, Dictionary<int, Tile> dict, in UnderTile u, in Vector2Int pos) 
