@@ -446,7 +446,7 @@ namespace portalBan
 
                     // remote enter / eat
 
-                    if (nextFaces.Values.Any(F => F.CurrentPortal.canBeSimpleEntered()) ||  face.CurrentPortal.canBeSimpleEntered())  // eat / enter
+                    if (nextFaces.Values.Any(F => F.CurrentPortal.canBeSimpleEntered()) || (face.CurrentPortal.canBeSimpleEntered() && nextTiles.stack.Values.All(t3 => t3.faces[-m.end.dir].IsPushable || t3.faces[-m.end.dir].IsPullable)))  // eat / enter
                     {
                         possibility other = new possibility();
                         var next = default(Wrapper<dependency>);
