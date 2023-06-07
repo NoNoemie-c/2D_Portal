@@ -56,17 +56,17 @@ namespace portalBan
         public static class MoveResolver
         {
             #region dependency
-            public abstract class dependency
+            public abstract class Dependency
             {
                 public Movement move;
-                public dependency next => Clone().Do(x => x.move = x.move.next);
-                public List<Wrapper<dependency>> conditions;
+                public Dependency next => Clone().Do(x => x.move = x.move.next);
+                public List<Wrapper<Dependency>> conditions;
                 public bool implied = false;
 
                 public abstract bool isValid();
-                public abstract dependency Clone();
-                public abstract dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f);
-                public abstract dependency Clone(Action<dependency> a);
+                public abstract Dependency Clone();
+                public abstract Dependency Clone(Func<Wrapper<Dependency>, Wrapper<Dependency>> f);
+                public abstract Dependency Clone(Action<Dependency> a);
                 public abstract bool isFinishedValid();
 
                 public void putIn(List<List<Movement>> l, int depth) 
@@ -84,33 +84,33 @@ namespace portalBan
                         conditions.ForEach(w => w.content.putIn(l, depth + (this is orDependency? 0 : 1)));
                 }
 
-                public static dependency operator -(dependency d) =>
+                public static Dependency operator -(Dependency d) =>
                     d.Clone().Do(x => x.move = -x.move);
             }
 
-            public sealed class andDependency : dependency
+            public sealed class andDependency : Dependency
             {
-                public andDependency(in Movement move, List<Wrapper<dependency>> conditions) =>
-                    (this.move, this.conditions) = (move, new List<Wrapper<dependency>>(conditions.Contains(null)? 
+                public andDependency(in Movement move, List<Wrapper<Dependency>> conditions) =>
+                    (this.move, this.conditions) = (move, new List<Wrapper<Dependency>>(conditions.Contains(null)? 
                         throw new NullReferenceException("tried to put a null in andDependency constuctor") : conditions));
                 public andDependency(in Movement move) =>
-                    (this.move, this.conditions) = (move, new List<Wrapper<dependency>>());
+                    (this.move, this.conditions) = (move, new List<Wrapper<Dependency>>());
 
                 public override bool isValid() =>
                     conditions.All(x => x is null? throw new NullReferenceException("conds == nul ? wtf") : x.content.isValid());
 
-                public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f) => 
+                public override Dependency Clone(Func<Wrapper<Dependency>, Wrapper<Dependency>> f) => 
                     new andDependency(move, conditions.Select(x => 
-                        f(new Wrapper<dependency>(x.content.Clone(f)))).ToList());
-                public override dependency Clone(Action<dependency> a) 
+                        f(new Wrapper<Dependency>(x.content.Clone(f)))).ToList());
+                public override Dependency Clone(Action<Dependency> a) 
                 {
                     var d = Clone();
                     a(d);
                     return d;
                 }
-                public override dependency Clone() => 
+                public override Dependency Clone() => 
                     new andDependency(move, conditions.Select(x =>
-                        new Wrapper<dependency>(x.content.Clone())).ToList());
+                        new Wrapper<Dependency>(x.content.Clone())).ToList());
 
                 public override bool isFinishedValid() =>
                     conditions.All(x => x.content.isFinishedValid());
@@ -128,27 +128,27 @@ namespace portalBan
                 }
             }
 
-            public sealed class orDependency : dependency
+            public sealed class orDependency : Dependency
             {
-                public orDependency(List<Wrapper<dependency>> conditions) =>
-                    (this.move, this.conditions) = (Movement.zero, new List<Wrapper<dependency>>(conditions.Contains(null)? 
+                public orDependency(List<Wrapper<Dependency>> conditions) =>
+                    (this.move, this.conditions) = (Movement.zero, new List<Wrapper<Dependency>>(conditions.Contains(null)? 
                         throw new NullReferenceException("tried to put a null in orDependency constuctor") : conditions));
                 
                 public override bool isValid() =>
                     conditions.Any(x => x.content.isValid());
 
-                public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f) => 
+                public override Dependency Clone(Func<Wrapper<Dependency>, Wrapper<Dependency>> f) => 
                     new orDependency(conditions.Select(x => 
-                        f(new Wrapper<dependency>(x.content.Clone(f)))).ToList());
-                public override dependency Clone(Action<dependency> a) 
+                        f(new Wrapper<Dependency>(x.content.Clone(f)))).ToList());
+                public override Dependency Clone(Action<Dependency> a) 
                 {
                     var d = Clone();
                     a(d);
                     return d;
                 }
-                public override dependency Clone() => 
+                public override Dependency Clone() => 
                     new orDependency(conditions.Select(x =>
-                        new Wrapper<dependency>(x.content.Clone())).ToList());
+                        new Wrapper<Dependency>(x.content.Clone())).ToList());
 
                 public override bool isFinishedValid() =>
                     conditions.Count == 0 || conditions.Any(x => x.content.isFinishedValid());
@@ -166,16 +166,16 @@ namespace portalBan
                 }
             }
 
-            public sealed class invalidMove : dependency
+            public sealed class invalidMove : Dependency
             {
                 public invalidMove() =>
                     move = Movement.zero;
 
-                public override dependency Clone(Func<Wrapper<dependency>, Wrapper<dependency>> f) => 
+                public override Dependency Clone(Func<Wrapper<Dependency>, Wrapper<Dependency>> f) => 
                     this;
-                public override dependency Clone(Action<dependency> f) => 
+                public override Dependency Clone(Action<Dependency> f) => 
                     this;
-                public override dependency Clone() => 
+                public override Dependency Clone() => 
                     this;
 
                 public override bool isValid() =>
@@ -198,10 +198,10 @@ namespace portalBan
             private struct possibility 
             {
                 public TileStack[,] tempGrid;
-                public List<Wrapper<dependency>> moves;
-                public List<Wrapper<dependency>> rootMoves;
+                public List<Wrapper<Dependency>> moves;
+                public List<Wrapper<Dependency>> rootMoves;
 
-                public Wrapper<dependency> validator;
+                public Wrapper<Dependency> validator;
 
                 public List<Sfx> soundQueue;
 
@@ -221,10 +221,10 @@ namespace portalBan
                         anims.Add(m);
                 }
                 
-                private void setT(in Vector2Int pos, in Tile t) => 
+                private readonly void setT(in Vector2Int pos, in Tile t) => 
                     tempGrid[pos.x, pos.y].stack.Lower().Add(tempGrid[pos.x, pos.y].stack.FirstAvailableIndex(), t);
 
-                private void removeT(in Vector3Int pos) =>
+                private readonly void removeT(in Vector3Int pos) =>
                     tempGrid[pos.x, pos.y].stack.Remove(pos.z);
 
                 private void UpdateRemoves()
@@ -254,26 +254,28 @@ namespace portalBan
                     return result;
                 }
 
-                IEnumerable<Wrapper<dependency>> getAllLeaves(Wrapper<dependency> x) =>
+                IEnumerable<Wrapper<Dependency>> getAllLeaves(Wrapper<Dependency> x) =>
                     x.content.conditions.Count == 0?
-                        new Wrapper<dependency>[]{x} :
+                        new Wrapper<Dependency>[]{x} :
                         x.content.conditions.SelectMany( getAllLeaves );
 
-                private List<Wrapper<dependency>> Enter(Wrapper<dependency> prev, in Face face, Movement M) 
+                private List<Wrapper<Dependency>> Enter(in Face face, Movement M) 
                 {
-                    var D = new List<Wrapper<dependency>>();
+                    var D = new List<Wrapper<Dependency>>();
                     var exits = new List<Movement>();
-                    var next = default(Wrapper<dependency>);
-                    var other = new possibility(); // note : slide only covers 1 stacks
-                    other.tempGrid = this.tempGrid.clone();
-                    other.ToRemove = new();
-                    other.soundQueue = new(soundQueue);
+                    var next = default(Wrapper<Dependency>);
+                    var other = new possibility
+                    {
+                        tempGrid = tempGrid.clone(),
+                        ToRemove = new(),
+                        soundQueue = new(soundQueue)
+                    }; // note : slide only covers 1 stacks
 
-                    this.soundQueue.Add(Sfx.Eat);
+                    soundQueue.Add(Sfx.Eat);
                                 
                     foreach (Movement m in GetAll(portals[face.CurrentPortal.type].Enter()))
                     {
-                        var d = new Wrapper<dependency>(new andDependency(M.start & m.end));
+                        var d = new Wrapper<Dependency>(new andDependency(M.start & m.end));
                         D.Add(d);
 
                         if (!getT(m.end.pos).faces[-m.end.dir].IsPushable)
@@ -283,20 +285,14 @@ namespace portalBan
                         other.soundQueue.Add(Sfx.Slide);
                     }
                     
-                    other.rootMoves = this.rootMoves.Select( slide ).PrintAll(s => $"other.roootmoves {s}").ToList();// this : m, other : slide (m.start, -m.end)
-                    Wrapper<dependency> slide(Wrapper<dependency> x) =>
+                    other.rootMoves = rootMoves.Select( slide ).PrintAll(s => $"other.roootmoves {s}").ToList();// this : m, other : slide (m.start, -m.end)
+                    Wrapper<Dependency> slide(Wrapper<Dependency> x) =>
                         x.content.move == M? 
-                            new (x.content.Clone(z => {z.conditions.Add(next = new(new orDependency(
-                                exits.Select(y => new Wrapper<dependency>(new andDependency(
-                                    y.start & new Move(y.end.pos, (0, 0).v()), 
-                                    new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(-y.end)))}))).ToList())));})) : 
-                            new Wrapper<dependency>(x.content.Clone( slide ));
-                    /*Wrapper<dependency> slide(Wrapper<dependency> x) =>
-                        x == prev? 
-                            next = new Wrapper<dependency>(x.content.Clone(x => {
-                                x.move = m.start & new Move(m.end.pos, (0, 0).v());
-                                x.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(-m.end)))};})) : 
-                            new Wrapper<dependency>(x.content.Clone( slide ));*/
+                            next = new(new orDependency(
+                                exits.Select(y => new Wrapper<Dependency>(new andDependency(
+                                    M.start & new Move(y.end.pos, (0, 0).v()), 
+                                    new List<Wrapper<Dependency>>{new(new andDependency(Movement.Simple(-y.end)))}))).ToList())) : 
+                            new Wrapper<Dependency>(x.content.Clone( slide ));
                     other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).PrintAll(s => $"other.moves {s}").ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
                     
@@ -305,22 +301,23 @@ namespace portalBan
                     return D;
                 }
 
-                private List<Wrapper<dependency>> Eat(Wrapper<dependency> prev, in Face face, Movement M) 
+                private List<Wrapper<Dependency>> Eat(in Face face, Movement M) 
                 {
-                    var D = new List<Wrapper<dependency>>();
+                    var D = new List<Wrapper<Dependency>>();
                     var exits = new List<Movement>();
-                    var next = default(Wrapper<dependency>);
-                    var other = new possibility(); // note : slide only covers 1 stacks
-                    other.tempGrid = this.tempGrid.clone();
-                    other.ToRemove = new();
-                    other.soundQueue = new(soundQueue);
+                    var next = default(Wrapper<Dependency>);
+                    var other = new possibility
+                    {
+                        tempGrid = tempGrid.clone(),
+                        ToRemove = new(),
+                        soundQueue = new(soundQueue)
+                    }; // note : slide only covers 1 stacks
 
-                    this.soundQueue.Add(Sfx.Eat);
+                    soundQueue.Add(Sfx.Eat);
                                 
                     foreach (Movement m in GetAll(portals[face.CurrentPortal.type].Enter()))
                     {
-
-                        var d = new Wrapper<dependency>(new andDependency((-M.start.next) & m.end));
+                        var d = new Wrapper<Dependency>(new andDependency((-M.start.next) & m.end));
                         D.Add(d);
 
                         if (!getT(m.end.pos).faces[-m.end.dir].IsPushable)
@@ -330,14 +327,14 @@ namespace portalBan
                         other.soundQueue.Add(Sfx.Slide);
                     }
                     
-                    other.rootMoves = this.rootMoves.Select( slide ).PrintAll(s => $"other.roootmoves {s}").ToList();// this : m, other : slide (m.start, -m.end)
-                    Wrapper<dependency> slide(Wrapper<dependency> x) =>
+                    other.rootMoves = rootMoves.Select( slide ).PrintAll(s => $"other.roootmoves {s}").ToList();// this : m, other : slide (m.start, -m.end)
+                    Wrapper<Dependency> slide(Wrapper<Dependency> x) =>
                         x.content.move == M? 
                             new (x.content.Clone(z => {z.conditions.Add(next = new(new orDependency(
-                                exits.Select(y => new Wrapper<dependency>(new andDependency(
+                                exits.Select(y => new Wrapper<Dependency>(new andDependency(
                                     (-M.start.next) & new Move(y.end.pos, (0, 0).v()), 
-                                    new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(-y.end)))}))).ToList())));})) : 
-                            new Wrapper<dependency>(x.content.Clone( slide ));
+                                    new List<Wrapper<Dependency>>{new(new andDependency(Movement.Simple(-y.end)))}))).ToList())));})) : 
+                            new Wrapper<Dependency>(x.content.Clone( slide ));
                     other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).PrintAll(s => $"other.moves {s}").ToList();// moves are the valid() leaves of rootMoves
                     other.validator = next;
                     
@@ -347,10 +344,10 @@ namespace portalBan
                 }
                 #endregion utility
 
-                private bool MoveTo(Wrapper<dependency> dep, out Wrapper<dependency> output)
+                private bool MoveTo(Wrapper<Dependency> dep, out Wrapper<Dependency> output)
                 {
                     Movement m = dep.content.move;
-                    output = new Wrapper<dependency>(dep.content);
+                    output = new Wrapper<Dependency>(dep.content);
 
                     if (!tempGrid.validId(m.end.next.pos.V2()))
                         goto invalid;
@@ -409,7 +406,7 @@ namespace portalBan
                             {
                                 rootMoves.Add(new(new andDependency(
                                         Movement.Simple(m.prev.start.pos.Do(v => v.z = i), m.start.prev.dir), 
-                                        new List<Wrapper<dependency>> { output }
+                                        new List<Wrapper<Dependency>> { output }
                                     ).Do(x => x.implied = true)));
 
                                 soundQueue.Add(Sfx.Pull);
@@ -423,7 +420,7 @@ namespace portalBan
                         return true;
                 }
 
-                private Wrapper<dependency> checkForPortal(Wrapper<dependency> dep) // doesn't properly work when multiple protal at once (i have no idea whta this comment refers to lol)
+                private Wrapper<Dependency> checkForPortal(Wrapper<Dependency> dep) // doesn't properly work when multiple protal at once (i have no idea whta this comment refers to lol)
                 { 
                     if (dep.content is orDependency)
                     {
@@ -431,7 +428,7 @@ namespace portalBan
                         return dep;
                     }
 
-                    var output = new orDependency(new List<Wrapper<dependency>>());
+                    var output = new orDependency(new List<Wrapper<Dependency>>());
 
                     Movement m = dep.content.move;
 
@@ -448,22 +445,21 @@ namespace portalBan
 
                     if (nextFaces.Values.Any(F => F.CurrentPortal.canBeSimpleEntered()) || (face.CurrentPortal.canBeSimpleEntered() && nextTiles.stack.Values.All(t3 => t3.faces[-m.end.dir].IsPushable || t3.faces[-m.end.dir].IsPullable)))  // eat / enter
                     {
-                        possibility other = new possibility();
-                        var next = default(Wrapper<dependency>);
-                        other.tempGrid = this.tempGrid.clone();
+                        possibility other = new();
+                        var next = default(Wrapper<Dependency>);
+                        other.tempGrid = tempGrid.clone();
                         other.ToRemove = new();
-                        other.moves = new List<Wrapper<dependency>>();
-                        other.rootMoves = this.rootMoves.Select( pushThru ).ToList();
-                        Wrapper<dependency> pushThru(Wrapper<dependency> x) => 
+                        other.moves = new List<Wrapper<Dependency>>();
+                        other.rootMoves = rootMoves.Select( pushThru ).ToList();
+                        Wrapper<Dependency> pushThru(Wrapper<Dependency> x) => 
                             x == dep? 
-                                next = new Wrapper<dependency>(x.content.Clone(x => {
+                                next = new Wrapper<Dependency>(x.content.Clone(x => {
                                     x.move = Movement.Simple(x.move.start);
-                                    x.conditions = new List<Wrapper<dependency>>{new(new andDependency(Movement.Simple(x.move.start.next)))}; })) : 
-                                new Wrapper<dependency>(x.content.Clone( pushThru )); // this : m, other : coupled m (Movement.Simple(m.start))
+                                    x.conditions = new List<Wrapper<Dependency>>{new(new andDependency(Movement.Simple(x.move.start.next)))}; })) : 
+                                new Wrapper<Dependency>(x.content.Clone( pushThru )); // this : m, other : coupled m (Movement.Simple(m.start))
                         other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).ToList();// moves are the valid() leaves of rootMoves
                         other.validator = next;
-                        other.soundQueue = new(soundQueue);
-                        other.soundQueue.Add(Sfx.BlockedPortal);
+                        other.soundQueue = new(soundQueue) { Sfx.BlockedPortal };
 
                         ExpandTree(ref this, ref other); // complete portal failure
                     } 
@@ -477,7 +473,7 @@ namespace portalBan
                         {
                             Debug.Log($"Entering {m}");
 
-                            var D = Enter(dep, getT(m.start.next.pos).faces[-m.start.dir], m);
+                            var D = Enter(getT(m.start.next.pos).faces[-m.start.dir], m);
                     
                             if (D.Count != 0) 
                                 output.conditions = D;
@@ -501,12 +497,12 @@ namespace portalBan
 
                         Debug.Log($"Eating into {m}");
                         
-                        output.conditions.AddRange(Eat(dep, face, m));
+                        output.conditions.AddRange(Eat(face, m));
                     }
                     if (output.conditions.Count > 0) 
                     {
                         Debug.Log(dep.content + " eat to " + output);
-                        var w = new Wrapper<dependency>(output);
+                        var w = new Wrapper<Dependency>(output);
                         dep.content.conditions.Add(w);
                         return w;
                     }
@@ -522,12 +518,12 @@ namespace portalBan
                     var This = this;
                     moves = moves.Where(move => // filter players moving one after the other
                     {
-                        Wrapper<dependency> w = This.moves.Find(x => /*x.content.move != move.content.move && */x.content.move.start.pos.V2() == move.content.move.end.next.pos.V2());
+                        Wrapper<Dependency> w = This.moves.Find(x => x.content.move.start.pos.V2() == move.content.move.end.next.pos.V2());
 
                         if (w is not null)
                         {
                             move.content.conditions.Add(w);
-                            // moveT(move);
+                            //This.moveT(move.content.move);
 
                             return false;
                         }
@@ -535,15 +531,15 @@ namespace portalBan
                         return true;
                     }).PrintAll(s => $"trying: [{s}]").ToList();
                     
-                    List<Wrapper<dependency>> newMoves = new(moves);
+                    List<Wrapper<Dependency>> newMoves = new(moves);
 
                     while (moves.Count > 0) 
                     {
                         // create the list
-                        IEnumerable<Wrapper<dependency>> unOr(Wrapper<dependency> w) =>
+                        IEnumerable<Wrapper<Dependency>> unOr(Wrapper<Dependency> w) =>
                             w.content is orDependency? 
                                 w.content.conditions.SelectMany( unOr ) : 
-                                new Wrapper<dependency>[]{w};
+                                new Wrapper<Dependency>[]{w};
                                 
                         moves = newMoves.Select( checkForPortal ).ToList();
                         while (!moves.SequenceEqual(newMoves)) // if stackOverflow => epsilon
@@ -556,7 +552,7 @@ namespace portalBan
                         newMoves.Clear();
                         for (int i = 0; i < moves.Count; i++) 
                         {
-                            if (MoveTo(moves[i], out Wrapper<dependency> M) && M.content.isValid())
+                            if (MoveTo(moves[i], out Wrapper<Dependency> M) && M.content.isValid())
                                 newMoves.AddRange((M.content is orDependency)? M.content.conditions.SelectMany(x => x.content.conditions) : M.content.conditions);    
                         
                             if (M.content is orDependency) 
@@ -594,15 +590,15 @@ namespace portalBan
                             newMoves.RemoveAt(i);
 
                         // apply to the tempGrid
-                        foreach (Wrapper<dependency> move in moves)
+                        foreach (Wrapper<Dependency> move in moves)
                             if (move.content.isValid())
                                 moveT(move.content.move);
                         UpdateRemoves();
 
                         // cycle detection
-                        var seen = new List<dependency>();
-                        var results = new List<List<dependency>>();
-                        void checkCycle(dependency D) 
+                        var seen = new List<Dependency>();
+                        var results = new List<List<Dependency>>();
+                        void checkCycle(Dependency D) 
                         {
                             if (seen.Contains(D)) 
                             {
@@ -615,16 +611,16 @@ namespace portalBan
 
                             seen.Add(D);
                             
-                            foreach (Wrapper<dependency> d in D.conditions)
+                            foreach (Wrapper<Dependency> d in D.conditions)
                                 checkCycle(d.content);
 
                             seen.Remove(D);
                         }
 
-                        foreach (Wrapper<dependency> d in rootMoves)
+                        foreach (Wrapper<Dependency> d in rootMoves)
                             checkCycle(d.content);
 
-                        foreach (Wrapper<dependency> d in moves.Where(x => results.Any(X => X.Contains(x.content)))) // d.content.move = epsilon / infinity
+                        foreach (Wrapper<Dependency> d in moves.Where(x => results.Any(X => X.Contains(x.content)))) // d.content.move = epsilon / infinity
                             moves.Remove(d); // infinite shenanigans !!!!!!!! 
 
                         if (moves.Count > 0)
@@ -634,14 +630,14 @@ namespace portalBan
                     tempGrid = grid.clone();
                     
                     var Out = new List<List<Movement>>();
-                    foreach (Wrapper<dependency> w in rootMoves.Where(x => x.content.isFinishedValid()))
+                    foreach (Wrapper<Dependency> w in rootMoves.Where(x => x.content.isFinishedValid()))
                         w.content.putIn(Out, 0);
 
                     Out.Reverse();
 
                     Debug.Log("endOfTry");
 
-                    foreach (Movement move in Out.SelectMany(x => x))
+                    foreach (Movement move in Out.SelectMany(x => x).Distinct())
                         moveT(move, true);
                     UpdateRemoves();
 
@@ -667,8 +663,8 @@ namespace portalBan
             {
                 Anims = null;
 
-                var M = m.Select(x => new Wrapper<dependency>(new andDependency(x))).ToList();
-                var moves = new List<Wrapper<dependency>>(M);
+                var M = m.Select(x => new Wrapper<Dependency>(new andDependency(x))).ToList();
+                var moves = new List<Wrapper<Dependency>>(M);
                 possibilities = new BinaryTree<possibility>(new possibility
                 {
                     tempGrid = newGrid.clone(),
@@ -803,7 +799,7 @@ namespace portalBan
                 {
                     if (target.stack.Count != 0 && (portals = new(target.stack.Where(T => T.Value.faces[-dir].CurrentPortal.IsPortal()).ToDictionary())).stack.Count != 0) 
                     {
-                        Portal p = new Portal(portals.stack[0].faces[-dir].CurrentPortal.type);
+                        Portal p = new(portals.stack[0].faces[-dir].CurrentPortal.type);
                         Movement m = GetAll(p)[0];
                         current = m.start.pos.V2();
                         dir = getT(m.start.pos).getDirOf(p)[0];
@@ -822,7 +818,7 @@ namespace portalBan
                     if (t.faces[-dir].IsPortalable && t.faces[-dir].CurrentPortal.IsNull()) 
                     {
                         Face setPortal(in Face f, in Portal portal) =>
-                            new Face(f.IsPushable, f.IsPullable, f.IsPortalable, f.IsEnterable, portal);
+                            new(f.IsPushable, f.IsPullable, f.IsPortalable, f.IsEnterable, portal);
 
                         setT((current.x, current.y, i).v(), new Tile(t.isPlayer, 
                             -dir switch
