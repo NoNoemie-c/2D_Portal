@@ -9,6 +9,8 @@ public static class Coords
         if (_lastMousePosUpdateTime != Time.time)
             _mousePos = UnityExtensions.MainCamera.ScreenToWorldPoint(Mouse.current.position.ReadValue()).V2();
 
+        _lastMousePosUpdateTime = Time.time;
+
         return _mousePos;
     } }
 
@@ -17,6 +19,8 @@ public static class Coords
     public static Vector2Int LevelMousePos { get {
         if (_lastLevelMousePosUpdateTime != Time.time)
             _levelMousePos = WorldToLevel(MousePos);
+            
+        _lastLevelMousePosUpdateTime = Time.time;
 
         return _levelMousePos;
     } }

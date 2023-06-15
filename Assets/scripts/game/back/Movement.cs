@@ -40,6 +40,9 @@ namespace portalBan
         public static int Angle(in Movement m) =>
             Angle(m.start, m.end);
 
+        public static Move operator +(in Move m) => 
+            m.next;
+
         public static Move operator -(in Move m) => 
             new Move(m.pos, -m.dir);
 

@@ -79,7 +79,7 @@ public static class meta
         list.Select((x, i) => i).Where(i => match(list[i])).ToList();
 
     public static List<List<T>> Clone<T> (this List<List<T>> list) =>
-        (new List<List<T>>(list.Count)).Select(x => new List<T>(x)).ToList();
+        new List<List<T>>(list.Count).Select(x => new List<T>(x)).ToList();
 
     public static bool validId<T>(this T[,] array, (int, int) id) =>
         id.Item1 > -1 && id.Item2 > -1 && id.Item1 < array.GetLength(0) && id.Item2 < array.GetLength(1);
@@ -214,10 +214,7 @@ public static class meta
         }
 
         if (lastSeparatorI < s.Length || options == StringSplitOptions.None)
-        {
             output[outId] = lastSeparatorI..;
-            outId ++;
-        }
     }
 
     public static int IndexOf(this ReadOnlySpan<char> s, char of, params (char, char)[] ignoreBetween) 

@@ -9,48 +9,48 @@ using UnityEngine.SceneManagement;
 public static class UnityExtensions
 {
     #region v
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3 V3(this Vector2 v) => 
         new Vector3(v.x, v.y, 0);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3Int V3(this Vector2Int v) => 
         new Vector3Int(v.x, v.y, 0);
 
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 V2(this Vector3 v) => 
         new Vector2(v.x, v.y); 
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 V2(this Vector2Int v) => 
         new Vector2(v.x, v.y);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2Int V2(this Vector3Int v) => 
         new Vector2Int(v.x, v.y);
 
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2Int v(this (int, int) t) => 
         new Vector2Int(t.Item1, t.Item2);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3Int v(this (int, int, int) t) => 
         new Vector3Int(t.Item1, t.Item2, t.Item3);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 v(this (float, float) t) => 
         new Vector2(t.Item1, t.Item2);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3 v(this (int, float, float) t) => 
         new Vector3(t.Item1, t.Item2, t.Item3);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3 v(this (float, int, float) t) => 
         new Vector3(t.Item1, t.Item2, t.Item3);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3 v(this (float, float, int) t) => 
         new Vector3(t.Item1, t.Item2, t.Item3);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 v(this (int, float) t) => 
         new Vector2(t.Item1, t.Item2);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3 v(this (int, int, float) t) => 
         new Vector3(t.Item1, t.Item2, t.Item3);
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3 v(this (float, float, float) t) => 
         new Vector3(t.Item1, t.Item2, t.Item3);
 
@@ -173,18 +173,18 @@ public static class UnityExtensions
             list[i].gameObject.SetActive(!b);
     }
 
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DestroyChildren(this Transform transform)
     {
         for (int i = 0; i < transform.childCount; i ++)
             GameObject.Destroy(transform.GetChild(i).gameObject);
     }
 
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<Vector2Int> GetAllIndices<T>(this T[,] array) =>
         Enumerable.Range(0, array.GetLength(0)).SelectMany(x => Enumerable.Range(0, array.GetLength(1)).Select(y => new Vector2Int(x, y)));
 
-    [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool validId<T>(this T[,] array, Vector2Int id) =>
         id.x > -1 && id.y > -1 && id.x < array.GetLength(0) && id.y < array.GetLength(1);
 

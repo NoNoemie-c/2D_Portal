@@ -5,6 +5,7 @@ using portalBan;
 using System.Collections;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Threading;
 
 public class TileRenderer : MonoBehaviour 
 {
@@ -14,6 +15,8 @@ public class TileRenderer : MonoBehaviour
     private TileRendererObjects middle;
     
     [NonSerialized] public bool cancel;
+
+    private CancellationTokenSource loopToken;
 
     private readonly struct TileRendererObjects 
     {
@@ -32,7 +35,7 @@ public class TileRenderer : MonoBehaviour
         edge = transform.Find("edge").GetComponent<LineRenderer>();
 
         TileRendererObjects getObjs(Transform t) =>
-            new TileRendererObjects(t.Find("portalable").GetComponent<SpriteRenderer>(), 
+            new(t.Find("portalable").GetComponent<SpriteRenderer>(), 
             t.Find("pushable").GetComponent<SpriteRenderer>(), t.Find("pullable").GetComponent<SpriteRenderer>(),
             t.Find("portal").GetComponent<SpriteRenderer>(), t.Find("portal/particles").GetComponent<ParticleSystem>());
         
@@ -50,6 +53,7 @@ public class TileRenderer : MonoBehaviour
     {
         Clear(t.Count != 0, u);
         StopCoroutine("_idle");
+        loopToken?.Cancel();
 
         if (t.Count == 0)
             return;
@@ -64,10 +68,11 @@ public class TileRenderer : MonoBehaviour
             return;
         }
 
-        Loop(t, u, pos);
+        loopToken = new();
+        Loop(t, u, pos, loopToken.Token);
     }
 
-    private async Task Loop(Dictionary<int, Tile> t, UnderTile u, Vector2Int pos)
+    private async Task Loop(Dictionary<int, Tile> t, UnderTile u, Vector2Int pos, CancellationToken ct)
     {
         while (true)
             foreach (Tile v in t.Values)
@@ -76,7 +81,7 @@ public class TileRenderer : MonoBehaviour
 
                 await 1.Seconds();
 
-                if (player == null)
+                if (player == null || ct.IsCancellationRequested)
                     return;
             }
     }
