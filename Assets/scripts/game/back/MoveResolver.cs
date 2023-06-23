@@ -291,48 +291,6 @@ public static class MoveResolver
                 
             return D;
         }
-
-        private List<Wrapper<Dependency>> Tele(in Face face, Movement M, Func<Move, Movement> func) 
-        {
-            var D = new List<Wrapper<Dependency>>();
-            var exits = new List<Movement>();
-            var next = default(Wrapper<Dependency>);
-            var other = new Possibility
-            {
-                tempGrid = tempGrid.clone(),
-                ToRemove = new(),
-                soundQueue = new(soundQueue)
-            }; // note : slide only covers 1 stacks
-
-            soundQueue.Add(Sfx.Eat);
-                        
-            foreach (Movement m in GetAll(Main.portals[face.CurrentPortal.type].Enter()))
-            {
-                var d = new Wrapper<Dependency>(new AndDependency(func(m.end)));
-                D.Add(d);
-
-                if (!getT(m.end.pos).faces[-m.end.dir].IsPushable)
-                    continue;
-                
-                exits.Add(m);
-                other.soundQueue.Add(Sfx.Slide);
-            }
-            
-            other.rootMoves = rootMoves.Select( slide ).PrintAll(s => $"other.roootmoves {s}").ToList();// this : m, other : slide (m.start, -m.end)
-            Wrapper<Dependency> slide(Wrapper<Dependency> x) =>
-                x.content.move == M? 
-                    next = new(new OrDependency(
-                        exits.Select(y => new Wrapper<Dependency>(new AndDependency(
-                            func(new Move(y.end.pos, (0, 0).v())), 
-                            new List<Wrapper<Dependency>>{new(new AndDependency(Movement.Simple(-y.end)))}))).ToList())) : 
-                    new Wrapper<Dependency>(x.content.Clone( slide ));
-            other.moves = other.rootMoves.Where(x => x.content.isValid()).SelectMany( getAllLeaves ).PrintAll(s => $"other.moves {s}").ToList();// moves are the valid() leaves of rootMoves
-            other.validator = next;
-            
-            ExpandTree(ref this, ref other); // slide
-                
-            return D;
-        }
         #endregion utility
 
         private bool MoveTo(Wrapper<Dependency> dep, out Wrapper<Dependency> output)
@@ -341,7 +299,7 @@ public static class MoveResolver
             output = new Wrapper<Dependency>(dep.content);
 
             if (!tempGrid.validId(m.end.next.pos.V2()))
-                goto invalid;
+                throw new InvalidOperationException("player tried walking out of bounds");
 
             Debug.Log($"MoveTo on {m}");
 

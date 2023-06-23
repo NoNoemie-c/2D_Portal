@@ -63,6 +63,13 @@ public sealed class LevelsEditor : Editor
         GUILayout.Label("Overworld");
         comp.overworld = EditorGUILayout.TextArea(comp.overworld);
 
+        if (GUILayout.Button("New"))
+        {
+            var s = EditorSceneManager.OpenScene("Assets/Scenes/level editor.unity");
+            Array.Find(s.GetRootGameObjects(), x => x.name == "editor").GetComponent<lvlEditor>().sample = null;
+            EditorApplication.EnterPlaymode();
+        }
+
         EditorUtility.SetDirty(comp);
     }
 }

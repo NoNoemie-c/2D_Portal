@@ -59,11 +59,13 @@ namespace portalBan
             };
 
             Main.map = new Map(
-                sample is not null && sample != "" ?
+                !string.IsNullOrEmpty(sample) ?
                     sample :
                     maps.instance.temp is not null ?
                         maps.instance.temp.Value.lvl :
-                        levels.instance.overworld
+                        !string.IsNullOrEmpty(levels.instance.overworld) ?
+                            levels.instance.overworld :
+                            throw new Exception("launched game with no level")
             );
 
             Next(Main.map.Next(), Main.map.Root);
