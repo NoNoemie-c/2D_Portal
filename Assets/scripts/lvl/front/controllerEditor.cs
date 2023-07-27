@@ -185,7 +185,7 @@ namespace lvl
             Render();
         }
         
-        public void DrawAreas(Nullable<(Area, Vector2Int[])> Prev, (Area, Vector2Int[])[] current, (Area, Vector2Int[])[] next)
+        public void DrawAreas((Area, Vector2Int[])? Prev, (Area, Vector2Int[])[] current, (Area, Vector2Int[])[] next)
         {
             Vector3[] corners(Area area) =>
                 new Vector2Int[]

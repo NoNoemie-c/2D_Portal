@@ -11,35 +11,23 @@ public sealed class BinaryTree<T> : IDisposable
         this.content = content;
     public BinaryTree() {}
 
-    public BinaryTree<T> this[params int[] id] 
-    {
-        get =>
-            id.Length > 0? (
-                id[0] == 0? branch1[id[1..]] : branch0[id[1..]]
-            ) : this;
-    }
-    public BinaryTree<T> this[IEnumerable<int> id] 
-    {
-        get =>
-            id.Count() > 0? (
-                id.First() == 0? branch1[id.Skip(1)] : branch0[id.Skip(1)]
-            ) : this;
-    }
+    public BinaryTree<T> this[params int[] id] =>
+        id.Length > 0? (
+            id[0] == 0? branch1[id[1..]] : branch0[id[1..]]
+        ) : this;
+    public BinaryTree<T> this[IEnumerable<int> id] =>
+        id.Count() > 0? (
+            id.First() == 0? branch1[id.Skip(1)] : branch0[id.Skip(1)]
+        ) : this;
 
-    public BinaryTree<T> this[params bool[] id] 
-    {
-        get =>
-            id is not null && id.Length > 0? (
-                id[0]? branch1[id[1..]] : branch0[id[1..]]
-            ) : this;
-    }
-    public BinaryTree<T> this[IEnumerable<bool> id] 
-    {
-        get =>
-            id is not null && id.Count() > 0? (
-                id.First()? branch1[id.Skip(1)] : branch0[id.Skip(1)]
-            ) : this;
-    }
+    public BinaryTree<T> this[params bool[] id] =>
+        id is not null && id.Length > 0? (
+            id[0]? branch1[id[1..]] : branch0[id[1..]]
+        ) : this;
+    public BinaryTree<T> this[IEnumerable<bool> id] =>
+        id is not null && id.Count() > 0? (
+            id.First()? branch1[id.Skip(1)] : branch0[id.Skip(1)]
+        ) : this;
 
     public BinaryTree<T> Add(BinaryTree<T> l, BinaryTree<T> r) 
     {
