@@ -57,7 +57,7 @@
     "terminal.integrated.fontFamily": "monospace",
     "editor.fontSize": 12.5,
     "gitlens.codeLens.enabled": true,
-    "dotnet.defaultSolution": "My project.sln"
+    "dotnet.defaultSolution": "My-project.sln"
 
 
 }
