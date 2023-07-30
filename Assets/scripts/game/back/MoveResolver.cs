@@ -349,9 +349,11 @@ public static class MoveResolver
 
                 return false;
 
-            pullThenTrue:
+            pullThenTrue: // no multipull ):
                 if (tempGrid.validId(m.start.prev.pos.V2()))
-                    foreach (int i in getTList(m.start.prev.pos.V2()).stack.Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key)) // check portal too !!
+                {
+                    // pull
+                    foreach (int i in getTList(m.start.prev.pos.V2()).stack.Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key)) 
                     {
                         rootMoves.Add(new(new AndDependency(
                                 Movement.Simple(m.prev.start.pos.Do(v => v.z = i), m.start.prev.dir), 
@@ -360,6 +362,20 @@ public static class MoveResolver
 
                         soundQueue.Add(Sfx.Pull);
                     }
+
+                    // pull thru portal
+                    foreach (var t in getTList(m.start.prev.pos.V2()).stack.Where(t3 => t3.Value.faces[m.start.dir].CurrentPortal.canBeSimpleEntered()).Select(x => x.Value))
+                        foreach (var v in GetAll(Main.portals[t.faces[m.start.dir].CurrentPortal.type].Enter()))
+                            foreach (int i in getTList(v.end.next.pos.V2()).stack.Where(t3 => t3.Value.faces[-v.end.dir].IsPullable).Select(x => x.Key))
+                            {
+                                rootMoves.Add(new(new AndDependency(
+                                        new Move(v.end.next.pos.Do(v => v.z = i), m.start.prev.dir) & m.prev.start, 
+                                        new List<Wrapper<Dependency>> { output }
+                                    ).Do(x => x.implied = true)));
+
+                                soundQueue.Add(Sfx.Pull);
+                            }
+                }
 
                 Debug.Log($"MoveTo worked : {output}");
 
