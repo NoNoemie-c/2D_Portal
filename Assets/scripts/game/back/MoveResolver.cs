@@ -356,7 +356,7 @@ public static class MoveResolver
                     foreach (int i in getTList(m.start.prev.pos.V2()).stack.Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key)) 
                     {
                         rootMoves.Add(new(new AndDependency(
-                                Movement.Simple(m.prev.start.pos.Do(v => v.z = i), m.start.prev.dir), 
+                                Movement.Simple(m.prev.start.pos.SetZ(i), m.start.prev.dir), 
                                 new List<Wrapper<Dependency>> { output }
                             ).Do(x => x.implied = true)));
 
@@ -369,7 +369,7 @@ public static class MoveResolver
                             foreach (int i in getTList(v.end.next.pos.V2()).stack.Where(t3 => t3.Value.faces[-v.end.dir].IsPullable).Select(x => x.Key))
                             {
                                 rootMoves.Add(new(new AndDependency(
-                                        new Move(v.end.next.pos.Do(v => v.z = i), m.start.prev.dir) & m.prev.start, 
+                                        new Move(v.end.next.pos.SetZ(i), m.start.prev.dir) & m.prev.start, 
                                         new List<Wrapper<Dependency>> { output }
                                     ).Do(x => x.implied = true)));
 

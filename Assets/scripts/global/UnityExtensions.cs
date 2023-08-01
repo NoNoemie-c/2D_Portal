@@ -210,4 +210,7 @@ public static class UnityExtensions
         Debug.Log(messageSelector(L));
         return L;
     }
+
+    public static Vector3Int SetZ(this Vector3Int v, int z) =>
+        new (v.x, v.y, z);
 }
