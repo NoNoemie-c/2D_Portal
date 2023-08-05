@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using sfx;
 
+// area resizer & level preview & opti
+
 namespace portalBan
 {
 // most of these classes should be ref structs for stackallocation (instead of classes, use function injection, and instantiate 1 of each type, then copy each as needed)
@@ -151,8 +153,7 @@ public static class MoveResolver
     private struct Possibility 
     {
         public TileStack[,] tempGrid;
-        public List<Wrapper<Dependency>> moves;
-        public List<Wrapper<Dependency>> rootMoves;
+        public List<Wrapper<Dependency>> moves, rootMoves, newMoves;
         public Wrapper<Dependency> validator;
         public List<Sfx> soundQueue;
         private List<Movement> anims;
@@ -349,16 +350,20 @@ public static class MoveResolver
 
                 return false;
 
-            pullThenTrue: // no multipull ):
+            pullThenTrue:
                 if (tempGrid.validId(m.start.prev.pos.V2()))
                 {
                     // pull
                     foreach (int i in getTList(m.start.prev.pos.V2()).stack.Where(t3 => t3.Value.faces[m.start.dir].IsPullable).Select(x => x.Key)) 
                     {
-                        rootMoves.Add(new(new AndDependency(
+                        Wrapper<Dependency> p = new(new AndDependency(
                                 Movement.Simple(m.prev.start.pos.SetZ(i), m.start.prev.dir), 
                                 new List<Wrapper<Dependency>> { output }
-                            ).Do(x => x.implied = true)));
+                            ).Do(x => x.implied = true));
+                        newMoves.Add(p);
+                        rootMoves.Add(p);
+
+                        Debug.Log($"pull {Movement.Simple(m.prev.start.pos.SetZ(i), m.start.prev.dir)}");
 
                         soundQueue.Add(Sfx.Pull);
                     }
@@ -368,10 +373,14 @@ public static class MoveResolver
                         foreach (var v in GetAll(Main.portals[t.faces[m.start.dir].CurrentPortal.type].Enter()))
                             foreach (int i in getTList(v.end.next.pos.V2()).stack.Where(t3 => t3.Value.faces[-v.end.dir].IsPullable).Select(x => x.Key))
                             {
-                                rootMoves.Add(new(new AndDependency(
+                                Wrapper<Dependency> p = new(new AndDependency(
                                         new Move(v.end.next.pos.SetZ(i), m.start.prev.dir) & m.prev.start, 
                                         new List<Wrapper<Dependency>> { output }
-                                    ).Do(x => x.implied = true)));
+                                    ).Do(x => x.implied = true));
+                                newMoves.Add(p);
+                                rootMoves.Add(p);
+
+                                Debug.Log($"pull thru {new Move(v.end.next.pos.SetZ(i), m.start.prev.dir) & m.prev.start}");
 
                                 soundQueue.Add(Sfx.Pull);
                             }
@@ -497,7 +506,7 @@ public static class MoveResolver
                 return true;
             }).PrintAll(s => $"trying: [{s}]").ToList();
             
-            List<Wrapper<Dependency>> newMoves = new(moves);
+            newMoves = new(moves);
 
             while (moves.Count > 0) 
             {
@@ -519,7 +528,8 @@ public static class MoveResolver
                 for (int i = 0; i < moves.Count; i++) 
                 {
                     if (MoveTo(moves[i], out Wrapper<Dependency> M) && M.content.isValid())
-                        newMoves.AddRange((M.content is OrDependency)? M.content.conditions.SelectMany(x => x.content.conditions) : M.content.conditions);    
+                        if (!M.content.implied)
+                            newMoves.AddRange((M.content is OrDependency)? M.content.conditions.SelectMany(x => x.content.conditions) : M.content.conditions);    
                 
                     if (M.content is OrDependency) 
                     {
@@ -592,8 +602,8 @@ public static class MoveResolver
                 foreach (Wrapper<Dependency> d in cycles) // d.content.move = epsilon / infinity
                     moves.Remove(d); // infinite shenanigans !!!!!!!! 
 
-                if (moves.Count > 0)
-                    moves.PrintAll(s => $"moves remaining: [{s}]");
+                if (newMoves.Count > 0)
+                    newMoves.PrintAll(s => $"moves remaining: [{s}]");
             }
 
             tempGrid = grid.clone();
