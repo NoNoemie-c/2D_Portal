@@ -21236,7 +21236,7 @@ GameObject:
   - component: {fileID: 5243976861408961318}
   - component: {fileID: 4125168888650125552}
   m_Layer: 0
-  m_Name: TileRendererEditorPrefab
+  m_Name: TileRendererEditor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

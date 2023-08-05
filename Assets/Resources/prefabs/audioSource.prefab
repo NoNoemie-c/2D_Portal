@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4852779511800041537}
   - component: {fileID: 8077951750617873210}
   m_Layer: 0
-  m_Name: audioSourcePrefab
+  m_Name: audioSource
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

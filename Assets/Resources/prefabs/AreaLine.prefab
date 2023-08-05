@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3024995309646724947}
   - component: {fileID: 3024995309646724972}
   m_Layer: 0
-  m_Name: AreaLinePrefab
+  m_Name: AreaLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

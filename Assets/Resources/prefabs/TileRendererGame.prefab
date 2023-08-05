@@ -21049,7 +21049,7 @@ GameObject:
   - component: {fileID: 1610233866169721492}
   - component: {fileID: -7034960943583045119}
   m_Layer: 0
-  m_Name: TileRendererGamePrefab
+  m_Name: TileRendererGame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

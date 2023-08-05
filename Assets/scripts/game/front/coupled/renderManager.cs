@@ -15,9 +15,9 @@ public sealed class renderManager : MonoBehaviour
     
     public void Awake() 
     {
-        TileRendererGamePrefab = Resources.Load<GameObject>("prefabs/TileRendererGamePrefab");
-        TileRendererEditorPrefab = Resources.Load<GameObject>("prefabs/TileRendererEditorPrefab");
-        underTilePrefab = Resources.Load<GameObject>("prefabs/UnderTilePrefab");
+        TileRendererGamePrefab = Resources.Load<GameObject>("prefabs/TileRendererGame");
+        TileRendererEditorPrefab = Resources.Load<GameObject>("prefabs/TileRendererEditor");
+        underTilePrefab = Resources.Load<GameObject>("prefabs/UnderTile");
         bulletPrefab = Resources.Load<GameObject>("prefabs/bullet");
 
         transform = GetComponent<Transform>();

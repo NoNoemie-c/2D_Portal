@@ -88,9 +88,9 @@ namespace lvl
                     Paste();
             });
 
-            AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLinePrefab");
-            CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLinePrefab");
-            AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntryPrefab");
+            AreaLinePrefab = Resources.Load<GameObject>("prefabs/AreaLine");
+            CurrentAreaLinePrefab = Resources.Load<GameObject>("prefabs/CurrentAreaLine");
+            AreaEntryPrefab = Resources.Load<GameObject>("prefabs/AreaEntry");
             portalButtonPrefab = Resources.Load<GameObject>("prefabs/portalButton");
 
             lvlEditor.OnDrawAreas += DrawAreas;

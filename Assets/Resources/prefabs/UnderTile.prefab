@@ -575,7 +575,7 @@ GameObject:
   - component: {fileID: 792571678602757830}
   - component: {fileID: 268508957057599413}
   m_Layer: 0
-  m_Name: UnderTilePrefab
+  m_Name: UnderTile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -21,7 +21,7 @@ namespace sfx
             foreach (Sound s in Resources.LoadAll<Sound>("sfx")) 
                 sounds.Add(s.name, s);
 
-            audioSourcePrefab = Resources.Load<GameObject>("prefabs/audioSourcePrefab");
+            audioSourcePrefab = Resources.Load<GameObject>("prefabs/audioSource");
         }
 
         public static void play(string s, bool interuptOthers = false) 

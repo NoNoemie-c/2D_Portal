@@ -15,8 +15,8 @@ public class PortalGraphGraphic : MonoBehaviour
     {
         Instance = this;
         
-        PortalGraphNodePrefab = Resources.Load<GameObject>("prefabs/PortalGraphNodePrefab");
-        PortalGraphEdgePrefab = Resources.Load<GameObject>("prefabs/PortalGraphEdgePrefab");
+        PortalGraphNodePrefab = Resources.Load<GameObject>("prefabs/PortalGraphNode");
+        PortalGraphEdgePrefab = Resources.Load<GameObject>("prefabs/PortalGraphEdge");
     }
 
     public void Draw(Dictionary<int, PortalType> dict)
