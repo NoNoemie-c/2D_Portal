@@ -118,25 +118,25 @@ namespace portalBan
                 l.stack.Count == 0;
 
             for (int x = 0; x < ex; x ++)
-                if (x == minX || !Array.TrueForAll(objs.GetColumn(x), t => check(t))) 
+                if (x == minX || !Array.TrueForAll(objs.GetColumn(x), check )) 
                 {
                     sx = x;
                     break;
                 }
             for (int y = 0; y < ey; y ++)
-                if (y == minY || !Array.TrueForAll(objs.GetRow(y), t => check(t))) 
+                if (y == minY || !Array.TrueForAll(objs.GetRow(y), check )) 
                 {
                     sy = y;
                     break;
                 }
             for (int x = ex - 1; x >= 0; x --)
-                if (x == maxX || !Array.TrueForAll(objs.GetColumn(x), t => check(t))) 
+                if (x == maxX || !Array.TrueForAll(objs.GetColumn(x), check )) 
                 {
                     ex = x + 1;
                     break;
                 }
             for (int y = ey - 1; y >= 0; y --)
-                if (y == maxY || !Array.TrueForAll(objs.GetRow(y), t => check(t))) 
+                if (y == maxY || !Array.TrueForAll(objs.GetRow(y), check )) 
                 {
                     ey = y + 1;
                     break;

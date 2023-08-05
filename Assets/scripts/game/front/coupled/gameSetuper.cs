@@ -48,7 +48,7 @@ namespace portalBan
                 var v = Main.grid.ToIEnumerable()
                             .Select(x => new TileStack(
                                 x.stack
-                                    .Where(x => !x.Value.fromLvl)
+                                    .Where(x => !x.Value.isReward)
                                     .ToDictionary()))
                             .ToArray2D(Main.grid.GetLength(0));
 

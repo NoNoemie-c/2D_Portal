@@ -11,7 +11,7 @@ namespace portalBan
     {
         public readonly TileFaces faces;
         public readonly bool isPlayer;
-        public readonly bool fromLvl; 
+        public readonly bool isReward; 
     
         public Tile(in ReadOnlySpan<char> s) 
         {
@@ -19,18 +19,18 @@ namespace portalBan
                 throw new ArgumentNullException("s was null lol wat");
 
             isPlayer = s[0].b();
-            fromLvl = s[1].b();
+            isReward = s[1].b();
             faces = new TileFaces(s[3..^1]);
         }
-        public Tile(bool isPlayer, in TileFaces faces, bool fromLvl = false) 
+        public Tile(bool isPlayer, in TileFaces faces, bool isReward = false) 
         {
-            this.fromLvl = fromLvl;
+            this.isReward = isReward;
             this.isPlayer = isPlayer;
             this.faces = faces;
         }
-        public Tile(in Face f, bool isPlayer = false, bool fromLvl = false) 
+        public Tile(in Face f, bool isPlayer = false, bool isReward = false) 
         {
-            this.fromLvl = fromLvl;
+            this.isReward = isReward;
             this.isPlayer = isPlayer;
             faces = new TileFaces(f);
         }
@@ -72,7 +72,7 @@ namespace portalBan
         public void Compile(StringBuilder sb)  
         {
             sb.Append(isPlayer? "1" : "0");
-            sb.Append(fromLvl? "1" : "0");
+            sb.Append(isReward? "1" : "0");
             sb.Append("{");
             faces.Compile(sb);
             sb.Append("}");

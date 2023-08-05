@@ -47,7 +47,7 @@ namespace portalBan
         public Map()
         {
             _floors = new List<char[]>();
-            Root = new Area("", (0, 0).v(), (20, 20).v(), false, new Tile(new Face(true, true, true, false, Portal.New), false), 
+            Root = new Area("", (0, 0).v(), (20, 20).v(), false, new Tile(new Face(true, true, true, false, Portal.New), true), 
             new Dictionary<int, PortalType>{{1, new PortalType(1, "D28C3EFF".ToColor(), 2, 0, 0)}, {2, new PortalType(2, "5186D0FF".ToColor(), 1, 0, 0)}});
         }
 
@@ -151,6 +151,50 @@ namespace portalBan
             }
 
             return sb.ToString();
+        }
+
+        public Area ResizeRoot()
+        {
+            var objs = Get(0).level.objs;
+            int sx = 0, sy = 0, ex = objs.GetLength(0), ey = objs.GetLength(1);
+
+            bool check(TileStack l) =>
+                l.stack.Count == 0;
+
+            for (int x = 0; x < ex; x ++)
+                if (!Array.TrueForAll(objs.GetColumn(x), check )) 
+                {
+                    sx = x;
+                    break;
+                }
+            for (int y = 0; y < ey; y ++)
+                if (!Array.TrueForAll(objs.GetRow(y), check )) 
+                {
+                    sy = y;
+                    break;
+                }
+            for (int x = ex - 1; x >= 0; x --)
+                if (!Array.TrueForAll(objs.GetColumn(x), check )) 
+                {
+                    ex = x + 1;
+                    break;
+                }
+            for (int y = ey - 1; y >= 0; y --)
+                if (!Array.TrueForAll(objs.GetRow(y), check )) 
+                {
+                    ey = y + 1;
+                    break;
+                }
+
+            return Root = new 
+            (
+                Root.name, 
+                (sx, sy).v(),
+                (ex, ey).v(),
+                Root.completed,
+                Root.reward,
+                Root.portals
+            );
         }
     }
 }

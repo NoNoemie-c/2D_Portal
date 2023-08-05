@@ -304,7 +304,7 @@ namespace lvl
             StringBuilder sb = new StringBuilder();
 
             sb.Append("{");
-            Main.map.Root.Compile(sb);
+            Main.map.ResizeRoot().Compile(sb);
             sb.Append("};{");
             Main.map.currentFloor.Value.level.Resize().Compile(sb);
             sb.Append("}");

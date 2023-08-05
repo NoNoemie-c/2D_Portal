@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using sfx;
 
-// area resizer & level preview & opti
+// reward editor & level preview & opti
 
 namespace portalBan
 {
