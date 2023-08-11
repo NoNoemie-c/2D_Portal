@@ -25,6 +25,7 @@ namespace lvl
         private static bool nextIsPlayer;
         private static UnderTile nextUnder;
         public static bool placeTile = true;
+        public static TileRendererEditor rewardDisplay;
 
         public static bool willPlaceLevel, Selecting, Selected;
 
@@ -254,6 +255,13 @@ namespace lvl
 
                 area.GetComponent<LineRenderer>().SetPositions(corners(subArea.area));
             }
+        }
+
+        public static void EditReward()
+        {
+            
+
+            rewardDisplay.Render(new Dictionary<int, Tile>{{0, lvlEditor.CurrentArea.reward}}, UnderTile.New, (0, 0).v());
         }
 
         #region buttons
