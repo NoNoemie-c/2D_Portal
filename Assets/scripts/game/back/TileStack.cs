@@ -5,7 +5,7 @@ using System;
 
 namespace portalBan
 {
-    public readonly struct TileStack
+    public readonly struct TileStack // finite array = 2000000000000000 % more efficient
     {
         public readonly Dictionary<int, Tile> stack; // readonly dict
 

@@ -53,7 +53,7 @@ public sealed class TileRendererGame : TileRenderer // mark some as static
 
         while (true)
         {
-            yield return new WaitForSeconds(5);
+            yield return new WaitForSeconds(20);
 
             if (player == null)
                 yield break;

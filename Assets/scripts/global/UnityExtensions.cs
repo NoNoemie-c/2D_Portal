@@ -196,9 +196,9 @@ public static class UnityExtensions
     }
 
     public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<string, string> decorator) =>
-        L.Do(x => Debug.Log(decorator(x.IsEmpty()? "" : x.Select(X => X.ToString()).Aggregate())));
+        L.Do(x => Debug.Log(decorator(x.IsEmpty()? "[]" : x.Select(X => X.ToString()).Aggregate())));
     public static IEnumerable<T> PrintAll<T>(this IEnumerable<T> L, Func<T, string> messageSelector, Func<string, string> decorator) =>
-        L.Do(x => Debug.Log(decorator(x.IsEmpty()? "" : x.Select( messageSelector ).Aggregate((a, b) => a + ", " + b))));
+        L.Do(x => Debug.Log(decorator(x.IsEmpty()? "[]" : x.Select( messageSelector ).Aggregate((a, b) => a + ", " + b))));
 
     public static T Print<T>(this T L)
     {
@@ -213,4 +213,12 @@ public static class UnityExtensions
 
     public static Vector3Int SetZ(this Vector3Int v, int z) =>
         new (v.x, v.y, z);
+
+    public static IEnumerable<Vector2Int> ToSquare(this Vector2Int v, int radius) 
+    {
+        yield return v - (radius, radius).v();
+        yield return v + (-radius, radius).v();
+        yield return v + (radius, radius).v();
+        yield return v + (radius, -radius).v();
+    }
 }

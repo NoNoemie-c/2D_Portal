@@ -5,11 +5,14 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Text;
+using PlasticGui;
+using Codice.Client.BaseCommands;
+using UnityEngine;
+
+#nullable enable
 
 public static class meta
 {
-    public static TOutput Map<TInput, TOutput>(this TInput input, Func<TInput, TOutput> map) => 
-        map(input);
 
     public static (TOutput, TOutput) Both<TInput, TOutput>(this (TInput, TInput) input, Func<TInput, TOutput> map) =>
         (map(input.Item1), map(input.Item2));
@@ -119,8 +122,39 @@ public static class meta
         return result;
     }
 
+    public static U Map<T, U>(this T t, Func<T, U> f) => f(t);
+
+    public static U[,] Select<T, U>(this T[,] matrix, Func<T, U> f)
+    {
+        U[,] result = new U[matrix.GetLength(0), matrix.GetLength(1)];
+
+        for (int i = 0; i < result.GetLength(0); i++)
+            for (int j = 0; j < result.GetLength(1); j++)
+                result[i, j] = f(matrix[i, j]);
+
+        return result;
+    }
+
+    public static IEnumerable<U> SelectIf<T, U>(this IEnumerable<T> i, Func<T, U?> f) where U : notnull
+    {
+        foreach (var t in i) {
+            var u = f(t);
+            if (u is not null)
+                yield return u;
+        }
+    }
+
+    public static IEnumerable<T> Empty<T>() {
+        while(false) yield return default;
+    }
+
+    
+    public static IEnumerable<T> Single<T>(T t) {
+        yield return t;
+    }
+
     public static IEnumerable<A> keysOf<A, B>(this Dictionary<A, B> dict, B element) =>
-        dict.Keys.Where(x => x.Equals(element));
+        dict.Keys.Where(x => x is null? element is null : x.Equals(element));
 
     public static float nextMultOf(this float x, float n) => 
         x + n - (x % n);
@@ -139,8 +173,12 @@ public static class meta
         return l;
     }
 
-    public static bool IsEmpty<T>(this IEnumerable<T> L) =>
-        L.Count() == 0;
+    public static bool IsEmpty<T>(this IEnumerable<T> L)
+    {
+        foreach (var x in L)
+            return true;
+        return false;
+    }
 
     public static List<Range> Split(this ReadOnlySpan<char> s) =>
         s.Split(';', StringSplitOptions.RemoveEmptyEntries, ('{', '}'));

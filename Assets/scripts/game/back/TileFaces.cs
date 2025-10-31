@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -10,6 +9,13 @@ namespace portalBan
     {
         public Face Up, Right, Down, Left;
 
+        /* public IEnumerable<(Vector2Int, Face)> EnumerateCoords() {
+            var e = new CoordsFaceEnumerator(Up, Right, Down, Left);
+
+            while (e.MoveNext())
+                yield return e.Current;
+        } */
+
         public TileFaces(in Face f) =>
             Up = Right = Down = Left = f;
         public TileFaces(in ReadOnlySpan<char> s)
@@ -17,7 +23,7 @@ namespace portalBan
             Span<Range> faces = stackalloc Range[4];
             s.Split(ref faces, ',');
 
-            if (faces[1].Equals(default(Range)))
+            if (faces[1].Equals(default))
                 Up = Right = Down = Left = new Face(s);
             else
             {
@@ -111,6 +117,30 @@ namespace portalBan
                 1 => Right,
                 2 => Down,
                 _ => Left
+            };
+
+        public bool MoveNext()
+        {
+            i ++;
+            return i != 4;
+        }
+    }
+
+    public ref struct CoordsFaceEnumerator
+    {
+        private Face Up, Right, Down, Left;
+        private int i;
+
+        public CoordsFaceEnumerator(in Face up, in Face right, in Face down, in Face left) =>
+            (Up, Right, Down, Left, i) = (up, right, down, left, -1);
+        
+        public (Vector2Int, Face) Current => 
+            i switch 
+            {
+                0 => ((0, 1).v(), Up),
+                1 => ((1, 0).v(), Right),
+                2 => ((0, -1).v(), Down),
+                _ => ((-1, 0).v(), Left)
             };
 
         public bool MoveNext()

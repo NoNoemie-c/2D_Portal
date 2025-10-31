@@ -192,7 +192,7 @@ public static partial class Main
 
     public static void OnPlayerMove(Vector2Int dir) 
     {
-        cancelBullets.ForEach(x => x());
+        /*cancelBullets.ForEach(x => x());
         cancelBullets.Clear();
 
         TileStack[,] newGrid = grid.clone();
@@ -201,7 +201,7 @@ public static partial class Main
         
         bool playMoves = sounds.All(x => x == Sfx.Move);
 
-        foreach (var s in sounds/*.PrintAll()*/)
+        foreach (var s in sounds)
             if (playMoves || s != Sfx.Move)
                 SoundManager.play(s); 
 
@@ -210,6 +210,41 @@ public static partial class Main
 
         grid = newGrid;
         moves = anims;
+
+        bool c = false;
+        foreach (Vector3Int v in GetPlayers()) 
+        {
+            UnderTile u = getU(v.V2());
+            if (u.StartingPortal.IsPortal()) 
+            {
+                equiped.Add(u.StartingPortal);
+                setU(v.V2(), new UnderTile(Portal.New, u.IsGoal, u.IsPlayerGoal, u.lvlId));
+                c = true;
+
+                SoundManager.play("pickup");
+            }
+        }
+        
+        pushStack();
+        
+        if (c)
+            RenderUnder.Invoke();
+
+        Render.Invoke(true);
+
+        canWin = Winning();*/
+
+        cancelBullets.ForEach(x => x());
+        cancelBullets.Clear();
+
+        TileStack[,] newGrid = grid.clone();
+        moves = MoveResolverV2.Execute(dir, newGrid).ToArray();
+        Debug.Log(moves.Length);
+
+            if (moves.Length > 0)
+            return;
+
+        grid = newGrid;
 
         bool c = false;
         foreach (Vector3Int v in GetPlayers()) 
