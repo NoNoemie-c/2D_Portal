@@ -1,4 +1,4 @@
-using UnityEngine;
+/* using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -116,7 +116,7 @@ namespace portalBan
             while (d.All(x => x.Value));
 
             foreach (var p in dict) {
-                dict[p] &&= next[p].All(x => d[x]);
+                dict[p] = dict[p] && next[p].All(x => d[x]);
             }
 
             return dict;
@@ -147,4 +147,4 @@ namespace portalBan
             return d.Where(x => x.Value).Select(x => x.Key);
         }
     }
-}
+} */

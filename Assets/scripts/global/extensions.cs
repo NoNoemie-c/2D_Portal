@@ -124,9 +124,9 @@ public static class meta
 
     public static U Map<T, U>(this T t, Func<T, U> f) => f(t);
 
-    public static U[,] Select<T, U>(this T[,] matrix, Func<T, U> f)
+    public static void SelectInto<T, U>(this T[,] matrix, Func<T, U> f, U[,] result)
     {
-        U[,] result = new U[matrix.GetLength(0), matrix.GetLength(1)];
+        assert(result.GetLength(0) == matrix.GetLength(0) && result.GetLength(1) == matrix.GetLength(1));
 
         for (int i = 0; i < result.GetLength(0); i++)
             for (int j = 0; j < result.GetLength(1); j++)
@@ -145,7 +145,7 @@ public static class meta
     }
 
     public static IEnumerable<T> Empty<T>() {
-        while(false) yield return default;
+        while (false) yield return default;
     }
 
     
